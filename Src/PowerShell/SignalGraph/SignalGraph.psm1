@@ -988,6 +988,7 @@ function Resolve-Graph {
 . "$PSScriptRoot/Utilities/Resolve-PathGraphForJsonArray.ps1"
 . "$PSScriptRoot/Utilities/Resolve-GraphForJsonArray.ps1"
 . "$PSScriptRoot/Utilities/Invoke-ParseFilterSegment.ps1"
+. "$PSScriptRoot/Utilities/New-SignalPointerFork.ps1"
 
 
 . "$PSScriptRoot/Utilities/Convert-ToDictionary.ps1"
@@ -1006,6 +1007,7 @@ Export-ModuleMember -Function Remove-PathFromDictionary
 
 Export-ModuleMember -Function Resolve-GraphForJsonArray
 Export-ModuleMember -Function Start-Signal
+Export-ModuleMember -Function New-SignalPointerFork
 
 
 
