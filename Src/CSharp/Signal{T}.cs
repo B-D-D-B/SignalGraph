@@ -39,7 +39,20 @@ namespace SignalGraph
         }
 
         [DataMember]
-        public T Result { get; set; }
+        public new T Result
+        {
+            get => base.Result == null ? default(T) : (T)base.Result;
+            set => base.Result = value;
+        }
+
+        protected override object NormalizeResult(object value)
+        {
+            if (value == null || value is T)
+                return value;
+            var token = value as Newtonsoft.Json.Linq.JToken
+                ?? Newtonsoft.Json.Linq.JToken.FromObject(value);
+            return token.ToObject<T>();
+        }
 
         public bool HasValue => this.Result != null;
     }

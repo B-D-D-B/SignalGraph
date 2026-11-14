@@ -43,7 +43,14 @@ function Resolve-PathFromDictionary {
         $attemptedPaths = @()
 
         if ($paths.Count -eq 1) {
-            return Resolve-InnerPathFromDictionary -Dictionary $Dictionary -Path $Path -Default $Default -SignalLevel $SignalLevel -SignalTags $SignalTags
+            $innerParameters = @{
+                Dictionary = $Dictionary
+                Path = $Path
+                SignalLevel = $SignalLevel
+                SignalTags = $SignalTags
+            }
+            if ($hasDefault) { $innerParameters.Default = $Default }
+            return Resolve-InnerPathFromDictionary @innerParameters
         }
 
         foreach ($candidatePath in $paths) {

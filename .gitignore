@@ -1,3 +1,7 @@
 /Src/CSharp/obj
 /Src/CSharp/bin
 /Src/CSharp/.vs
+
+**/bin/
+**/obj/
+**/TestResults/

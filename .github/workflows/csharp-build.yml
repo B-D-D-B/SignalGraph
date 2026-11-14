@@ -6,12 +6,14 @@ on:
       - main_publish
     paths:
       - 'Src/CSharp/**'
+      - 'Tests/**'
       - '.github/workflows/csharp-build.yml'
   pull_request:
     branches:
       - main_publish
     paths:
       - 'Src/CSharp/**'
+      - 'Tests/**'
       - '.github/workflows/csharp-build.yml'
   workflow_dispatch:
 
@@ -44,7 +46,9 @@ jobs:
       - name: Set up .NET SDK
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: |
+            8.0.x
+            10.0.x
 
       - name: Restore dependencies
         run: dotnet restore SignalGraph.csproj
@@ -52,8 +56,14 @@ jobs:
       - name: Build Release
         run: dotnet build SignalGraph.csproj --configuration Release --no-restore -p:GeneratePackageOnBuild=false -p:ContinuousIntegrationBuild=true
 
+      - name: Test Release
+        run: dotnet test ../../Tests/SignalGraph.Tests/SignalGraph.Tests.csproj --configuration Release
+
       - name: Create NuGet packages
         run: dotnet pack SignalGraph.csproj --configuration Release --no-build --output bin/Release/packages
+
+      - name: Smoke test isolated package consumer
+        run: pwsh -File ../../Tests/tools/Test-Package.ps1 -PackageDirectory bin/Release/packages
 
       - name: Upload NuGet packages
         uses: actions/upload-artifact@v4

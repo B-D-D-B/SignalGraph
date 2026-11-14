@@ -146,3 +146,16 @@ MIT — see [`LICENSE`](./LICENSE)
 - [`SovereignTrust.Router`](https://github.com/SiliconDreamArtists/SovereignTrust.Router) – Execution engine
 - [`SovereignTrust.Emitter`](https://github.com/SiliconDreamArtists/SovereignTrust.Emitter) – Intent authoring
 - [`SovereignTrust.Relay`](https://github.com/SiliconDreamArtists/SovereignTrust.Relay) – External-to-internal signal bridge
+
+## C# graph conversion
+
+The netstandard2.0 package now ports the PowerShell graph, path, mutation, builder and fork utilities without a PowerShell runtime dependency. Existing typed factories, interfaces, enum values and logging calls remain supported. Start a named untyped Signal with `Signal.Named("root")`; use `Paths`, `Mutations` and `GraphUtilities` for the utility APIs.
+
+See the [package README](Src/CSharp/Readme.md#graphs-and-powershell-migration) for migration examples and serialization behavior, and the [checked conversion map](CONVERSION_MAPPING.md) for every source function/method, defaults, behavioral tests and documented repairs.
+
+```powershell
+dotnet build Src/CSharp/SignalGraph.csproj -c Release
+dotnet test Tests/SignalGraph.Tests/SignalGraph.Tests.csproj -c Release
+dotnet pack Src/CSharp/SignalGraph.csproj -c Release --no-build
+pwsh -File Tests/tools/Test-Package.ps1
+```

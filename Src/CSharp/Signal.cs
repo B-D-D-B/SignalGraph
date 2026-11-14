@@ -14,7 +14,7 @@ namespace SignalGraph
     using Newtonsoft.Json;
 
     [DataContract]
-    public partial class    Signal : ILogger, ISignal
+    public partial class Signal : ILogger, ISignal
     {
         private const SignalFeedbackLevel FailureLevel = SignalFeedbackLevel.Critical;
 
@@ -120,6 +120,8 @@ namespace SignalGraph
 
         public void CreateFeedbackEntry(SignalFeedbackLevel severity, string message, Exception exception = null)
         {
+            if (!HasLogger)
+                return;
             switch (severity)
             {
                 case SignalFeedbackLevel.Information:
@@ -183,12 +185,15 @@ namespace SignalGraph
 
         public Signal MergeSignal(params Signal[] mergeSignal)
         {
-            foreach (Signal priorExecutionResult in mergeSignal.ToList())
+            foreach (Signal priorExecutionResult in (mergeSignal ?? new Signal[0]).Where(x => !ReferenceEquals(x, this)).ToList())
             {
                 if (priorExecutionResult?.entries != null && priorExecutionResult.entries.Count > 0)
                 {
-                    this.Entries.AddRange(priorExecutionResult.entries);
-                    this.SetFeedbackLevel();
+                    foreach (var entry in priorExecutionResult.entries.ToArray())
+                    {
+                        this.Entries.Add(entry);
+                        this.UpdateLevel(entry.Level, entry.Tags);
+                    }
                 }
             }
 
@@ -222,7 +227,7 @@ namespace SignalGraph
 
         public SignalFeedbackEntry LogMessage(SignalFeedbackLevel severity, string message, Exception exception = null)
         {
-            var newMessage = new SignalFeedbackEntry(severity, message, exception);
+            var newMessage = new SignalFeedbackEntry(severity, message, exception) { Signal = this };
             this.Entries.Add(newMessage);
             this.CreateFeedbackEntry(severity, message, exception);
             this.SetFeedbackLevel(severity);
@@ -252,7 +257,7 @@ namespace SignalGraph
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
         {
-            if (this.IsEnabled(logLevel))
+            if (HasLogger && this.IsEnabled(logLevel))
             {
                 switch (logLevel)
                 {
@@ -287,7 +292,7 @@ namespace SignalGraph
 
         public IDisposable BeginScope<TState>(TState state)
         {
-            throw new NotImplementedException();
+            return HasLogger ? Logger.BeginScope(state) : EmptyScope.Instance;
         }
 
         public bool CheckForLevelFailure(bool allowEquals = false, SignalFeedbackLevel passingSeverity = SuccessLevel)
@@ -304,6 +309,6 @@ namespace SignalGraph
         {
             return JsonConvert.SerializeObject(this);
         }
-        public static Signal FromJson(string json) => JsonConvert.DeserializeObject<Signal>(json);
+        public static Signal FromJson(string json) => GraphJson.ReadSignal(json);
     }
 }

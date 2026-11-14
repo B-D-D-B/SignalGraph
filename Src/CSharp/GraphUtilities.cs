@@ -1,0 +1,367 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SignalGraph
+{
+    public enum DuplicatePolicy
+    {
+        Overwrite,
+        Skip,
+        Error,
+        Append,
+    }
+
+    public enum ForkCollisionAction
+    {
+        PreserveTarget,
+        OverwriteTarget,
+        Error,
+    }
+
+    public sealed class InjectionContext
+    {
+        public object SourceItem { get; set; }
+        public object TargetSignal { get; set; }
+        public string FullTargetPath { get; set; }
+        public Graph GraphPointer { get; set; }
+    }
+
+    public static class GraphUtilities
+    {
+        public static Dictionary<string, object> ConvertToDictionary(
+            IEnumerable inputObject,
+            string keyProperty = "Name",
+            string valueProperty = null,
+            Func<object, object> valueSelector = null,
+            bool caseSensitive = false,
+            DuplicatePolicy onDuplicate = DuplicatePolicy.Overwrite
+        )
+        {
+            if (inputObject == null)
+                throw new ArgumentNullException(nameof(inputObject));
+            if (!Enum.IsDefined(typeof(DuplicatePolicy), onDuplicate))
+                throw new ArgumentOutOfRangeException(nameof(onDuplicate));
+            var dictionary = new Dictionary<string, object>(
+                caseSensitive ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase
+            );
+            foreach (var row in inputObject)
+            {
+                if (!Paths.TryMember(row, keyProperty, out var rawKey))
+                    throw new ArgumentException("Missing key property: " + keyProperty);
+                string key = Convert.ToString(rawKey);
+                if (string.IsNullOrWhiteSpace(key))
+                    continue;
+                var value =
+                    valueSelector != null ? valueSelector(row)
+                    : valueProperty != null
+                        ? (Paths.TryMember(row, valueProperty, out var property) ? property : null)
+                    : row;
+                if (!dictionary.ContainsKey(key))
+                    dictionary.Add(key, value);
+                else
+                    switch (onDuplicate)
+                    {
+                        case DuplicatePolicy.Overwrite:
+                            dictionary[key] = value;
+                            break;
+                        case DuplicatePolicy.Skip:
+                            break;
+                        case DuplicatePolicy.Error:
+                            throw new ArgumentException("Duplicate key: " + key);
+                        case DuplicatePolicy.Append:
+                            if (
+                                !(dictionary[key] is IList list)
+                                || list.IsReadOnly
+                                || list.IsFixedSize
+                            )
+                            {
+                                var previous = dictionary[key];
+                                list = previous is IList prior
+                                    ? prior.Cast<object>().ToList()
+                                    : new List<object> { previous };
+                                dictionary[key] = list;
+                            }
+                            list.Add(value);
+                            break;
+                    }
+            }
+            return dictionary;
+        }
+
+        static object Property(object host, string key) =>
+            Paths.TryMember(host, key, out var value) ? value : null;
+
+        static string Text(object host, string key) => Convert.ToString(Property(host, key));
+
+        static string Template(object host, string key, object value)
+        {
+            string template = Text(host, key);
+            if (string.IsNullOrWhiteSpace(template))
+                template = "{0}";
+            if (!template.Contains("{0}"))
+                throw new FormatException(key + " must contain {0}.");
+            return string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                template,
+                value
+            );
+        }
+
+        static IEnumerable<object> Items(object value) =>
+            value is IEnumerable sequence && !(value is string) && !(value is IDictionary)
+                ? sequence.Cast<object>()
+            : value == null ? Enumerable.Empty<object>()
+            : new[] { value };
+
+        static object Required(object root, string path)
+        {
+            var op = Paths.ResolvePathFromDictionary(root, path);
+            if (op.Failure)
+                throw new InvalidOperationException("Could not resolve: " + path);
+            return op.Result;
+        }
+
+        static Signal BuildArray(
+            object source,
+            string idPath,
+            string graphName,
+            object reversePointer
+        )
+        {
+            var op = Signal.Named("BuildArray", reversePointer);
+            var graph = (Graph)Graph.Start("Graph:" + graphName, op).Result;
+            foreach (var item in Items(source))
+            {
+                var id = Convert.ToString(
+                    Required(item, string.IsNullOrWhiteSpace(idPath) ? "Name" : idPath)
+                );
+                if (string.IsNullOrWhiteSpace(id))
+                    throw new InvalidOperationException("Missing identifier.");
+                var jacket = Signal.Named("Node:" + id + ":Jacket", item);
+                jacket.Result = item;
+                var node = Signal.Named("Node:" + id, item);
+                node.Jacket = jacket;
+                op.MergeSignal(graph.RegisterSignal(id, node));
+            }
+            graph.Complete();
+            op.Result = graph;
+            return op;
+        }
+
+        static Signal Operation(string name, Func<object> action)
+        {
+            var op = Signal.Named(name);
+            try
+            {
+                op.Result = action();
+            }
+            catch (Exception ex)
+            {
+                op.LogCritical(ex.Message, ex);
+            }
+            return op;
+        }
+
+        public static Signal ResolveGraphForJsonArray(
+            Signal conductionSignal,
+            object plan,
+            Signal itemSignal,
+            string sourcePath = "%.@",
+            string graphName = null
+        )
+        {
+            var op = Signal.Named("ResolveGraphForJsonArray", conductionSignal);
+            try
+            {
+                var source = Required(itemSignal, sourcePath);
+                string namePath = Text(plan, "NamePath");
+                var built = BuildArray(
+                    source,
+                    string.IsNullOrWhiteSpace(namePath) ? "Name" : namePath,
+                    graphName,
+                    op
+                );
+                op.MergeSignal(built);
+                op.Result = built.Result;
+            }
+            catch (Exception ex)
+            {
+                op.LogCritical(ex.Message, ex);
+            }
+            return op;
+        }
+
+        public static Signal ResolvePathGraphForJsonArray(Signal conductionSignal)
+        {
+            var op = Signal.Named("ResolvePathGraphForJsonArray", conductionSignal);
+            try
+            {
+                var plan = Required(conductionSignal, "%.%.%.@.Plan,%.@.Plan,%.%.@.Plan");
+                var sourceKey = Text(plan, "SourcesWirePath");
+                var source = Required(
+                    conductionSignal,
+                    Template(plan, "SourcesWirePathTemplate", sourceKey)
+                );
+                var built = BuildArray(
+                    source,
+                    Text(plan, "SourcesIdentifierWirePath"),
+                    sourceKey,
+                    op
+                );
+                op.MergeSignal(built);
+                op.Result = built.Result;
+            }
+            catch (Exception ex)
+            {
+                op.LogCritical(ex.Message, ex);
+            }
+            return op;
+        }
+
+        public static Signal ResolveGraphPlanInjectionContext(
+            object parentPlan,
+            object plan,
+            object[] allPlans,
+            Signal signal,
+            object parentItem,
+            object dynamic
+        )
+        {
+            return Operation("ResolveGraphPlanInjectionContext", () =>
+            {
+                var context = new InjectionContext();
+                string sourcePath = Text(plan, "SourceWirePath");
+                context.SourceItem = string.IsNullOrWhiteSpace(sourcePath)
+                    ? dynamic
+                    : Required(dynamic, Template(plan, "SourceWirePathTemplate", sourcePath));
+                var targetPath = Text(plan, "TargetWirePath");
+                var identifierPath = Text(plan, "TargetIdentifierWirePath");
+                if (
+                    !string.IsNullOrWhiteSpace(targetPath)
+                    && !string.IsNullOrWhiteSpace(identifierPath)
+                )
+                {
+                    string id = Convert.ToString(Required(dynamic, identifierPath));
+                    string parentPath = Text(parentPlan, "TargetWirePath");
+                    string basePath =
+                        (string.IsNullOrWhiteSpace(parentPath) ? "" : parentPath + ".")
+                        + "*.#."
+                        + Paths.Quote(id);
+                    var target = Paths.ResolvePathFromDictionary(parentItem, basePath);
+                    if (target.Failure)
+                        target = Paths.ResolvePathFromDictionary(parentItem, "%." + basePath);
+                    if (target.Failure)
+                        throw new InvalidOperationException("Target could not be resolved.");
+                    context.TargetSignal = target.Result;
+                    context.FullTargetPath = basePath + "." + targetPath;
+                    context.GraphPointer = (target.Result as Signal)?.Pointer as Graph;
+                }
+                return context;
+            });
+        }
+
+        public static Signal NewSignalPointerFork(
+            Signal sourceSignal,
+            string name,
+            object reversePointer = null,
+            Graph targetGraph = null,
+            ForkCollisionAction collisionAction = ForkCollisionAction.PreserveTarget,
+            string[] excludeKeys = null,
+            bool copyJacket = false,
+            bool copyResult = false
+        )
+        {
+            return Operation("NewSignalPointerFork:" + name, () =>
+            {
+                if (sourceSignal == null || !(sourceSignal.Pointer is Graph source))
+                    throw new ArgumentException("Source requires a Graph pointer.");
+                if (string.IsNullOrWhiteSpace(name))
+                    throw new ArgumentException("Name is required.");
+                if (!Enum.IsDefined(typeof(ForkCollisionAction), collisionAction))
+                    throw new ArgumentOutOfRangeException(nameof(collisionAction));
+                var graph = targetGraph
+                    ?? (Graph)Graph.Start("Graph:" + name, reversePointer).Result;
+                var excluded = new HashSet<string>(
+                    excludeKeys ?? new string[0],
+                    StringComparer.OrdinalIgnoreCase
+                );
+                var keys = source
+                    .GetKeys()
+                    .Cast<string>()
+                    .Where(k => !excluded.Contains(k))
+                    .ToArray();
+                if (collisionAction == ForkCollisionAction.Error && keys.Any(graph.Grid.Contains))
+                    throw new InvalidOperationException("Target collision.");
+                foreach (var key in keys)
+                    if (
+                        !graph.Grid.Contains(key)
+                        || collisionAction == ForkCollisionAction.OverwriteTarget
+                    )
+                        graph.RegisterSignal(key, source.Grid[key]);
+                var fork = Signal.Named(name, reversePointer);
+                fork.Pointer = graph;
+                if (copyJacket)
+                    fork.Jacket = sourceSignal.Jacket;
+                if (copyResult)
+                    fork.Result = sourceSignal.Result;
+                return fork;
+            });
+        }
+
+        public static Signal ConvertJsonToSignalGraph(Signal signal)
+        {
+            return Operation("ConvertJsonToSignalGraph", () =>
+            {
+                if (signal == null)
+                    throw new ArgumentNullException(nameof(signal));
+                var payload = signal.Result ?? (signal.Jacket as Signal)?.Result;
+                var active = new HashSet<object>(ReferenceComparer.Instance);
+                Func<object, string, int, Signal> build = null;
+                build = (value, name, depth) =>
+                {
+                    if (depth > 64)
+                        throw new InvalidOperationException("Maximum payload depth exceeded.");
+                    var node = Signal.Named(name, signal);
+                    node.Result = value;
+                    if (value == null || value is string || value.GetType().IsValueType)
+                        return node;
+                    if (!active.Add(value))
+                        throw new InvalidOperationException("Cyclic payload.");
+                    var graph = (Graph)Graph.Start(name, node).Result;
+                    node.Pointer = graph;
+                    if (value is IDictionary dictionary)
+                        foreach (DictionaryEntry pair in dictionary)
+                            graph.RegisterSignal(
+                                Convert.ToString(pair.Key),
+                                build(pair.Value, Convert.ToString(pair.Key), depth + 1)
+                            );
+                    else if (value is IEnumerable sequence)
+                    {
+                        int index = 0;
+                        foreach (var item in sequence)
+                        {
+                            string key = "[" + index++ + "]";
+                            graph.RegisterSignal(key, build(item, key, depth + 1));
+                        }
+                    }
+                    else
+                        foreach (
+                            var property in value
+                                .GetType()
+                                .GetProperties()
+                                .Where(p => p.CanRead && p.GetIndexParameters().Length == 0)
+                        )
+                            graph.RegisterSignal(
+                                property.Name,
+                                build(property.GetValue(value), property.Name, depth + 1)
+                            );
+                    active.Remove(value);
+                    return node;
+                };
+                return build(payload, "Root", 0);
+            });
+        }
+    }
+}

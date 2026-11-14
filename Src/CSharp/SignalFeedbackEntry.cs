@@ -10,7 +10,7 @@ namespace SignalGraph
     using System.Runtime.Serialization;
 
     [DataContract]
-    public class SignalFeedbackEntry : ISignalFeedbackEntry
+    public partial class SignalFeedbackEntry : ISignalFeedbackEntry
     {
         public SignalFeedbackEntry()
         {
