@@ -139,9 +139,8 @@ namespace SignalGraph
                     {
                         Key = Literal(m.Groups[1].Value.Trim()),
                         Op = m.Groups[2].Value,
-                        Value = m.Groups[4].Value.Replace(
-                            new string(m.Groups[3].Value[0], 2),
-                            m.Groups[3].Value),
+                        Value = m.Groups[4]
+                            .Value.Replace(new string(m.Groups[3].Value[0], 2), m.Groups[3].Value),
                     }
                 );
             return result;
@@ -199,7 +198,7 @@ namespace SignalGraph
                     throw new InvalidOperationException("Read-only dictionary.");
                 if (host is SignalGrid && !(value is Signal))
                 {
-                    var s = Signal.Named(key);
+                    var s = Signal.Start(key);
                     s.Result = value;
                     value = s;
                 }
@@ -389,33 +388,39 @@ namespace SignalGraph
             return true;
         }
 
+        public static Signal ResolvePathFromDictionary(object dictionary, string path) =>
+            Resolve(dictionary, path, false, null, "Critical", null);
+
+        public static Signal ResolveInnerPathFromDictionary(object dictionary, string path) =>
+            ResolvePathFromDictionary(dictionary, path);
+
         public static Signal ResolvePathFromDictionary(
             object dictionary,
             string path,
-            SignalFeedbackLevel signalLevel = SignalFeedbackLevel.Critical,
-            string[] signalTags = null
+            string signalLevel,
+            string[] signalTags
         ) => Resolve(dictionary, path, false, null, signalLevel, signalTags);
 
         public static Signal ResolvePathFromDictionary(
             object dictionary,
             string path,
             object defaultValue,
-            SignalFeedbackLevel signalLevel = SignalFeedbackLevel.Critical,
+            string signalLevel = "Critical",
             string[] signalTags = null
         ) => Resolve(dictionary, path, true, defaultValue, signalLevel, signalTags);
 
         public static Signal ResolveInnerPathFromDictionary(
             object dictionary,
             string path,
-            SignalFeedbackLevel signalLevel = SignalFeedbackLevel.Critical,
-            string[] signalTags = null
+            string signalLevel,
+            string[] signalTags
         ) => ResolvePathFromDictionary(dictionary, path, signalLevel, signalTags);
 
         public static Signal ResolveInnerPathFromDictionary(
             object dictionary,
             string path,
             object defaultValue,
-            SignalFeedbackLevel signalLevel = SignalFeedbackLevel.Critical,
+            string signalLevel = "Critical",
             string[] signalTags = null
         ) => ResolvePathFromDictionary(dictionary, path, defaultValue, signalLevel, signalTags);
 
@@ -424,11 +429,12 @@ namespace SignalGraph
             string path,
             bool hasDefault,
             object fallback,
-            SignalFeedbackLevel level,
+            string level,
             string[] tags
         )
         {
-            var op = Signal.Named("Resolve-PathFromDictionary", root);
+            level = Severity.Validate(level);
+            var op = Signal.Start("Resolve-PathFromDictionary", root);
             try
             {
                 foreach (var candidate in Split(path, ','))
@@ -444,14 +450,14 @@ namespace SignalGraph
                 if (hasDefault)
                     op.Result = fallback;
                 else
-                    op.LogParity(level.ToString(), "No supplied path resolved: " + path, tags);
+                    op.LogMessage(level, "No supplied path resolved: " + path, tags);
             }
             catch (Exception ex)
             {
                 if (hasDefault)
                     op.Result = fallback;
                 else
-                    op.LogParity(level.ToString(), ex.Message, tags, ex);
+                    op.LogMessage(level, ex.Message, tags, ex);
             }
             return op;
         }
@@ -461,7 +467,7 @@ namespace SignalGraph
 
         public static Signal ResolvePathHydration(string compactPath, bool signalFirst = true)
         {
-            var op = Signal.Named("Resolve-PathHydration");
+            var op = Signal.Start("Resolve-PathHydration");
             try
             {
                 var parts = Split(compactPath, '.');
@@ -482,4 +488,3 @@ namespace SignalGraph
         }
     }
 }
-

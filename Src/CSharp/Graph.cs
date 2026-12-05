@@ -28,7 +28,7 @@ namespace SignalGraph
     public class Graph
     {
         public object ReversePointer { get; set; }
-        public Signal Signal { get; set; } = Signal.Named("Graph");
+        public Signal Signal { get; set; } = Signal.Start("Graph");
         public SignalGrid Grid { get; } = new SignalGrid();
 
         public static Signal Start(
@@ -40,7 +40,7 @@ namespace SignalGraph
             var graph = new Graph
             {
                 ReversePointer = reversePointer,
-                Signal = Signal.Named(name, reversePointer),
+                Signal = Signal.Start(name, reversePointer),
             };
             if (setPointer)
                 graph.Signal.Pointer = graph;
@@ -49,7 +49,7 @@ namespace SignalGraph
 
         public Signal Complete()
         {
-            var op = Signal.Named("Graph.Finalize", Signal);
+            var op = Signal.Start("Graph.Finalize", Signal);
             op.LogInformation("Graph completed: " + Grid.Count);
             Signal.MergeSignal(op);
             return op;
@@ -57,7 +57,7 @@ namespace SignalGraph
 
         public Signal RegisterSignal(string key, Signal signal)
         {
-            var op = Signal.Named("RegisterSignal:" + key, Signal);
+            var op = Signal.Start("RegisterSignal:" + key, Signal);
             if (string.IsNullOrWhiteSpace(key) || signal == null)
             {
                 op.LogCritical("A key and Signal are required.");
@@ -72,7 +72,7 @@ namespace SignalGraph
 
         public Signal UnRegisterSignal(string key)
         {
-            var op = Signal.Named("UnRegisterSignal:" + key, Signal);
+            var op = Signal.Start("UnRegisterSignal:" + key, Signal);
             if (Grid.Contains(key))
                 Grid.Remove(key);
             else
@@ -83,7 +83,7 @@ namespace SignalGraph
 
         public Signal RegisterResultAsSignal(string key, object result)
         {
-            var signal = Signal.Named(key, Signal);
+            var signal = Signal.Start(key, Signal);
             signal.Result = result;
             return RegisterSignal(key, signal);
         }
@@ -92,7 +92,7 @@ namespace SignalGraph
 
         public Signal Resolve(string key)
         {
-            var op = Signal.Named("Graph.Resolve:" + key, Signal);
+            var op = Signal.Start("Graph.Resolve:" + key, Signal);
             if (Grid.Contains(key))
                 op.Result = Grid[key].Result;
             else
@@ -113,7 +113,7 @@ namespace SignalGraph
 
         public static Signal FromJson(string json, bool ignoreInternalObjects = false)
         {
-            var op = Signal.Named("Graph.FromJson");
+            var op = Signal.Start("Graph.FromJson");
             try
             {
                 var value = GraphJson.Read(json);
@@ -123,7 +123,7 @@ namespace SignalGraph
             }
             catch (Exception ex)
             {
-                op.LogCritical("Invalid graph JSON.", ex);
+                op.LogCritical("Invalid graph JSON.", null, ex);
             }
             return op;
         }

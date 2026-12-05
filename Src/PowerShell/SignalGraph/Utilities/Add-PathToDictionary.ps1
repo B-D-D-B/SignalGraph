@@ -17,24 +17,56 @@ function Add-PathToDictionary {
         "#" = "Grid"
     }
 
-    function Expand-Symbols {
-        param ([Parameter(Mandatory)][string[]]$segments)
+    function Split-WritePath {
+        param ([string]$Text)
 
-        if ($segments -isnot [System.Array]) {
-            $segments = @($segments)
+        # Finish validation before the caller can create any containers.
+        $parts = [System.Collections.Generic.List[object]]::new()
+        $position = 0
+        while ($position -lt $Text.Length) {
+            $quoted = $Text[$position] -eq '"' -or $Text[$position] -eq "'"
+            $buffer = [System.Text.StringBuilder]::new()
+            if ($quoted) {
+                $delimiter = $Text[$position++]
+                $closed = $false
+                while ($position -lt $Text.Length) {
+                    $character = $Text[$position++]
+                    if ($character -eq $delimiter) {
+                        if ($position -lt $Text.Length -and $Text[$position] -eq $delimiter) {
+                            $null = $buffer.Append($delimiter)
+                            $position++
+                        } else {
+                            $closed = $true
+                            break
+                        }
+                    } else {
+                        $null = $buffer.Append($character)
+                    }
+                }
+                if (-not $closed) { throw 'Unclosed quoted path segment.' }
+                if ($position -lt $Text.Length -and $Text[$position] -ne '.') {
+                    throw 'A quoted path segment must end at a period or the end of the path.'
+                }
+            } else {
+                # Preserve existing unquoted keys such as O'Brien. Quotes only
+                # delimit a literal when they start the segment.
+                while ($position -lt $Text.Length -and $Text[$position] -ne '.') {
+                    $null = $buffer.Append($Text[$position++])
+                }
+            }
+            $key = $buffer.ToString()
+            if ($key.Length -eq 0 -or (-not $quoted -and [string]::IsNullOrWhiteSpace($key))) {
+                throw 'Empty path segment.'
+            }
+            if (-not $quoted -and $symbolMap.ContainsKey($key)) { $key = $symbolMap[$key] }
+            $parts.Add([pscustomobject]@{ Key = $key; Quoted = $quoted })
+            if ($position -lt $Text.Length) {
+                $position++
+                if ($position -eq $Text.Length) { throw 'Empty path segment.' }
+            }
         }
-
-        return $segments | ForEach-Object {
-            if ($symbolMap.ContainsKey($_)) { $symbolMap[$_] } else { $_ }
-        }
-    }
-
-    function Expand-SymbolsF {
-        param ([Parameter(Mandatory)][string[]]$segments)
-
-        return @($segments) | ForEach-Object {
-            if ($symbolMap.ContainsKey($_)) { $symbolMap[$_] } else { $_ }
-        }
+        if ($parts.Count -eq 0) { throw 'Empty path.' }
+        return $parts.ToArray()
     }
 
     function Update-ContextFromSegment {
@@ -54,8 +86,7 @@ function Add-PathToDictionary {
     }
 
     try {
-        $rawSegments = $Path -split '\.'
-        $segments = Expand-Symbols -segments $rawSegments
+        $segments = @(Split-WritePath -Text $Path)
         $currentContext = $null
 
         if ($segments.Count -lt 1) {
@@ -67,7 +98,8 @@ function Add-PathToDictionary {
         $segments = @($segments) 
 
         for ($i = 0; $i -lt $segments.Count; $i++) {
-            $key = $segments[$i]
+            $key = $segments[$i].Key
+            $isLiteral = $segments[$i].Quoted
 
             $currentContext = Update-ContextFromSegment -CurrentContext $currentContext -Key $key
             $isFinal = ($i -eq $segments.Count - 1)
@@ -84,7 +116,7 @@ function Add-PathToDictionary {
             $processed = $false
 
             # ░▒▓█ SYMBOLIC STRUCTURE STEPS █▓▒░
-            switch ($key) {
+            if (-not $isLiteral) { switch ($key) {
                 "Jacket" {
                     #             $currentContext = $null #Reset CurrentContext once we exit the Graph
                     if ($current -is [Signal]) {
@@ -186,6 +218,8 @@ function Add-PathToDictionary {
                 }
             }
 
+            }
+
             if ($processed) {
                 continue
             }
@@ -279,7 +313,8 @@ function Add-PathToDictionary {
                     return $opSignal
                 }
 
-                $opSignal.LogInformation("📥 Wrote '$key' → $($Value.GetType().Name)")
+                $valueType = if ($null -eq $Value) { 'null' } else { $Value.GetType().Name }
+                $opSignal.LogInformation("📥 Wrote '$key' → $valueType")
                 $opSignal.SetResult($Dictionary)
                 return $opSignal
             }
@@ -354,7 +389,7 @@ function Add-PathToDictionary {
                 $propertyName = 'Name'
                 $propertyValue = $key
 
-                if ($key -match '^(?<prop>[^=]+)=(?<val>.+)$') {
+                if (-not $isLiteral -and $key -match '^(?<prop>[^=]+)=(?<val>.+)$') {
                     $propertyName = $matches['prop']
                     $propertyValue = $matches['val']
                 }

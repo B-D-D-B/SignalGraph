@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../SDAFusion-Code/Src/Harness/Developer.targets" Condition="Exists('$(MSBuildThisFileDirectory)../SDAFusion-Code/Src/Harness/Developer.targets')" />
+</Project>

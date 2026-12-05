@@ -21,8 +21,14 @@ namespace SignalGraph
         [DataMember]
         public DateTime ModifiedDate { get; set; } = DateTime.UtcNow;
 
+        private List<string> tags = new List<string>();
+
         [DataMember]
-        public List<string> Tags { get; set; } = new List<string>();
+        public List<string> Tags
+        {
+            get => tags;
+            set => tags = value ?? new List<string>();
+        }
 
         [DataMember]
         public object Meta { get; set; } = Paths.NewDictionary();
@@ -50,12 +56,6 @@ namespace SignalGraph
         [JsonIgnore]
         public object Control { get; set; }
 
-        public static Signal Named(string name, object reversePointer = null) =>
-            new Signal { Name = name, ReversePointer = reversePointer };
-
-        public static Signal StartSignal(string name, object reversePointer = null) =>
-            Named(name, reversePointer);
-
         public void AddTag(string tag)
         {
             if (!Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
@@ -77,14 +77,17 @@ namespace SignalGraph
             Paths.TryMember(Meta, key, out var value) ? value : null;
 
         public string MetaContent => JsonConvert.SerializeObject(Meta);
-        public string EmojiTag => "⭐" + Emoji.For(Level);
+        public string EmojiTag => "⭐" + Emoji.For(Level) + Emoji.Adornment(this);
 
         public void SetMeta(object value) => Meta = value;
 
-        public void SetResult(object value, bool unwrap = false) =>
-            Result = unwrap ? Unwrap(value) : value;
+        public void SetResult(object value) => SetResult(value, false);
 
-        public object GetResult(bool unwrap = false) => unwrap ? Unwrap(Result) : Result;
+        public void SetResult(object value, bool unwrap) => Result = unwrap ? Unwrap(value) : value;
+
+        public object GetResult() => GetResult(false);
+
+        public object GetResult(bool unwrap) => unwrap ? Unwrap(Result) : Result;
 
         public bool HasResult() => Result != null;
 
@@ -112,7 +115,9 @@ namespace SignalGraph
 
         public object GetJacket() => Jacket;
 
-        public object GetControl(bool returnSelfForNullControl = false) =>
+        public object GetControl() => GetControl(false);
+
+        public object GetControl(bool returnSelfForNullControl) =>
             Control ?? (returnSelfForNullControl ? this : null);
 
         public void SetControl(object value) => Control = value;
@@ -138,14 +143,14 @@ namespace SignalGraph
 
         internal static Signal Wrap(object value)
         {
-            var op = Named("Operation");
+            var op = Start("Operation");
             op.Result = value;
             return op;
         }
 
         Signal Access(object value, string slot)
         {
-            var op = Named("Get" + slot + "Signal:" + Name);
+            var op = Start("Get" + slot + "Signal:" + Name);
             if (value == null)
                 op.LogCritical(slot + " is missing.");
             else if (slot == "Pointer")
@@ -167,17 +172,19 @@ namespace SignalGraph
 
         public bool HasJacketResult() => Jacket is Signal signal && signal.HasResult();
 
-        public object GetJacketResult(bool unwrap = false) => (Jacket as Signal)?.GetResult(unwrap);
+        public object GetJacketResult() => GetJacketResult(false);
+
+        public object GetJacketResult(bool unwrap) => (Jacket as Signal)?.GetResult(unwrap);
 
         public Signal SetJacketResult(object value)
         {
-            var jacket = Jacket as Signal ?? Named(Name + " Jacket");
+            var jacket = Jacket as Signal ?? Start(Name + " Jacket");
             Jacket = jacket;
             jacket.SetResult(value);
             return jacket;
         }
 
-        public List<SignalFeedbackEntry> GetEntries() => Entries;
+        public List<SignalEntry> GetEntries() => Entries;
 
         public Graph CreateGraph() => Graph.ResolveGraph(this);
 
@@ -208,57 +215,6 @@ namespace SignalGraph
             return output.ToArray();
         }
 
-        public void UpdateLevel(SignalFeedbackLevel level, IEnumerable<string> tags = null)
-        {
-            var set = new HashSet<string>(tags ?? new string[0], StringComparer.OrdinalIgnoreCase);
-            if (set.Contains("Recovery") || set.Contains("Mute"))
-            {
-                if (Level == SignalFeedbackLevel.Critical)
-                    Level = SignalFeedbackLevel.Warning;
-            }
-            else if (!set.Contains("Diagram"))
-                SetFeedbackLevel(level);
-        }
-
-        public Signal LogParity(
-            string level,
-            string message,
-            string[] tags = null,
-            Exception exception = null
-        )
-        {
-            if (
-                !Enum.TryParse(level, true, out SignalFeedbackLevel severity)
-                || !Enum.IsDefined(typeof(SignalFeedbackLevel), severity)
-            )
-                throw new ArgumentException("Unknown severity.");
-            var entry = new SignalFeedbackEntry(
-                severity,
-                SignalFeedbackEntry.RemoveLeadingEmoji(
-                    message?.Replace("\r", "\\r").Replace("\n", "\\n")
-                ),
-                exception
-            )
-            {
-                Signal = this,
-                Tags = new List<string>(tags ?? new string[0]),
-            };
-            entry.ProcessException(exception);
-            Entries.Add(entry);
-            UpdateLevel(severity, tags);
-            CreateFeedbackEntry(severity, message, exception);
-            return this;
-        }
-
-        public Signal LogDiagram(string message) =>
-            LogParity("Information", message, new[] { "Diagram" });
-
-        public Signal LogRecovery(string message) =>
-            LogParity("Information", message, new[] { "Recovery" });
-
-        public Signal LogMute(string message) =>
-            LogParity("Information", message, new[] { "Mute" });
-
         public Signal MergeSignal(Signal[] signals, string includeFilter, string excludeFilter)
         {
             foreach (var s in signals ?? new Signal[0])
@@ -270,7 +226,7 @@ namespace SignalGraph
                         )
                         {
                             Entries.Add(e);
-                            UpdateLevel(e.Level, e.Tags);
+                            UpdateLevel(e.Level, e.Tags?.ToArray());
                         }
             return this;
         }
@@ -278,17 +234,17 @@ namespace SignalGraph
         public bool MergeSignalAndVerifyFailure(params Signal[] signals)
         {
             MergeSignal(signals);
-            return Failure;
+            return Failure();
         }
 
         public bool MergeSignalAndVerifySuccess(
             Signal[] signals,
             bool muteCritical,
-            string muteMessage = null
+            string muteMessage
         )
         {
             MergeSignal(signals);
-            bool success = Success;
+            bool success = Success();
             if (!success && muteCritical)
                 LogMute(muteMessage ?? "Critical operation muted.");
             return success;
@@ -304,61 +260,27 @@ namespace SignalGraph
         }
     }
 
-    public partial class SignalFeedbackEntry
+    public static class Emoji
     {
-        [JsonIgnore]
-        public Signal Signal { get; set; }
-
-        [DataMember]
-        public List<string> Tags { get; set; } = new List<string>();
-
-        [DataMember]
-        public object Meta { get; set; } = Paths.NewDictionary();
-
-        [DataMember]
-        public DateTime ModifiedDate { get; set; } = DateTime.UtcNow;
-
-        public bool ContainsTag(string tag) => Tags.Contains(tag, StringComparer.OrdinalIgnoreCase);
-
-        public void AddTag(string tag)
+        public static string Adornment(Signal signal)
         {
-            if (!ContainsTag(tag))
-                Tags.Add(tag);
-            AddProperty("Tags", Tags);
-        }
-
-        public object AddProperty(string key, object value)
-        {
-            Paths.WriteMember(Meta, key, value);
-            return value;
-        }
-
-        public string MetaContent => JsonConvert.SerializeObject(Meta);
-        public string EmojiTag => "✨" + (Exception == null ? Emoji.For(Level) : "🔥");
-        public int LevelValue =>
-            Level == SignalFeedbackLevel.Critical ? 3
-            : Level == SignalFeedbackLevel.Warning ? 2
-            : Level == SignalFeedbackLevel.Information ? 1
-            : 0;
-
-        public void ProcessException(Exception exception)
-        {
-            if (exception != null)
+            switch (Convert.ToString(signal?.GetProperty("SignalType")))
             {
-                AddProperty("ExceptionMessage", exception.Message);
-                AddProperty("ExceptionStackTrace", exception.StackTrace);
+                case "Conductor":
+                    return "🔥";
+                case "Conduction":
+                    return "⚡";
+                case "ConductionPhase":
+                    return "〰️";
+                default:
+                    return "";
             }
         }
 
-        public static string RemoveLeadingEmoji(string text) => Emoji.RemoveLeadingEmoji(text);
-    }
-
-    public static class Emoji
-    {
-        public static string For(SignalFeedbackLevel level) =>
-            level == SignalFeedbackLevel.Critical ? "❌"
-            : level == SignalFeedbackLevel.Warning ? "⚠️"
-            : level == SignalFeedbackLevel.Information ? "✅"
+        public static string For(string level) =>
+            level == "Critical" ? "❌"
+            : level == "Warning" ? "⚠️"
+            : level == "Information" ? "✅"
             : "";
 
         public static bool ResolveStartsWithEmoji(string text) =>

@@ -1,7 +1,0 @@
-{
-  "format": "SignalGraph", "version": 1, "root": {"ref":"g"},
-  "nodes": [
-    {"id":"g","kind":"graph","signal":{"ref":"s"},"grid":[{"key":"First","value":{"ref":"s"}},{"key":"Alias","value":{"ref":"s"}}]},
-    {"id":"s","kind":"signal","name":"fixture","signalId":"fixture-id","created":"2026-01-01T00:00:00Z","modified":"2026-01-01T00:00:00Z","level":4,"tags":["fixture"],"meta":{"kind":"dictionary","items":[]},"result":{"kind":"dictionary","items":[["value",42],["kind","signal"]]},"jacket":null,"pointer":{"ref":"g"},"control":null,"entries":[]}
-  ]
-}

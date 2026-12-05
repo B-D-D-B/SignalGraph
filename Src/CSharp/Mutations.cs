@@ -7,6 +7,22 @@ namespace SignalGraph
 {
     public static class Mutations
     {
+        static DictionaryEntry[] DictionaryEntries(IDictionary dictionary)
+        {
+            var entries = new List<DictionaryEntry>();
+            var enumerator = dictionary.GetEnumerator();
+            try
+            {
+                while (enumerator.MoveNext())
+                    entries.Add(enumerator.Entry);
+            }
+            finally
+            {
+                (enumerator as IDisposable)?.Dispose();
+            }
+            return entries.ToArray();
+        }
+
         sealed class Journal
         {
             readonly List<Action> undo = new List<Action>();
@@ -30,13 +46,13 @@ namespace SignalGraph
                     CaptureMembers(value, typeof(Graph), rejectPoco);
                     Capture(graph.Grid, rejectPoco);
                 }
-                else if (value is SignalFeedbackEntry)
+                else if (value is SignalEntry)
                 {
-                    CaptureMembers(value, typeof(SignalFeedbackEntry), rejectPoco);
+                    CaptureMembers(value, typeof(SignalEntry), rejectPoco);
                 }
                 else if (value is IDictionary d)
                 {
-                    var values = d.Cast<DictionaryEntry>().ToArray();
+                    var values = DictionaryEntries(d);
                     if (!d.IsReadOnly && !d.IsFixedSize)
                         undo.Add(() =>
                         {
@@ -78,9 +94,21 @@ namespace SignalGraph
             {
                 // Snapshot the complete built-in writable contract, including scalar
                 // fields and property references, rather than a hand-picked slot list.
-                var members = contract.GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
-                    .Where(property => property.CanRead && property.CanWrite && property.GetIndexParameters().Length == 0)
-                    .Select(property => new { Property = property, Value = property.GetValue(host) })
+                var members = contract
+                    .GetProperties(
+                        System.Reflection.BindingFlags.Public
+                            | System.Reflection.BindingFlags.Instance
+                    )
+                    .Where(property =>
+                        property.CanRead
+                        && property.CanWrite
+                        && property.GetIndexParameters().Length == 0
+                    )
+                    .Select(property => new
+                    {
+                        Property = property,
+                        Value = property.GetValue(host),
+                    })
                     .ToArray();
                 undo.Add(() =>
                 {
@@ -95,6 +123,7 @@ namespace SignalGraph
                         Capture(member.Value, rejectPoco);
                 }
             }
+
             internal void Rollback()
             {
                 for (int i = undo.Count - 1; i >= 0; i--)
@@ -109,6 +138,28 @@ namespace SignalGraph
             var result = Paths.Split(path, '.');
             if (result.Any(string.IsNullOrWhiteSpace))
                 throw new FormatException("Empty path segment.");
+            foreach (var segment in result)
+            {
+                if (segment[0] != '\'' && segment[0] != '"')
+                    continue;
+                char delimiter = segment[0];
+                bool closed = false;
+                for (int i = 1; i < segment.Length; i++)
+                {
+                    if (segment[i] != delimiter)
+                        continue;
+                    if (i + 1 < segment.Length && segment[i + 1] == delimiter)
+                    {
+                        i++;
+                        continue;
+                    }
+                    if (i != segment.Length - 1)
+                        throw new FormatException("Text after a quoted path segment.");
+                    closed = true;
+                }
+                if (!closed || segment.Length == 2)
+                    throw new FormatException("Unclosed or empty quoted path segment.");
+            }
             return result;
         }
 
@@ -137,8 +188,7 @@ namespace SignalGraph
                     )
                         return segment
                             .Substring(1, segment.Length - 2)
-                            .Replace("''", "'")
-                            .Replace("\"\"", "\"");
+                            .Replace(new string(segment[0], 2), segment[0].ToString());
                     if (segment.Contains("[") || segment == ":" || segment == "&" || segment == "|")
                         throw new FormatException(
                             "Mutation targets must be members or dot indexes."
@@ -158,7 +208,7 @@ namespace SignalGraph
                     if (!create)
                         throw new InvalidOperationException("Missing parent: " + segment);
                     next =
-                        current is SignalGrid ? (object)Signal.Named(Member(segment))
+                        current is SignalGrid ? (object)Signal.Start(Member(segment))
                         : current is Signal
                         && (
                             segment == "*"
@@ -228,7 +278,7 @@ namespace SignalGraph
                     throw new InvalidOperationException("Invalid or immutable list removal.");
                 list.RemoveAt(index);
             }
-            else if (parent is Signal || parent is SignalFeedbackEntry || parent is Graph)
+            else if (parent is Signal || parent is SignalEntry || parent is Graph)
                 Paths.WriteMember(parent, Member(segment), null);
             else
                 throw new InvalidOperationException("Properties cannot be removed from this type.");
@@ -252,8 +302,7 @@ namespace SignalGraph
                         "Append requires an existing object or mutable dictionary host."
                     );
                 var pairs = value is IDictionary incoming
-                    ? incoming
-                        .Cast<DictionaryEntry>()
+                    ? DictionaryEntries(incoming)
                         .Select(e => new KeyValuePair<string, object>(
                             Convert.ToString(e.Key),
                             e.Value
@@ -318,7 +367,7 @@ namespace SignalGraph
 
         static Signal Run(object root, Action action, Journal journal)
         {
-            var op = Signal.Named("PathMutation", root);
+            var op = Signal.Start("PathMutation", root);
             try
             {
                 action();
@@ -327,7 +376,7 @@ namespace SignalGraph
             catch (Exception ex)
             {
                 journal.Rollback();
-                op.LogCritical(ex.Message, ex);
+                op.LogCritical(ex.Message, null, ex);
             }
             return op;
         }
@@ -406,12 +455,16 @@ namespace SignalGraph
                     foreach (var segment in destination.Take(destination.Count - 1))
                     {
                         if (ReferenceEquals(destinationAncestor, value))
-                            throw new InvalidOperationException("Cannot move an ancestor into its descendant.");
+                            throw new InvalidOperationException(
+                                "Cannot move an ancestor into its descendant."
+                            );
                         if (!Paths.Step(destinationAncestor, segment, out destinationAncestor))
                             break;
                     }
                     if (ReferenceEquals(destinationAncestor, value))
-                        throw new InvalidOperationException("Cannot move an ancestor into its descendant.");
+                        throw new InvalidOperationException(
+                            "Cannot move an ancestor into its descendant."
+                        );
                     // Remove first so destination indexes refer to the final list.
                     Delete(parent, source.Last());
                     Add(dictionary, destination, value, null);
@@ -425,14 +478,23 @@ namespace SignalGraph
             object current = root;
             foreach (var segment in segments)
             {
-                var contract = current is Signal ? typeof(Signal)
-                    : current is SignalFeedbackEntry ? typeof(SignalFeedbackEntry)
-                    : current is Graph ? typeof(Graph) : null;
+                var contract =
+                    current is Signal ? typeof(Signal)
+                    : current is SignalEntry ? typeof(SignalEntry)
+                    : current is Graph ? typeof(Graph)
+                    : null;
                 if (contract != null && !(current is Signal && segment == "$"))
                 {
-                    var property = contract.GetProperty(Member(segment), System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.IgnoreCase);
+                    var property = contract.GetProperty(
+                        Member(segment),
+                        System.Reflection.BindingFlags.Public
+                            | System.Reflection.BindingFlags.Instance
+                            | System.Reflection.BindingFlags.IgnoreCase
+                    );
                     if (property == null)
-                        throw new InvalidOperationException("Transactional moves support only built-in Signal, entry and Graph members.");
+                        throw new InvalidOperationException(
+                            "Transactional moves support only built-in Signal, entry and Graph members."
+                        );
                 }
                 if (!Paths.Step(current, segment, out current))
                     break;
@@ -450,6 +512,3 @@ namespace SignalGraph
             System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(obj);
     }
 }
-
-
-

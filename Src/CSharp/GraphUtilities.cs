@@ -118,7 +118,7 @@ namespace SignalGraph
         static object Required(object root, string path)
         {
             var op = Paths.ResolvePathFromDictionary(root, path);
-            if (op.Failure)
+            if (op.Failure())
                 throw new InvalidOperationException("Could not resolve: " + path);
             return op.Result;
         }
@@ -130,7 +130,7 @@ namespace SignalGraph
             object reversePointer
         )
         {
-            var op = Signal.Named("BuildArray", reversePointer);
+            var op = Signal.Start("BuildArray", reversePointer);
             var graph = (Graph)Graph.Start("Graph:" + graphName, op).Result;
             foreach (var item in Items(source))
             {
@@ -139,9 +139,9 @@ namespace SignalGraph
                 );
                 if (string.IsNullOrWhiteSpace(id))
                     throw new InvalidOperationException("Missing identifier.");
-                var jacket = Signal.Named("Node:" + id + ":Jacket", item);
+                var jacket = Signal.Start("Node:" + id + ":Jacket", item);
                 jacket.Result = item;
-                var node = Signal.Named("Node:" + id, item);
+                var node = Signal.Start("Node:" + id, item);
                 node.Jacket = jacket;
                 op.MergeSignal(graph.RegisterSignal(id, node));
             }
@@ -152,14 +152,14 @@ namespace SignalGraph
 
         static Signal Operation(string name, Func<object> action)
         {
-            var op = Signal.Named(name);
+            var op = Signal.Start(name);
             try
             {
                 op.Result = action();
             }
             catch (Exception ex)
             {
-                op.LogCritical(ex.Message, ex);
+                op.LogCritical(ex.Message, null, ex);
             }
             return op;
         }
@@ -172,7 +172,7 @@ namespace SignalGraph
             string graphName = null
         )
         {
-            var op = Signal.Named("ResolveGraphForJsonArray", conductionSignal);
+            var op = Signal.Start("ResolveGraphForJsonArray", conductionSignal);
             try
             {
                 var source = Required(itemSignal, sourcePath);
@@ -188,14 +188,14 @@ namespace SignalGraph
             }
             catch (Exception ex)
             {
-                op.LogCritical(ex.Message, ex);
+                op.LogCritical(ex.Message, null, ex);
             }
             return op;
         }
 
         public static Signal ResolvePathGraphForJsonArray(Signal conductionSignal)
         {
-            var op = Signal.Named("ResolvePathGraphForJsonArray", conductionSignal);
+            var op = Signal.Start("ResolvePathGraphForJsonArray", conductionSignal);
             try
             {
                 var plan = Required(conductionSignal, "%.%.%.@.Plan,%.@.Plan,%.%.@.Plan");
@@ -215,7 +215,7 @@ namespace SignalGraph
             }
             catch (Exception ex)
             {
-                op.LogCritical(ex.Message, ex);
+                op.LogCritical(ex.Message, null, ex);
             }
             return op;
         }
@@ -250,9 +250,9 @@ namespace SignalGraph
                         + "*.#."
                         + Paths.Quote(id);
                     var target = Paths.ResolvePathFromDictionary(parentItem, basePath);
-                    if (target.Failure)
+                    if (target.Failure())
                         target = Paths.ResolvePathFromDictionary(parentItem, "%." + basePath);
-                    if (target.Failure)
+                    if (target.Failure())
                         throw new InvalidOperationException("Target could not be resolved.");
                     context.TargetSignal = target.Result;
                     context.FullTargetPath = basePath + "." + targetPath;
@@ -300,7 +300,7 @@ namespace SignalGraph
                         || collisionAction == ForkCollisionAction.OverwriteTarget
                     )
                         graph.RegisterSignal(key, source.Grid[key]);
-                var fork = Signal.Named(name, reversePointer);
+                var fork = Signal.Start(name, reversePointer);
                 fork.Pointer = graph;
                 if (copyJacket)
                     fork.Jacket = sourceSignal.Jacket;
@@ -323,7 +323,7 @@ namespace SignalGraph
                 {
                     if (depth > 64)
                         throw new InvalidOperationException("Maximum payload depth exceeded.");
-                    var node = Signal.Named(name, signal);
+                    var node = Signal.Start(name, signal);
                     node.Result = value;
                     if (value == null || value is string || value.GetType().IsValueType)
                         return node;

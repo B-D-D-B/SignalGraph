@@ -6,6 +6,7 @@ on:
       - main_publish
     paths:
       - 'Src/CSharp/**'
+      - 'Src/PowerShell/**'
       - 'Tests/**'
       - '.github/workflows/csharp-build.yml'
   pull_request:
@@ -13,6 +14,7 @@ on:
       - main_publish
     paths:
       - 'Src/CSharp/**'
+      - 'Src/PowerShell/**'
       - 'Tests/**'
       - '.github/workflows/csharp-build.yml'
   workflow_dispatch:
@@ -50,6 +52,9 @@ jobs:
             8.0.x
             10.0.x
 
+      - name: Source PowerShell quoted write paths
+        run: pwsh -NoProfile -File ../../Tests/PowerShell/Test-QuotedWritePaths.ps1
+
       - name: Restore dependencies
         run: dotnet restore SignalGraph.csproj
 
@@ -58,6 +63,9 @@ jobs:
 
       - name: Test Release
         run: dotnet test ../../Tests/SignalGraph.Tests/SignalGraph.Tests.csproj --configuration Release
+
+      - name: Fresh native PowerShell calling smoke
+        run: pwsh -NoProfile -File ../../Tests/tools/Test-NativePowerShell.ps1
 
       - name: Create NuGet packages
         run: dotnet pack SignalGraph.csproj --configuration Release --no-build --output bin/Release/packages

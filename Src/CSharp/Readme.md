@@ -1,154 +1,71 @@
-# SovereignTrust.SignalGraph
+# SovereignTrust.SignalGraph 3.0.0
 
-SignalGraph is a C# library for carrying execution results and structured feedback between application components. Use `Signal` for feedback alone or `Signal<T>` to include a typed result. It is part of the SovereignTrust protocol suite.
-
-The NuGet package is named `SovereignTrust.SignalGraph`; its C# namespace is `SignalGraph`.
-
-## Installation
+SignalGraph carries execution results, structured entries and graph references in a .NET Standard 2.0 library. The public API follows the current PowerShell Signal/SignalEntry conventions. It has no PowerShell runtime dependency. Version 3 intentionally removes the old C# compatibility API.
 
 ```shell
-dotnet add package SovereignTrust.SignalGraph
+dotnet add package SovereignTrust.SignalGraph --version 3.0.0
 ```
-
-The library targets .NET Standard 2.0. Its direct package dependencies are:
-
-- `Microsoft.Extensions.Logging.Abstractions` 9.0.4
-- `Newtonsoft.Json` 13.0.3
-
-NuGet restores these dependencies when you install the package.
-
-## Quick start
-
-```csharp
-using System;
-using Microsoft.Extensions.Logging.Abstractions;
-using SignalGraph;
-
-// Set once during application startup, before logging feedback.
-Signal.Logger = NullLogger.Instance;
-
-var signal = Signal.Start<string>("Hello, SignalGraph!");
-signal.LogInformation("Operation completed.");
-
-Console.WriteLine(signal.Result);
-Console.WriteLine(signal.Success); // True
-Console.WriteLine(signal.ToJson());
-```
-
-`Signal.Logger` is shared by all signals. Assign your application's `Microsoft.Extensions.Logging.ILogger` to forward feedback to its logging provider, or use `NullLogger.Instance` to keep feedback in the signal without emitting external logs. Feedback methods retain entries even when no external logger has been configured.
-
-## Results and feedback
-
-The following examples assume the logger has been configured as above.
 
 ```csharp
 using SignalGraph;
 
-// Feedback without a result.
-var feedback = Signal.Start();
-feedback.LogWarning("Some optional data was unavailable.");
+var signal = Signal.Start("Import");              // Name, Information, no Result
+signal.SetResult(new[] { "one", "two" });
+signal.LogInformation("Imported", new[] { "Content" }); // returns the same Signal
+if (signal.Failure()) throw new InvalidOperationException("Import failed");
 
-// Feedback with a typed result.
-Signal<int> result = Signal.Start<int>(42);
-result.LogInformation("Answer calculated.");
-
-// Entries can also be classified by nature.
-var entry = result.LogWarning("Using a cached answer.");
-entry.Nature = SignalFeedbackNature.Operations;
-```
-
-`Entries` contains the feedback records, including their message, level, nature, and creation time. `SignalFeedbackNature` provides `Unspecified`, `Code`, `Operations`, `Security`, and `Content` categories.
-
-Feedback methods include `LogInformation`, `LogVerbose`, `LogWarning`, `LogRetry`, and `LogCritical`. Use `LogMessage` to specify a level directly. Logging feedback raises the signal's `Level` to the highest level recorded.
-
-| Feedback level | Value |
-| --- | ---: |
-| `Unspecified` | 0 |
-| `SensitiveInformation` | 1 |
-| `VerboseInformation` | 2 |
-| `Information` | 4 |
-| `Warning` | 8 |
-| `Retry` | 16 |
-| `Critical` | 32 |
-
-By default, `Success` is true when `Level` is at or below `Retry`, and `Failure` is true when it is above `Retry`. A warning or retry therefore still counts as success; critical feedback counts as failure. These properties describe the feedback threshold and do not validate the result value. Use `CheckForLevelSuccess` or `CheckForLevelFailure` with an explicit threshold when your application needs different rules.
-
-## Merge feedback
-
-```csharp
-using SignalGraph;
-
-var first = Signal.Start();
-first.LogInformation("First step completed.");
-
-var second = Signal.Start();
-second.LogWarning("Second step used cached data.");
-
-var combined = Signal.Start();
-combined.MergeSignal(first, second);
-// combined.Entries.Count is 2; combined.Level is Warning.
-```
-
-`MergeSignal` appends shared feedback entries and applies their severity and recovery tags in order. It does not merge typed result values or automatically remove duplicate entries.
-
-## JSON serialization
-
-```csharp
-using Newtonsoft.Json;
-using SignalGraph;
-
-var original = Signal.Start<string>("Completed");
-original.LogInformation("Saved successfully.");
-
-string json = original.ToJson();
-
-// Restore feedback as a non-generic Signal.
-Signal feedback = Signal.FromJson(json);
-
-// Preserve the typed result by deserializing to Signal<T>.
-Signal<string> restored = JsonConvert.DeserializeObject<Signal<string>>(json);
-```
-
-Serialization uses Newtonsoft.Json. With the default settings, enum values are serialized as numbers; `LevelName` also provides the signal level as text. Feedback entry exceptions are not included in the serialized data contract.
-
-## License and ownership
-
-Licensed under the [MIT License](https://github.com/B-D-D-B/SignalGraph/blob/main/LICENSE).
-
-BDDB LLC is the current copyright holder for the rights it owns in this project. Silicon Dream Artists SPC collaborates on the project.
-
-## Project links
-
-- [Source repository](https://github.com/B-D-D-B/SignalGraph)
-- [Report an issue](https://github.com/B-D-D-B/SignalGraph/issues)
-
-## Graphs and PowerShell migration
-
-The C# package now includes ordered `Graph` registrations, Signal jackets/pointers/control, metadata/tags, quoted paths, filters, XML tails, transactional dictionary/list/graph mutations, row indexing, array graph builders, injection context and shallow pointer forks. It does not invoke PowerShell.
-
-```csharp
-using SignalGraph;
-
-// Keep Signal.Start("text") for the existing inferred Signal<string> API.
-var root = Signal.Named("root");
+var root = Signal.Start("root");
 var write = Mutations.AddPathToDictionary(root, "*.#.item.@.Title", "Hello");
-if (write.Failure) throw new InvalidOperationException(write.CriticalSummary);
 var read = Paths.ResolvePathFromDictionary(root, "*.#.item.@.Title");
-var graph = (Graph)root.Pointer;
-var restored = Graph.FromJson(graph.ToJson());
+var restored = Graph.FromJson(((Graph)root.Pointer).ToJson());
 ```
 
-Use `LogParity("Critical", message, tags, exception)` for PowerShell-style logging that returns the Signal. Existing `LogInformation/Warning/Critical(message, exception)` still return feedback entries, including calls with a null exception. Recovery/Mute downgrade Critical to Warning; Diagram does not escalate. Numeric C# severities remain unchanged.
+## Canonical methods
 
-Paths use %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. Quote literal dotted or symbolic keys with single/double quotes. Fallback paths are comma-separated outside quotes/brackets. A missing/null path without a default fails; an explicit null default succeeds; false/zero/empty-string results are retained. Terminal Signals retain identity. Use @ to read their result.
+`Signal.Start(string name)` and `Signal.Start(string name, object reversePointer)` create named Signals. There are no implicit result-valued factories. Optional `new Signal<T>()` starts without a result; its typed getter can return default(T) while HasResult() remains false. Explicit SetResult(0)/SetResult(false) gives presence; null clears it. Typed, base and interface views share one backing value; conversions occur once at assignment. Boolean auto-create constructors are removed.
 
-`Signal.ToJson()` retains the legacy JSON contract and typed Newtonsoft round trips. `Signal.ToGraphJson()` and `Graph.ToJson()` use a version-1 `SignalGraph` envelope containing allowlisted Signal/Graph nodes and reference IDs. Graph serialization preserves shared Signal/Graph references, ordered registrations, metadata, entries, jackets, pointers and controls. Reverse pointers and entry-owner references are omitted. Payloads reconstruct as dictionaries/lists/scalars, without CLR type activation. Unknown kinds/IDs, malformed enums/members and nesting over 64 are rejected. `Signal.FromJson` throws a JSON exception on malformed input; `Graph.FromJson` returns a failed operation Signal.
+The following are concrete CLR overloads, usable directly from PowerShell:
 
-Graph conversion gives every payload a `Root` Signal, including null/scalar/root arrays. Object children use property names and array children use local `[0]`, `[1]`, … names; their Result values retain the original payload references. Array builders use original-item jacket Signals. Forks create independent containers while sharing registered Signal instances. Error collision handling validates before changes.
+```csharp
+Signal LogMessage(string level, string message)
+Signal LogMessage(string level, string message, string[] tags)
+Signal LogMessage(string level, string message, string[] tags, Exception exception)
+Signal LogInformation(string message)
+Signal LogInformation(string message, string[] tags)
+Signal LogWarning(string message)
+Signal LogWarning(string message, string[] tags)
+Signal LogCritical(string message)
+Signal LogCritical(string message, string[] tags)
+Signal LogCritical(string message, string[] tags, Exception exception)
+```
 
-Mutation failures roll back supported dictionaries, lists, Signals and Graphs. Move destinations use indexes after source removal; ancestor-to-descendant moves fail and self moves do nothing. POCO moves are rejected before writes; ordinary POCO writes/setters do not promise reversal of arbitrary setter side effects. Append shallow-merges incoming properties. Use dot numeric indexes for mutation targets.
+All return the same Signal. Get a newly created entry from Entries[Entries.Count - 1]. There is deliberately no message/Exception two-argument overload. ErrorRecord callers pass error.Exception in the third critical/fourth LogMessage position. LogVerbose and LogRetry log Information with the corresponding tag. LogDiagram never escalates. LogRecovery and LogMute reduce Critical to Warning; merges apply entries in order without recalculating historical maxima. Muted merge verification returns false for a critical operation even after the local downgrade. Entries retain their original owner when merged; include/exclude filters work.
 
-The repository's `CONVERSION_MAPPING.md` lists every PowerShell function/method mapping, defaults, tests and deliberate source repairs. `Tests/fixtures/powershell-scalars.json` contains probed scalar parity; filter/JSON helper gaps, null-default forwarding and transactional mutations are explicitly documented repairs. The PowerShell source remains as reference, with omitted-default forwarding corrected.
+Level is one of the textual names Unspecified, Information, Warning, Critical. Setters, constructors, logging, UpdateLevel, path severity options and JSON validate and canonicalize supported names case-insensitively. Null, numeric and unknown severities reject before state mutation. Failure() means Critical equality; Success() is its inverse. Legacy numeric enums, Nature, threshold checks, Named/StartSignal/LogParity and feedback-entry types are removed. Source LevelId is omitted because it was a stale constant. SignalEntry.LevelValue exposes source ordinal 0/1/2/3.
+
+SignalEntry exposes Level, Tags, Message, CreatedDate, ModifiedDate, LastModifiedDate, CreatedBy, LastModifiedBy, IsReadOnly, Meta, owner Signal and Exception. Its source constructor `(Signal owner, string level, string message, string[] tags, Exception exception, object meta)` also has explicit 3/4/5 argument forms. Construction normalizes leading emoji/newlines, adds Meta.Type, nonempty tag metadata and safe exception diagnostics. Empty/null tag arrays do not add Meta.Tags. EmojiTag is a pure computed getter; SignalType Conductor/Conduction/ConductionPhase adornments are supported. SignalEntryComparer compares timestamp/message/level; ISignalEntry matches the new fields. Entries/GetEntries use List<SignalEntry>.
+
+Optional Microsoft ILogger is implemented explicitly and routes entries through the canonical pipeline: Trace/Debug become Information+Verbose, Warning remains Warning, Error/Critical become Critical, None is ignored. Signal.Logger optionally receives forwarding; the core does not invoke global PowerShell telemetry. Hosts can forward through that logger. No PowerShell ErrorRecord type enters the library.
+
+## JSON contracts
+
+Signal.ToJson/FromJson use an acyclic DTO with textual Level. Signal fields persisted are Name, Id, CreatedDate, ModifiedDate, Level, Tags, Meta, Result, Jacket, Pointer, Control, Entries. Entry fields persisted are Level, Tags, Message, CreatedDate, ModifiedDate, LastModifiedDate, CreatedBy, LastModifiedBy, IsReadOnly, Meta. Exception message/stack survive as diagnostic metadata without reconstructing exception classes. ReversePointer and entry owner are omitted. Ordinary object/dictionary/array values retain their plain field shapes and reconstruct as ordered dictionaries/lists/scalars; arbitrary CLR types are not activated.
+
+Nested Signal values use an explicit `{"$signalGraphDto":"signal","value":{...DTO...}}` wrapper. Dictionaries containing the reserved key are escaped with a dictionary wrapper. Ordinary dictionaries with coincidental Name/Level/Entries keys remain dictionaries. These nested markers are a deliberate disambiguation extension, not PowerShell parity. Actual acyclic PowerShell-produced JSON is accepted for ordinary field values; redundant LevelId/entry EmojiTag metadata is tolerated. Nested source objects without markers remain ordinary payload dictionaries. Graph-valued slots, cycles and nesting over 64 semantic edges throw a JSON exception with guidance to ToGraphJson.
+
+Signal.ToGraphJson and Graph.ToJson use a separate allowlisted graph envelope `format=SignalGraph, version=2` and reference IDs. Shared Signal/Graph identity, cycles, ordered registrations and entry metadata persist; reverse pointers and entry owner remain omitted. Version 1 is incompatible and explicitly rejected with a migration diagnostic. Graph format is a native extension: the source PowerShell Graph JSON helpers are incomplete. Ordinary payload CLR types/identity need not survive. Both writer and reader enforce a 64 semantic-edge limit; JSON wrappers have a separate bounded wire depth of 208. Unknown kinds/IDs, duplicate IDs/keys, invalid members/textual levels and excessive depth fail. Signal.FromJson throws JsonException; Graph.FromJson returns a failed operation Signal.
+
+## Utilities and repairs
+
+Paths use %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. Quote literal dotted/symbolic keys; doubled quotes escape the matching quote. Fallbacks split commas outside quotes/brackets and skip nulls while retaining zero/false/empty strings. Missing/null without a supplied default fails; an explicit null default succeeds. To avoid null/string ambiguity, caller-selected failure severity uses the four-argument `(root,path,signalLevel,signalTags)` overload; a third positional argument always means a default value. Terminal Signals retain identity. Filters always return lists; =/!= are ignore-case, ~= wildcard is case-sensitive and ~=i ignore-case. XML tails support XPath and the source mini-language with external resolution/DTDs prohibited.
+
+Mutations create missing pointer Graphs, result ordered dictionaries and grid Signals. Raw grid values wrap in Signals; supplied Signals retain identity. Append shallow-merges dictionary/POCO properties. Supported dictionaries/lists/Signals/entries/Graphs roll back complete built-in writable state and property references on failure; immutable removals reject. Moves preserve identity, reject ancestors/aliases into descendants, and use destination indexes after source removal. POCO/custom-subclass transactional fields reject before writes; arbitrary ordinary POCO setter side effects cannot be reversed. Use dot indexes for mutation targets.
+
+GraphUtilities covers row indexing (all duplicate policies/selectors), arbitrary JSON graph construction, both declarative array graph builders, injection context and shallow pointer forks with collision validation. Root arrays/scalars/null are supported with stable Root/[index] names and original payload references. Source inactive cross-reference linking is not claimed as behavior. Graph.Complete is unchanged; no Finalize rename.
+
+See the repository's CONVERSION_MAPPING.md for the checked API/test map and MIGRATION_3.0.md for exact downstream replacements.
+
+## Validation
 
 From the repository root:
 
@@ -156,7 +73,10 @@ From the repository root:
 dotnet build Src/CSharp/SignalGraph.csproj -c Release
 dotnet test Tests/SignalGraph.Tests/SignalGraph.Tests.csproj -c Release
 dotnet pack Src/CSharp/SignalGraph.csproj -c Release --no-build
-pwsh -File Tests/tools/Test-Package.ps1
+pwsh -NoProfile -File Tests/tools/Test-Package.ps1
+pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
 ```
 
-Graph-aware JSON applies its 64-level limit to semantic graph/payload edges, excluding envelope/items/tuple wrappers; the wire reader is separately bounded at 208 levels. Generic Result assignments normalize once into shared base storage, so typed/base/interface reads preserve object identity. Lineage traversal also guards enumerable cycles. The maintained reviewer regression suites exercise these boundaries and escaped filter quotes.
+PowerShell smoke loads the rebuilt assembly in a fresh process and calls canonical overloads directly, without PSLog wrappers. Package smoke restores 3.0.0 into an isolated cache. Actual PowerShell source fixtures are produced separately by Tests/tools/New-PowerShellFixture.ps1; entry owner references are nulled first to make the source DTO acyclic. Earlier numeric C# wire expectations are intentionally superseded.
+
+Null Tags assignments normalize to empty lists for Signals and entries; Signal.Entries does likewise. Ordinary DTO Entries may be omitted or null to mean no entries. Any other present value must be an array of valid entry objects; malformed feedback is rejected rather than discarded.

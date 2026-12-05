@@ -27,7 +27,7 @@ public class ReviewerDepthRepro
                 value = dictionary;
             }
         }
-        var signal = Signal.Named("depth");
+        var signal = Signal.Start("depth");
         signal.Result = value;
         return signal;
     }
@@ -55,8 +55,14 @@ public class ReviewerDepthRepro
         var prior = signal["result"]!.DeepClone();
         signal["result"] = arrays
             ? new JObject { ["kind"] = "array", ["items"] = new JArray(prior) }
-            : new JObject { ["kind"] = "dictionary", ["items"] = new JArray(new JArray("child", prior)) };
-        Assert.Throws<JsonSerializationException>(() => Signal.FromJson(envelope.ToString(Formatting.None)));
+            : new JObject
+            {
+                ["kind"] = "dictionary",
+                ["items"] = new JArray(new JArray("child", prior)),
+            };
+        Assert.Throws<JsonSerializationException>(() =>
+            Signal.FromJson(envelope.ToString(Formatting.None))
+        );
     }
 
     [Theory]
@@ -70,7 +76,7 @@ public class ReviewerDepthRepro
         row["Name"] = name;
         root["items"] = new[] { row };
         var result = Paths.ResolvePathFromDictionary(root, path);
-        Assert.False(result.Failure, result.CriticalSummary);
+        Assert.False(result.Failure());
         Assert.Single(Assert.IsAssignableFrom<IList>(result.Result));
     }
 }

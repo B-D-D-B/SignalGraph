@@ -14,10 +14,11 @@ public class EdgeTests
         Assert.Equal(text, Signal.FromJson(S(text).ToGraphJson()).Result);
         var child = D("x", 1);
         var root = D("source", child, "alias", child);
-        Assert.True(Mutations.MovePathInDictionary(root, "source", "alias.child").Failure);
+        Assert.True(Mutations.MovePathInDictionary(root, "source", "alias.child").Failure());
         Assert.Same(child, root["source"]);
         Assert.False(child.Contains("child"));
     }
+
     [Fact]
     public void VersionedRepairFixturesRoundTrip()
     {
@@ -27,17 +28,17 @@ public class EdgeTests
         );
         Assert.Equal("documented-repair", (string?)evidence["evidence"]);
         var operation = Graph.FromJson(
-            File.ReadAllText(Path.Combine(folder, "graph-v1-repair.json"))
+            File.ReadAllText(Path.Combine(folder, "graph-v2-repair.json"))
         );
-        Assert.True(operation.Success, operation.CriticalSummary);
+        Assert.True(operation.Success());
         var graph = Assert.IsType<Graph>(operation.Result);
         Assert.Same(graph.Grid["First"], graph.Grid["Alias"]);
         Assert.Same(graph, graph.Grid["First"].Pointer);
-        Assert.True(Graph.FromJson(graph.ToJson()).Success);
+        Assert.True(Graph.FromJson(graph.ToJson()).Success());
         Assert.True(
             Graph
                 .FromJson(File.ReadAllText(Path.Combine(folder, "graph-invalid-repair.json")))
-                .Failure
+                .Failure()
         );
     }
 
@@ -49,14 +50,14 @@ public class EdgeTests
         Assert.True(
             Mutations
                 .AddPathToDictionary(root, "row", D("Name", "new", "Value", 2), "Append")
-                .Success
+                .Success()
         );
         Assert.Equal("new", row.Name);
         Assert.Equal(2, row.Value);
         Assert.True(
             Mutations
                 .AddPathToDictionary(root, "row", D("Name", "bad", "Missing", 3), "Append")
-                .Failure
+                .Failure()
         );
         Assert.Equal("new", row.Name);
     }
@@ -71,7 +72,7 @@ public class EdgeTests
 
     static Signal S(object? result = null)
     {
-        var s = Signal.Named("test");
+        var s = Signal.Start("test");
         s.Result = result;
         return s;
     }
@@ -91,7 +92,7 @@ public class EdgeTests
         }
         jacket.Result = D("Plan", D("SourcesWirePath", "@"));
         var op = GraphUtilities.ResolvePathGraphForJsonArray(c);
-        Assert.True(op.Success, op.CriticalSummary);
+        Assert.True(op.Success());
         Assert.Single(((Graph)op.Result).GetKeys());
     }
 
@@ -139,7 +140,7 @@ public class EdgeTests
             parent,
             dynamic
         );
-        Assert.True(result.Success, result.CriticalSummary);
+        Assert.True(result.Success());
         var context = (InjectionContext)result.Result;
         Assert.Equal(12, context.SourceItem);
         Assert.Same(target, context.TargetSignal);
@@ -155,7 +156,7 @@ public class EdgeTests
                     parent,
                     dynamic
                 )
-                .Failure
+                .Failure()
         );
         plan["SourceWirePathTemplate"] = "{0}{1}";
         Assert.True(
@@ -168,7 +169,7 @@ public class EdgeTests
                     parent,
                     dynamic
                 )
-                .Failure
+                .Failure()
         );
     }
 
@@ -176,12 +177,12 @@ public class EdgeTests
     public void MutationQuotedSymbolsAndTransactionalFailures()
     {
         var d = D();
-        Assert.True(Mutations.AddPathToDictionary(d, "'a.b,c'.'@'", 8).Success);
+        Assert.True(Mutations.AddPathToDictionary(d, "'a.b,c'.'@'", 8).Success());
         Assert.Equal(8, Paths.ResolvePathFromDictionary(d, "'a.b,c'.'@'").Result);
         var s = S();
         foreach (var slot in new[] { "%", "!", "~" })
         {
-            Assert.True(Mutations.AddPathToDictionary(s, slot, d).Success);
+            Assert.True(Mutations.AddPathToDictionary(s, slot, d).Success());
             Assert.Same(d, Paths.ResolvePathFromDictionary(s, slot).Result);
         }
         var readOnly = new System.Collections.ObjectModel.ReadOnlyDictionary<string, object>(
@@ -189,15 +190,15 @@ public class EdgeTests
         );
         d["locked"] = readOnly;
         d["source"] = 3;
-        Assert.True(Mutations.MovePathInDictionary(d, "source", "locked.x").Failure);
+        Assert.True(Mutations.MovePathInDictionary(d, "source", "locked.x").Failure());
         Assert.Equal(3, d["source"]);
         Assert.Equal(1, readOnly["x"]);
-        Assert.True(Mutations.AddPathToDictionary(d, "created.deep.|", 1).Failure);
+        Assert.True(Mutations.AddPathToDictionary(d, "created.deep.|", 1).Failure());
         Assert.False(d.Contains("created"));
         var graph = S();
-        Assert.True(Mutations.AddPathToDictionary(graph, "*.#.created.@.bad.[x]", 1).Failure);
+        Assert.True(Mutations.AddPathToDictionary(graph, "*.#.created.@.bad.[x]", 1).Failure());
         Assert.Null(graph.Pointer);
-        Assert.True(Mutations.RemovePathFromDictionary(readOnly, "x").Failure);
+        Assert.True(Mutations.RemovePathFromDictionary(readOnly, "x").Failure());
     }
 
     [Theory]
@@ -212,7 +213,7 @@ public class EdgeTests
     public void QuotedKeysRemainLiteral(string path)
     {
         var d = D();
-        Assert.True(Mutations.AddPathToDictionary(d, path, 1).Success);
+        Assert.True(Mutations.AddPathToDictionary(d, path, 1).Success());
         Assert.Equal(1, Paths.ResolvePathFromDictionary(d, path).Result);
     }
 
@@ -221,40 +222,10 @@ public class EdgeTests
     {
         var d = D("xml", "<r><v Name='trace'><x>1</x></v><v Name='other'><x>2</x></v></r>");
         var value = Paths.ResolvePathFromDictionary(d, "xml^r.v[Name=trace].x");
-        Assert.True(value.Success, value.CriticalSummary);
+        Assert.True(value.Success());
         Assert.Equal("1", value.Result);
         var node = Paths.ResolvePathFromDictionary(d, "xml^/r/v[1]");
         Assert.Equal("trace", ((IDictionary)node.Result)["@Name"]);
-    }
-
-    [Fact]
-    public void CompileLegacyFactoryOverloadsAndLoggerInterface()
-    {
-        Assert.Equal(2, Signal.Start(2, SignalFeedbackLevel.Warning, "warn").Result);
-        Assert.Equal(
-            3,
-            Signal.Start(3, SignalFeedbackLevel.Warning, new Exception("x"), "warn").Result
-        );
-        Assert.True(Signal.Start(SignalFeedbackLevel.Warning, "w").Success);
-        Assert.True(Signal.Start((Signal)null!).Success);
-        Assert.Equal(0, new Signal<int>().Result);
-        Assert.Equal(0, new Signal<int>(true).Result);
-        var s = S();
-        Assert.True(s.CheckForLevelSuccess());
-        s.SetFeedbackLevel(SignalFeedbackLevel.Critical);
-        Assert.True(s.CheckForLevelFailure());
-        Assert.Equal(SignalFeedbackLevel.Information, s.SetFeedbackLevel());
-        Microsoft.Extensions.Logging.ILogger logger = s;
-        logger.Log(
-            Microsoft.Extensions.Logging.LogLevel.Information,
-            default,
-            "hello",
-            null,
-            (state, _) => state
-        );
-        Assert.True(s.Success);
-        Assert.Equal(32, (int)SignalFeedbackLevel.Critical);
-        Assert.Equal(8, (int)SignalFeedbackLevel.Warning);
     }
 
     [Fact]
@@ -265,7 +236,7 @@ public class EdgeTests
         source.LogRecovery("fixed");
         var target = S();
         target.MergeSignal(source);
-        Assert.Equal(SignalFeedbackLevel.Warning, target.Level);
+        Assert.Equal("Warning", target.Level);
         Assert.All(source.Entries, e => Assert.Same(source, e.Signal));
     }
 
@@ -281,7 +252,7 @@ public class EdgeTests
         var json = JObject.Parse(graph.ToJson());
         var root = (JObject)((JArray)json["nodes"]!)[0];
         ((JObject)((JArray)root["grid"]!)[0])["value"] = 123;
-        Assert.True(Graph.FromJson(json.ToString()).Failure);
+        Assert.True(Graph.FromJson(json.ToString()).Failure());
         Assert.ThrowsAny<Newtonsoft.Json.JsonException>(() =>
             Signal.FromJson("{\"Level\":\"NotALevel\"}")
         );
@@ -299,7 +270,7 @@ public class EdgeTests
             )
         );
         Assert.Equal("probed-parity", (string?)fixture["evidence"]);
-        var signal = Signal.Named("parity-probe");
+        var signal = Signal.Start("parity-probe");
         signal.Result = D("Zero", 0, "False", false, "Empty", "");
         foreach (var item in (JArray)fixture["cases"]!)
             Assert.True(

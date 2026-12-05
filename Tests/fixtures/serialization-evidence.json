@@ -1,1 +1,1 @@
-{"evidence":"documented-repair","graph-v1-repair.json":"Versioned graph identity format repairs absent source JSON helpers.","graph-invalid-repair.json":"Unknown node kinds are rejected without type activation."}
+{"evidence":"documented-repair","graph-v2-repair.json":"Versioned graph identity format repairs absent source JSON helpers.","graph-invalid-repair.json":"Unknown node kinds are rejected without type activation."}

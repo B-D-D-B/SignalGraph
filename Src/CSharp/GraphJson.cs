@@ -10,6 +10,7 @@ namespace SignalGraph
     internal static class GraphJson
     {
         const int MaximumDepth = 64;
+
         // A dictionary level has object/items/tuple wrappers on the wire. The
         // semantic validator below applies the same 64-edge limit as the writer.
         const int MaximumWireDepth = MaximumDepth * 3 + 16;
@@ -54,14 +55,16 @@ namespace SignalGraph
                         node["signalId"] = s.Id;
                         node["created"] = s.CreatedDate;
                         node["modified"] = s.ModifiedDate;
-                        node["level"] = (int)s.Level;
+                        node["level"] = s.Level;
                         node["tags"] = JArray.FromObject(s.Tags);
                         node["meta"] = encode(s.Meta, depth + 1);
                         node["result"] = encode(s.Result, depth + 1);
                         node["jacket"] = encode(s.Jacket, depth + 1);
                         node["pointer"] = encode(s.Pointer, depth + 1);
                         node["control"] = encode(s.Control, depth + 1);
-                        node["entries"] = JArray.FromObject(s.Entries);
+                        node["entries"] = new JArray(
+                            s.Entries.Select(e => SignalJson.Entry(e, v => encode(v, depth + 1)))
+                        );
                     }
                     else
                     {
@@ -104,7 +107,7 @@ namespace SignalGraph
             return new JObject
             {
                 ["format"] = "SignalGraph",
-                ["version"] = 1,
+                ["version"] = 2,
                 ["root"] = rootToken,
                 ["nodes"] = nodes,
             }.ToString(Formatting.None);
@@ -133,73 +136,18 @@ namespace SignalGraph
             }
         }
 
-        internal static Signal ReadSignal(string json)
-        {
-            try
-            {
-                return ReadSignalCore(json);
-            }
-            catch (JsonException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw new JsonSerializationException("Invalid Signal JSON.", ex);
-            }
-        }
-
-        static Signal ReadSignalCore(string json)
-        {
-            var token = Parse(json);
-            if (token is JObject envelope && (string)envelope["format"] == "SignalGraph")
-            {
-                var result = Read(json);
-                if (!(result is Signal s))
-                    throw new JsonSerializationException("Root must be a Signal.");
-                return s;
-            }
-            if (!(token is JObject obj))
-                throw new JsonSerializationException("Signal must be an object.");
-            ValidateEnum(obj["Level"], typeof(SignalFeedbackLevel));
-            var signal = obj.ToObject<Signal>();
-            foreach (var entry in signal.Entries)
-            {
-                ValidateEnum(JToken.FromObject(entry.Level), typeof(SignalFeedbackLevel));
-                ValidateEnum(JToken.FromObject(entry.Nature), typeof(SignalFeedbackNature));
-            }
-            return signal;
-        }
-
-        static void ValidateEnum(JToken token, Type type)
-        {
-            if (token == null || token.Type == JTokenType.Null)
-                return;
-            try
-            {
-                object value =
-                    token.Type == JTokenType.String
-                        ? Enum.Parse(type, (string)token, true)
-                        : Enum.ToObject(type, (int)token);
-                if (!Enum.IsDefined(type, value))
-                    throw new Exception();
-            }
-            catch
-            {
-                throw new JsonSerializationException("Invalid enum: " + token);
-            }
-        }
-
         internal static object Read(string json)
         {
             var envelope = Parse(json) as JObject;
             if (
                 envelope == null
                 || (string)envelope["format"] != "SignalGraph"
-                || (int?)envelope["version"] != 1
+                || (int?)envelope["version"] != 2
                 || !(envelope["nodes"] is JArray nodes)
             )
-                throw new JsonSerializationException("Unknown graph envelope.");
+                throw new JsonSerializationException(
+                    "Expected SignalGraph version 2; version 1 is incompatible. Migrate using a 3.0.0 producer."
+                );
             var objects = new Dictionary<string, object>(StringComparer.Ordinal);
             var definitions = new Dictionary<string, JObject>(StringComparer.Ordinal);
             foreach (var item in nodes)
@@ -281,8 +229,20 @@ namespace SignalGraph
                         var definition = definitions[id];
                         if ((string)definition["kind"] == "signal")
                         {
-                            foreach (var field in new[] { "meta", "result", "jacket", "pointer", "control" })
+                            foreach (
+                                var field in new[]
+                                {
+                                    "meta",
+                                    "result",
+                                    "jacket",
+                                    "pointer",
+                                    "control",
+                                }
+                            )
                                 validate(definition[field], depth + 1, stack);
+                            if (definition["entries"] is JArray entries)
+                                foreach (var entry in entries.OfType<JObject>())
+                                    validate(entry["Meta"], depth + 1, stack);
                         }
                         else
                         {
@@ -313,21 +273,25 @@ namespace SignalGraph
                 var node = pair.Value;
                 if (objects[pair.Key] is Signal s)
                 {
-                    ValidateEnum(node["level"], typeof(SignalFeedbackLevel));
-                    s.Level = (SignalFeedbackLevel)
-                        (int)(
-                            node["level"] ?? throw new JsonSerializationException("Missing level.")
-                        );
+                    s.Level = SignalJson.ReadLevel(node["level"]);
                     s.Name = (string)node["name"];
                     s.Id = (string)node["signalId"];
                     s.CreatedDate = DateTime.Parse(
-                        (string)(node["created"] ?? throw new JsonSerializationException("Missing timestamp.")),
+                        (string)(
+                            node["created"]
+                            ?? throw new JsonSerializationException("Missing timestamp.")
+                        ),
                         System.Globalization.CultureInfo.InvariantCulture,
-                        System.Globalization.DateTimeStyles.RoundtripKind);
+                        System.Globalization.DateTimeStyles.RoundtripKind
+                    );
                     s.ModifiedDate = DateTime.Parse(
-                        (string)(node["modified"] ?? throw new JsonSerializationException("Missing timestamp.")),
+                        (string)(
+                            node["modified"]
+                            ?? throw new JsonSerializationException("Missing timestamp.")
+                        ),
                         System.Globalization.CultureInfo.InvariantCulture,
-                        System.Globalization.DateTimeStyles.RoundtripKind);
+                        System.Globalization.DateTimeStyles.RoundtripKind
+                    );
                     s.Tags = node["tags"]?.ToObject<List<string>>()
                         ?? throw new JsonSerializationException("Missing tags.");
                     s.Meta = decode(node["meta"], 0);
@@ -335,14 +299,14 @@ namespace SignalGraph
                     s.Jacket = decode(node["jacket"], 0);
                     s.Pointer = decode(node["pointer"], 0);
                     s.Control = decode(node["control"], 0);
-                    s.Entries = node["entries"]?.ToObject<List<SignalFeedbackEntry>>()
+                    s.Entries = (node["entries"] as JArray)
+                        ?.Select(t => SignalJson.ReadEntry((JObject)t, v => decode(v, 0)))
+                        .ToList()
                         ?? throw new JsonSerializationException("Missing entries.");
                     foreach (var e in s.Entries)
                     {
                         if (e == null)
                             throw new JsonSerializationException("Null entry.");
-                        ValidateEnum(JToken.FromObject(e.Level), typeof(SignalFeedbackLevel));
-                        ValidateEnum(JToken.FromObject(e.Nature), typeof(SignalFeedbackNature));
                     }
                 }
                 else

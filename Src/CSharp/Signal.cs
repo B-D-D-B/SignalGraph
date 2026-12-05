@@ -1,314 +1,165 @@
-//------------------------------------------------------------------------------
-// <copyright file="Signal.cs" company="BDDB LLC">
-//     Copyright (c) Silicon Dream Artists. Current copyright holder: BDDB LLC.
-// </copyright>
-//------------------------------------------------------------------------------
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.Extensions.Logging;
 
 namespace SignalGraph
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Runtime.Serialization;
-    using Microsoft.Extensions.Logging;
-    using Newtonsoft.Json;
-
-    [DataContract]
-    public partial class Signal : ILogger, ISignal
+    public static class Severity
     {
-        private const SignalFeedbackLevel FailureLevel = SignalFeedbackLevel.Critical;
-
-        private const SignalFeedbackLevel SuccessLevel = SignalFeedbackLevel.Retry;
-
-        private static ILogger logger;
-
-        private List<SignalFeedbackEntry> entries;
-
-        public Signal()
+        public static string Validate(string level)
         {
+            foreach (var name in new[] { "Unspecified", "Information", "Warning", "Critical" })
+                if (string.Equals(name, level, StringComparison.OrdinalIgnoreCase))
+                    return name;
+            throw new ArgumentException(
+                "Severity must be Unspecified, Information, Warning or Critical.",
+                nameof(level)
+            );
         }
 
-        public Signal(params Signal[] priorSignals)
+        internal static int Rank(string level) =>
+            Array.IndexOf(
+                new[] { "Unspecified", "Information", "Warning", "Critical" },
+                Validate(level)
+            );
+    }
+
+    public partial class Signal : ISignal, ILogger
+    {
+        private string level = "Information";
+        public string Level
         {
-            this.MergeSignal(priorSignals);
+            get => level;
+            set => level = Severity.Validate(value);
         }
+        private List<SignalEntry> entries = new List<SignalEntry>();
 
-        public static bool HasLogger => logger != null;
-
-
-        public static ILogger Logger
+        public List<SignalEntry> Entries
         {
-            get
+            get => entries;
+            set => entries = value ?? new List<SignalEntry>();
+        }
+        public static ILogger Logger { get; set; }
+        public static bool HasLogger => Logger != null;
+
+        public static Signal Start(string name) => Start(name, null);
+
+        public static Signal Start(string name, object reversePointer) =>
+            new Signal { Name = name, ReversePointer = reversePointer };
+
+        public bool Failure() => Level == "Critical";
+
+        public bool Success() => !Failure();
+
+        public void UpdateLevel(string newLevel) => UpdateLevel(newLevel, null);
+
+        public void UpdateLevel(string newLevel, string[] tags)
+        {
+            newLevel = Severity.Validate(newLevel);
+            var set = new HashSet<string>(
+                tags ?? Array.Empty<string>(),
+                StringComparer.OrdinalIgnoreCase
+            );
+            if (set.Contains("Recovery") || set.Contains("Mute"))
             {
-                if (!HasLogger)
-                {
-                    throw new Exception("Logger must be initialized.");
-                }
-
-                return logger;
+                if (Failure())
+                    Level = "Warning";
             }
-
-            set
-            {
-                logger = value;
-            }
+            else if (!set.Contains("Diagram") && Severity.Rank(newLevel) > Severity.Rank(Level))
+                Level = newLevel;
         }
 
-        [DataMember]
-        public SignalFeedbackLevel Level { get; set; }
+        public Signal LogMessage(string level, string message) =>
+            LogMessage(level, message, null, null);
 
-        [DataMember]
-        public string LevelName => this.Level.ToString();
+        public Signal LogMessage(string level, string message, string[] tags) =>
+            LogMessage(level, message, tags, null);
 
-        [DataMember]
-        public List<SignalFeedbackEntry> Entries
+        public Signal LogMessage(string level, string message, string[] tags, Exception exception)
         {
-            get
-            {
-                this.entries = this.entries ?? new List<SignalFeedbackEntry>();
-                return this.entries;
-            }
-
-            set
-            {
-                this.entries = value;
-            }
-        }
-
-        public IEnumerable<string> EntryMessages => this.GetFeedbackEntries(SignalFeedbackLevel.Unspecified);
-
-        public IEnumerable<string> CriticalEntryMessages => this.GetFeedbackEntries(SignalFeedbackLevel.Critical);
-
-        public IEnumerable<SignalFeedbackEntry> CriticalEntries => this.Entries.ToList().Where(x => x.Level == SignalFeedbackLevel.Critical);
-
-        [DataMember]
-        public string CriticalSummary => string.Join(",", this.Entries.ToList().Where(x => x.Level >= SignalFeedbackLevel.Critical).Select(x => x.Message));
-
-        public bool Failure => this.CheckForLevelFailure();
-
-        public bool Success => this.CheckForLevelSuccess();
-
-        public static Signal Start(Signal importExecutionResults = null)
-        {
-            return new Signal(importExecutionResults);
-        }
-
-        public static Signal Start(SignalFeedbackLevel signalLevel, string message, Exception ex = null, params Signal[] priorExecutionResults)
-        {
-            Signal result = new Signal(priorExecutionResults);
-            result.LogMessage(signalLevel, message, ex);
-            return result;
-        }
-
-        public static Signal<T> Start<T>(T defaultResult = default, params Signal[] priorExecutionResults)
-        {
-            Signal<T> result = new Signal<T>(defaultResult, priorExecutionResults);
-            return result;
-        }
-
-        public static Signal<T> Start<T>(T defaultResult, SignalFeedbackLevel signalLevel, string logMessage, params Signal[] priorExecutionResults)
-        {
-            return Start<T>(defaultResult, signalLevel, null, logMessage, priorExecutionResults);
-        }
-
-        public static Signal<T> Start<T>(T defaultResult, SignalFeedbackLevel signalLevel, Exception ex, string logMessage, params Signal[] priorExecutionResults)
-        {
-            Signal<T> result = new Signal<T>(defaultResult, priorExecutionResults);
-            result.LogMessage(signalLevel, logMessage, ex);
-            return result;
-        }
-
-        public void CreateFeedbackEntry(SignalFeedbackLevel severity, string message, Exception exception = null)
-        {
-            if (!HasLogger)
-                return;
-            switch (severity)
-            {
-                case SignalFeedbackLevel.Information:
-                    {
-                        Logger.LogInformation(message);
-                    }
-
-                    break;
-
-                case SignalFeedbackLevel.Warning:
-                    {
-                        Logger.LogWarning(message);
-                    }
-
-                    break;
-
-
-                case SignalFeedbackLevel.Retry:
-                    {
-                        Logger.LogWarning("Retry: " + message);
-                    }
-
-                    break;
-
-                case SignalFeedbackLevel.Critical:
-                    {
-                        Logger.LogError(exception, message);
-                    }
-
-                    break;
-            }
-        }
-
-        public IEnumerable<string> GetFeedbackEntries(SignalFeedbackLevel minimumSeverityToGet)
-        {
-            this.entries = this.entries ?? new List<SignalFeedbackEntry>();
-            return this.entries.ToList().Where(x => x.Level >= minimumSeverityToGet).Select(x => $"<{x.Level}>{x.Message}" + this.GetExceptionMessage(x.Exception));
-        }
-
-        public string GetExceptionMessage(Exception ex)
-        {
-            if (ex == null)
-            {
-                return string.Empty;
-            }
-
-            return $" - {ex.Message}";
-        }
-
-        public bool MergeSignalAndCheckForFail(params Signal[] mergeSignal)
-        {
-            this.MergeSignal(mergeSignal);
-            return this.Failure;
-        }
-
-        public bool MergeSignalAndVerifySuccess(params Signal[] mergeSignal)
-        {
-            this.MergeSignal(mergeSignal);
-            return this.Success;
-        }
-
-        public Signal MergeSignal(params Signal[] mergeSignal)
-        {
-            foreach (Signal priorExecutionResult in (mergeSignal ?? new Signal[0]).Where(x => !ReferenceEquals(x, this)).ToList())
-            {
-                if (priorExecutionResult?.entries != null && priorExecutionResult.entries.Count > 0)
-                {
-                    foreach (var entry in priorExecutionResult.entries.ToArray())
-                    {
-                        this.Entries.Add(entry);
-                        this.UpdateLevel(entry.Level, entry.Tags);
-                    }
-                }
-            }
-
+            level = Severity.Validate(level);
+            var entry = new SignalEntry(this, level, message, tags, exception, null);
+            Entries.Add(entry);
+            UpdateLevel(level, tags);
+            if (Logger != null && !ReferenceEquals(Logger, this))
+                Logger.Log(
+                    level == "Critical" ? LogLevel.Critical
+                        : level == "Warning" ? LogLevel.Warning
+                        : LogLevel.Information,
+                    new EventId(),
+                    entry.Message,
+                    exception,
+                    (text, error) => text
+                );
             return this;
         }
 
-        public SignalFeedbackEntry LogInformation(string message, Exception exception = null)
+        public Signal LogInformation(string message) => LogInformation(message, null);
+
+        public Signal LogInformation(string message, string[] tags) =>
+            LogMessage("Information", message, tags);
+
+        public Signal LogWarning(string message) => LogWarning(message, null);
+
+        public Signal LogWarning(string message, string[] tags) =>
+            LogMessage("Warning", message, tags);
+
+        public Signal LogCritical(string message) => LogCritical(message, null, null);
+
+        public Signal LogCritical(string message, string[] tags) =>
+            LogCritical(message, tags, null);
+
+        public Signal LogCritical(string message, string[] tags, Exception exception) =>
+            LogMessage("Critical", message, tags, exception);
+
+        public Signal LogVerbose(string message) => LogInformation(message, new[] { "Verbose" });
+
+        public Signal LogRetry(string message) => LogInformation(message, new[] { "Retry" });
+
+        public Signal LogDiagram(string message) => LogInformation(message, new[] { "Diagram" });
+
+        public Signal LogRecovery(string message) => LogInformation(message, new[] { "Recovery" });
+
+        public Signal LogMute(string message) => LogInformation(message, new[] { "Mute" });
+
+        public Signal MergeSignal(params Signal[] signals) => MergeSignal(signals, null, null);
+
+        public bool MergeSignalAndVerifySuccess(Signal[] signals) =>
+            MergeSignalAndVerifySuccess(signals, false, null);
+
+        public bool MergeSignalAndVerifySuccess(Signal[] signals, bool muteCritical) =>
+            MergeSignalAndVerifySuccess(signals, muteCritical, null);
+
+        public string ToJson() => SignalJson.Write(this);
+
+        public static Signal FromJson(string json) => SignalJson.Read(json);
+
+        IDisposable ILogger.BeginScope<TState>(TState state) =>
+            Logger != null && !ReferenceEquals(Logger, this)
+                ? Logger.BeginScope(state)
+                : EmptyScope.Instance;
+
+        bool ILogger.IsEnabled(LogLevel logLevel) => logLevel != LogLevel.None;
+
+        void ILogger.Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception exception,
+            Func<TState, Exception, string> formatter
+        )
         {
-            return this.LogMessage(SignalFeedbackLevel.Information, message, exception);
+            if (logLevel == LogLevel.None)
+                return;
+            LogMessage(
+                logLevel >= LogLevel.Error ? "Critical"
+                    : logLevel == LogLevel.Warning ? "Warning"
+                    : "Information",
+                formatter(state, exception),
+                logLevel <= LogLevel.Debug ? new[] { "Verbose" } : null,
+                exception
+            );
         }
-
-        public SignalFeedbackEntry LogWarning(string message, Exception exception = null)
-        {
-            return this.LogMessage(SignalFeedbackLevel.Warning, message, exception);
-        }
-
-        public SignalFeedbackEntry LogRetry(string message, Exception exception = null)
-        {
-            return this.LogMessage(SignalFeedbackLevel.Retry, message, exception);
-        }
-
-        public SignalFeedbackEntry LogVerbose(string message, Exception exception = null)
-        {
-            return this.LogMessage(SignalFeedbackLevel.VerboseInformation, message, exception);
-        }
-
-        public SignalFeedbackEntry LogCritical(string message, Exception exception = null)
-        {
-            return this.LogMessage(SignalFeedbackLevel.Critical, message, exception);
-        }
-
-        public SignalFeedbackEntry LogMessage(SignalFeedbackLevel severity, string message, Exception exception = null)
-        {
-            var newMessage = new SignalFeedbackEntry(severity, message, exception) { Signal = this };
-            this.Entries.Add(newMessage);
-            this.CreateFeedbackEntry(severity, message, exception);
-            this.SetFeedbackLevel(severity);
-            return newMessage;
-        }
-
-        public SignalFeedbackLevel SetFeedbackLevel()
-        {
-            if (this.entries == null || this.entries.Count == 0)
-            {
-                this.Level = SignalFeedbackLevel.Information;
-            }
-            else
-            {
-                var maxLevel = this.Entries.ToList()?.Max(x => x.Level);
-                this.Level = maxLevel ?? SignalFeedbackLevel.Information;
-            }
-
-            return this.Level;
-        }
-
-        public SignalFeedbackLevel SetFeedbackLevel(SignalFeedbackLevel signalLevel)
-        {
-            this.Level = signalLevel > this.Level ? signalLevel : this.Level;
-            return this.Level;
-        }
-
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception exception, Func<TState, Exception, string> formatter)
-        {
-            if (HasLogger && this.IsEnabled(logLevel))
-            {
-                switch (logLevel)
-                {
-                    case LogLevel.Information:
-                        {
-                            Logger.LogInformation(formatter.Invoke(state, exception));
-                        }
-
-                        break;
-
-                    case LogLevel.Warning:
-                        {
-                            Logger.LogWarning(formatter.Invoke(state, exception));
-                        }
-
-                        break;
-
-                    case LogLevel.Critical:
-                        {
-                            Logger.LogError(exception, formatter.Invoke(state, exception));
-                        }
-
-                        break;
-                }
-            }
-        }
-
-        public bool IsEnabled(LogLevel logLevel)
-        {
-            return true;
-        }
-
-        public IDisposable BeginScope<TState>(TState state)
-        {
-            return HasLogger ? Logger.BeginScope(state) : EmptyScope.Instance;
-        }
-
-        public bool CheckForLevelFailure(bool allowEquals = false, SignalFeedbackLevel passingSeverity = SuccessLevel)
-        {
-            return this.Level > passingSeverity || (allowEquals && this.Level == passingSeverity);
-        }
-
-        public bool CheckForLevelSuccess(bool allowEquals = true, SignalFeedbackLevel passingSeverity = SuccessLevel)
-        {
-            return this.Level < passingSeverity || (allowEquals && this.Level == passingSeverity);
-        }
-
-        public string ToJson()
-        {
-            return JsonConvert.SerializeObject(this);
-        }
-        public static Signal FromJson(string json) => GraphJson.ReadSignal(json);
     }
 }

@@ -21,7 +21,7 @@ public class ReviewerRepros
     [Fact]
     public void GenericCoherence()
     {
-        var signal = Signal.Start<Payload>();
+        var signal = new Signal<Payload>();
         var untyped = (Signal)signal;
         ISignal<Payload> contract = signal;
         untyped.Result = JObject.Parse("{\"N\":1}");
@@ -41,11 +41,11 @@ public class ReviewerRepros
     public void ReverseRollback()
     {
         var data = Paths.NewDictionary();
-        var signal = Signal.Named("x");
+        var signal = Signal.Start("x");
         signal.ReversePointer = data;
         data["cycle"] = signal;
         var operation = Mutations.AddPathToDictionary(signal, "!.created.0.bad", 1, "BadStyle");
-        Assert.True(operation.Failure);
+        Assert.True(operation.Failure());
         Assert.Equal(new object[] { "cycle" }, data.Keys.Cast<object>());
         Assert.Same(signal, data["cycle"]);
         Assert.Same(data, signal.ReversePointer);
@@ -57,7 +57,7 @@ public class ReviewerRepros
         var graph = new Graph();
         var originalSignal = graph.Signal;
         var operation = Mutations.AddPathToDictionary(graph, "$.@.created", 1, "BadStyle");
-        Assert.True(operation.Failure);
+        Assert.True(operation.Failure());
         Assert.Null(graph.Signal.Result);
         Assert.Same(originalSignal, graph.Signal);
     }
@@ -65,12 +65,19 @@ public class ReviewerRepros
     [Fact]
     public void MetadataAndEntryContainerRollback()
     {
-        var signal = Signal.Named("metadata");
+        var signal = Signal.Start("metadata");
         signal.LogInformation("entry");
-        Assert.True(Mutations.AddPathToDictionary(signal, "Meta.created.child", 1, "BadStyle").Failure);
+        Assert.True(
+            Mutations.AddPathToDictionary(signal, "Meta.created.child", 1, "BadStyle").Failure()
+        );
         Assert.Empty((IDictionary)signal.Meta);
-        Assert.True(Mutations.AddPathToDictionary(signal, "Entries.0.Meta.created.child", 1, "BadStyle").Failure);
-        Assert.Empty((IDictionary)signal.Entries[0].Meta);
+        Assert.True(
+            Mutations
+                .AddPathToDictionary(signal, "Entries.0.Meta.created.child", 1, "BadStyle")
+                .Failure()
+        );
+        Assert.Equal("SignalEntry", ((IDictionary)signal.Entries[0].Meta)["Type"]);
+        Assert.Single((IDictionary)signal.Entries[0].Meta);
     }
 
     [Fact]
@@ -81,7 +88,7 @@ public class ReviewerRepros
         child["keep"] = 1;
         root["a"] = child;
         var operation = Mutations.MovePathInDictionary(root, "a", "'a'.inside");
-        Assert.True(operation.Failure);
+        Assert.True(operation.Failure());
         Assert.Same(child, root["a"]);
         Assert.Equal(1, child["keep"]);
         Assert.False(child.Contains("inside"));
@@ -90,19 +97,21 @@ public class ReviewerRepros
     [Fact]
     public void NestedPocoRoundTrip()
     {
-        var signal = Signal.Named("x");
+        var signal = Signal.Start("x");
         signal.Result = new Payload { N = 1, Nested = new Child() };
         var round = Signal.FromJson(signal.ToGraphJson());
         var read = Paths.ResolvePathFromDictionary(round, "@.Nested.Text");
-        Assert.False(read.Failure, read.CriticalSummary);
+        Assert.False(read.Failure());
         Assert.Equal("ok", read.Result);
     }
 
     [Fact]
     public void NestedJsonTokensRoundTripByKind()
     {
-        var signal = Signal.Named("tokens");
-        signal.Result = JObject.Parse("{\"Child\":{\"Text\":\"ok\"},\"Values\":[7,false,null,\"text\"]}");
+        var signal = Signal.Start("tokens");
+        signal.Result = JObject.Parse(
+            "{\"Child\":{\"Text\":\"ok\"},\"Values\":[7,false,null,\"text\"]}"
+        );
         var round = Signal.FromJson(signal.ToGraphJson());
         Assert.Equal("ok", Paths.ResolvePathFromDictionary(round, "@.Child.Text").Result);
         Assert.Equal(7L, Paths.ResolvePathFromDictionary(round, "@.Values.0").Result);
@@ -114,9 +123,9 @@ public class ReviewerRepros
     [Fact]
     public void LineageHandlesCollectionCyclesAndDeepChains()
     {
-        var root = Signal.Named("root");
-        var first = Signal.Named("first");
-        var second = Signal.Named("second");
+        var root = Signal.Start("root");
+        var first = Signal.Start("first");
+        var second = Signal.Start("second");
         var left = new ArrayList();
         var right = new ArrayList();
         left.Add(left);
