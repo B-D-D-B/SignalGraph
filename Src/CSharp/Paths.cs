@@ -237,19 +237,32 @@ namespace SignalGraph
             );
         }
 
-        internal static bool Step(object host, string segment, out object value)
+        public static string Symbol(string key) => Key(key);
+
+        internal static bool Step(object host, string segment, out object value) => StepCore(host, segment, out value, false);
+
+        static bool StepCore(object host, string segment, out object value, bool raw)
         {
             value = null;
             string key = Key(segment);
+            if (raw && Quoted(segment))
+                return TryMember(host, key, out value);
             if (!Quoted(segment) && segment == "$" && host is Signal)
             {
                 value = host;
                 return true;
             }
-            if (!Quoted(segment) && segment.Contains("["))
+            int bracket = segment.IndexOf('[');
+            object rawArray = null;
+            bool rawPrefix = raw && bracket > 0
+                && TryMember(host, segment.Substring(0, bracket), out rawArray);
+            if (!Quoted(segment) && bracket >= 0 && (!raw || rawPrefix))
             {
+                if (raw && Regex.IsMatch(segment, @"\[-\d+\]$"))
+                    return false;
                 var f = InvokeParseFilterSegment(segment);
-                if (!TryMember(host, f.ArrayKey, out var array))
+                object array = rawArray;
+                if (!raw && !TryMember(host, f.ArrayKey, out array))
                     return false;
                 if (!(array is IEnumerable items) || array is string)
                     return false;
@@ -257,13 +270,14 @@ namespace SignalGraph
                 {
                     value = items
                         .Cast<object>()
-                        .Where(item => f.Filters.All(filter => FilterMatch(item, filter)))
+                        .Where(item => f.Filters.All(filter => raw ? RawFilterMatch(item, filter) : FilterMatch(item, filter)))
                         .ToList();
+                    if (raw) value = ((List<object>)value).ToArray();
                     return true;
                 }
                 var index = int.Parse(segment.Substring(segment.IndexOf('[') + 1).TrimEnd(']'));
                 var seq = items.Cast<object>().ToList();
-                if (index >= seq.Count)
+                if ((raw && index < 0) || index >= seq.Count)
                     return false;
                 value = seq[index];
                 return true;
@@ -294,7 +308,7 @@ namespace SignalGraph
                     if (
                         TryMember(item, prop, out var v)
                         && string.Equals(
-                            Convert.ToString(v),
+                            raw ? ValueData.Text(v) : Convert.ToString(v),
                             expected,
                             StringComparison.OrdinalIgnoreCase
                         )
@@ -305,8 +319,96 @@ namespace SignalGraph
                     }
                 return false;
             }
-            return TryMember(host, key, out value);
+            if (TryMember(host, key, out value))
+                return true;
+            if (raw)
+            {
+                var resolved = ResolvePathFromDictionary(host, segment);
+                if (!resolved.Failure() && resolved.HasResult())
+                {
+                    value = resolved.Result;
+                    return true;
+                }
+            }
+            return false;
         }
+
+        static bool RawFilterMatch(object item, PathFilter filter)
+        {
+            if (!TryMember(item, filter.Key, out var member)) return false;
+            var actual = ValueData.Text(member);
+            if (filter.Op == "=") return actual.Equals(filter.Value, StringComparison.OrdinalIgnoreCase);
+            if (filter.Op == "!=") return !actual.Equals(filter.Value, StringComparison.OrdinalIgnoreCase);
+            var pattern = "^" + Regex.Escape(filter.Value).Replace("\\*", ".*").Replace("\\?", ".") + "$";
+            return Regex.IsMatch(actual, pattern, RegexOptions.CultureInvariant | (filter.Op == "~=i" ? RegexOptions.IgnoreCase : RegexOptions.None));
+        }
+
+    public static bool TryRead(object root, string path, out object value)
+    {
+        value = root;
+        if (path == null)
+            return false;
+        if (path.Length == 0)
+            return true;
+        var alternatives = Paths.Split(path, ',');
+        if (alternatives.Count > 1)
+        {
+            foreach (var candidate in alternatives)
+                if (TryRead(root, candidate, out value) && value != null) return true;
+            value = null; return false;
+        }
+        var tails = Paths.Split(path, '^');
+        if (tails.Count > 2) throw new FormatException("Only one XPath tail is supported.");
+        if (tails.Count == 2)
+        {
+            if (!TryRead(root, tails[0], out var xml)) return false;
+            var dictionary = Paths.NewDictionary(); dictionary["Xml"] = xml;
+            // Canonical SG owns slash XPath, dotted predicates, quoting and XML values.
+            var resolved = Paths.ResolvePathFromDictionary(dictionary, "Xml^" + tails[1]);
+            if (resolved.Failure() || !resolved.HasResult()) { value = null; return false; }
+            value = resolved.Result; return true;
+        }
+
+        foreach (var segment in Paths.Split(path, '.'))
+            if (!StepCore(value, segment, out value, true))
+                return false;
+        return true;
+    }
+
+    public static object Read(object root, string path, object fallback = null) => TryRead(root, path, out var value) ? value : fallback;
+    public static object Required(object root, string path)
+    {
+        if (!TryRead(root, path, out var value))
+            throw new ArgumentException("Missing required path: " + path);
+        return value;
+    }
+
+    public static void Write(object root, string path, object value)
+    {
+        var parts = Paths.Split(path, '.');
+        object current = root;
+        for (int i = 0; i < parts.Count - 1; i++)
+        {
+            if (!StepCore(current, parts[i], out var next, true) || next == null)
+            {
+                next = Paths.NewDictionary();
+                WriteMember(current, Symbol(parts[i]), next);
+                if (!StepCore(current, parts[i], out next, true))
+                    throw new InvalidOperationException("Path creation failed.");
+            }
+
+            current = next;
+        }
+
+        var last = parts[parts.Count - 1];
+        if (current is IList list && int.TryParse(last, out var index))
+        {
+            list[index] = value;
+            return;
+        }
+
+        WriteMember(current, Symbol(last), value);
+    }
 
         static object XmlValue(XmlNode node)
         {
