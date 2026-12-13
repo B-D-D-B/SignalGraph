@@ -1,0 +1,10 @@
+D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1
+D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs
+D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj
+D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md
+D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs
+D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs
+D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalLevelTests.cs
+D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+D:/GitHub/SiliconDreamArtists/SignalGraph/README.md
+D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md

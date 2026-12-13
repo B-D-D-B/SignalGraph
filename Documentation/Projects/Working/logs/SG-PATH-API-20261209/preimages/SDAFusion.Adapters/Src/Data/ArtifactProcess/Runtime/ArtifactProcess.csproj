@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Version>4.1.0</Version>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../../../../SovereignTrust.Foundation/Src/CSharp/AtomicFiles/SovereignTrust.AtomicFiles.csproj" /></ItemGroup>
+</Project>

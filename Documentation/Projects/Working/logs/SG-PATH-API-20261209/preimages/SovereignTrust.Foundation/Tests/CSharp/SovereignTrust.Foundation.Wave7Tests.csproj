@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net10.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><GeneratePackageOnBuild>false</GeneratePackageOnBuild></PropertyGroup>
+ <ItemGroup><Compile Include="Wave7.Providers.cs" />
+ <Reference Include="SovereignTrust.Foundation"><HintPath>$(Wave7Candidate)/SovereignTrust.Foundation.dll</HintPath></Reference>
+ <Reference Include="SignalGraph"><HintPath>$(Wave7Candidate)/SignalGraph.dll</HintPath></Reference>
+ <Reference Include="Newtonsoft.Json"><HintPath>$(Wave7Candidate)/Newtonsoft.Json.dll</HintPath></Reference>
+ </ItemGroup>
+</Project>

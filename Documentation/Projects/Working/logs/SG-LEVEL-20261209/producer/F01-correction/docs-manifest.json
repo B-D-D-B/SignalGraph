@@ -1,0 +1,23 @@
+[
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\README.md",
+    "Preimage": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\F01-correction\\preimages\\README.md",
+    "PreimageSha256": "75DA5139BB02A9C26A6F299F7C44694D15A223702E43CD74814583B458D0169E",
+    "Frozen": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\F01-correction\\frozen\\README.md",
+    "Sha256": "5D7BB7FE47EBD2036F779A5FF83A628C51639C4E48D90E25B890B1323F3FF0CC"
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Readme.md",
+    "Preimage": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\F01-correction\\preimages\\Src\\CSharp\\Readme.md",
+    "PreimageSha256": "3D7C296B669B5F2180CDF7C3EB5881B9E96A808E94215A972BF15CDD4144FFE5",
+    "Frozen": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\F01-correction\\frozen\\Src\\CSharp\\Readme.md",
+    "Sha256": "8657A4A4F88590C12EE90434545B344EC05D64099DD0E712F2FEAB2EFD8555BA"
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\MIGRATION_3.0.md",
+    "Preimage": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\F01-correction\\preimages\\MIGRATION_3.0.md",
+    "PreimageSha256": "96EE82E68A5B5BC8FF0832521E9920CF23BD873AFA1EDD9B5BB8BFFF0676673C",
+    "Frozen": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\F01-correction\\frozen\\MIGRATION_3.0.md",
+    "Sha256": "DFC81C2AAC9291E5ED5EB3CD934830F4C5F0CC64891C1EFE3435564BA337EE6C"
+  }
+]

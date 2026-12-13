@@ -1,0 +1,3 @@
+Repository: D:\GitHub\SiliconDreamArtists\SDA.BDDB.SovereignTrust.Conductor
+HEAD: ceb58bf8b66a6e51215254f2fc7eba697e26be4a
+?? AGENTS.md

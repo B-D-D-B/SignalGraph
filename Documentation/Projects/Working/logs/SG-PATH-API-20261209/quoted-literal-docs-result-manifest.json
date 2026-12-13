@@ -1,0 +1,32 @@
+{
+  "function": "SG-PATH-01/02",
+  "phase": "Exact reviewed r6 docs-only result frozen for affected R1-R8",
+  "planSha256": "C0946CECFB3965CA8C5E7BCFB84BF8707C84E918F87A16EAE7B8180056144BAA",
+  "reviewedAndResultDiffSha256": "38ADF7806E9BDF73EF025DDDF5D8CA0D5CD638363D2F27D6798A9EEF778C5551",
+  "adaptersAgreementSha256": "BC371BDADC2E522EE080E1312B2D37F3B894565DE2C93B7EEBCF11C662C76497",
+  "unchangedCandidate": "3.0.1-signalpath.20261209.3",
+  "unchangedPackageSha256": "53FE9F6C3BE158223445698AA625272F6BB0DFA9B88B4700D5E84FDDB76A6683",
+  "unchangedEmbeddedDllSha256": "194EA24A9A85A03AB3902B6226489F0869549C77165FCA5F8051DF7FF4550096",
+  "files": [
+    {
+      "path": "MIGRATION_3.0.md",
+      "sha256": "D145CCF53A1F1B13FF0F6C442232177EDDCE7CD0FE3FA86080AC56235379547B",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-docs-result/MIGRATION_3.0.md",
+      "preimage": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-docs-preimages/MIGRATION_3.0.md",
+      "inputSha256": "FCFA216BE93ABDC2AE24314F64FBDAC9E62C12D4325E6308E14559C914FC423A"
+    },
+    {
+      "path": "Src/CSharp/Readme.md",
+      "sha256": "A9C3FC8A18779228326AA820E6F702D18A37A73E59860A06C32CA878A852C4A8",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-docs-result/Src/CSharp/Readme.md",
+      "preimage": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-docs-preimages/Src/CSharp/Readme.md",
+      "inputSha256": "4F5D678B1E049146072E9D3E562B4C0131F184612B8DE4D4E3431385AEA8654C"
+    }
+  ],
+  "checks": {
+    "postimages": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-docs-postimages.json",
+    "diffCheck": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-docs-diff-check.log",
+    "retainedEolMismatch": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-docs-apply-mismatch.json",
+    "softwareExecutions": 0
+  }
+}

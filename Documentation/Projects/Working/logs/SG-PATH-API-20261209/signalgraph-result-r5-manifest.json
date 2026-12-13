@@ -1,0 +1,173 @@
+{
+  "function": "SG-PATH-02",
+  "phase": "Same continuing function; authorized r5 additive-context result frozen for independent R1-R8",
+  "planSha256": "F1D7B358F98588931B55767C8C59DB0024143659627E6B906D61A7ABCE3DF01B",
+  "basePlanSha256": "4BE801D8FC678E48C606E730F1C3A7404D9F7442145F5DA51DEB0B11696EFC99",
+  "head": "4fca16e46980981a85879d0e1e4ad0b151e6758f",
+  "previousManifestSha256": "887586A12E4E0E74C7C841852A475C9A591AA150DD1B6C1D46B41F4FF7C1A800",
+  "candidateVersion": "3.0.1-signalpath.20261209.3",
+  "changedSincePreviousFreeze": [
+    "CONVERSION_MAPPING.md",
+    "MIGRATION_3.0.md",
+    "README.md",
+    "Src/CSharp/Paths.cs",
+    "Src/CSharp/Readme.md",
+    "Src/CSharp/SignalGraph.csproj",
+    "Src/CSharp/SignalPath.cs",
+    "Tests/SignalGraph.Tests/NativeValuePathTests.cs"
+  ],
+  "files": [
+    {
+      "path": "CONVERSION_MAPPING.md",
+      "sha256": "38DBDDF9F8796E2922EB0D64CC646F4AEDF381AC80A9C08E187803F340CA51D7",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/CONVERSION_MAPPING.md"
+    },
+    {
+      "path": "MIGRATION_3.0.md",
+      "sha256": "FCFA216BE93ABDC2AE24314F64FBDAC9E62C12D4325E6308E14559C914FC423A",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/MIGRATION_3.0.md"
+    },
+    {
+      "path": "README.md",
+      "sha256": "883B3B11A28C125B14BEB35F8696BD004310B195615C6858056E7464B772BC7F",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/README.md"
+    },
+    {
+      "path": "Src/CSharp/GraphJson.cs",
+      "sha256": "BDA179777E5831DC4ADCE40B796C2F119A73837BB118E8F96BDD6972E85C6987",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/GraphJson.cs"
+    },
+    {
+      "path": "Src/CSharp/GraphUtilities.cs",
+      "sha256": "8F1E708881C770BFEE58FC52B6C29C6B8FE358761505310933A15A0DA22AB5F4",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/GraphUtilities.cs"
+    },
+    {
+      "path": "Src/CSharp/Mutations.cs",
+      "sha256": "EA796CBC9D266E4A6029F1A0FC5AC15A7A9EF880032130B368433ED9F1512B18",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-f03/Src/CSharp/Mutations.cs"
+    },
+    {
+      "path": "Src/CSharp/Paths.cs",
+      "sha256": "0DA02910139B1BB606826431F0800C24E8FFB3E20B612F8F8BB408FAB0A33B68",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/Src/CSharp/Paths.cs"
+    },
+    {
+      "path": "Src/CSharp/Readme.md",
+      "sha256": "4F5D678B1E049146072E9D3E562B4C0131F184612B8DE4D4E3431385AEA8654C",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/Src/CSharp/Readme.md"
+    },
+    {
+      "path": "Src/CSharp/Signal.State.cs",
+      "sha256": "21CDDF630EB6754323C7494E5DCAE4C6871D1346900F50590A2B6B6A0A55890D",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/Signal.State.cs"
+    },
+    {
+      "path": "Src/CSharp/Signal.cs",
+      "sha256": "87468087F6BA4F06B9D0748AC12246CD9F332B8F0AFDC60C24C16A315D91435D",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/Signal.cs"
+    },
+    {
+      "path": "Src/CSharp/SignalEntry.cs",
+      "sha256": "AF0A1484376360A7F98DBA2E9D26C47AFC9F2BA18B11641C5A451D81F721301D",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/SignalEntry.cs"
+    },
+    {
+      "path": "Src/CSharp/SignalGraph.csproj",
+      "sha256": "D48C79A9C0ABD047370790EEF48D1267145938D68D0352FA1C624AA853DB89E9",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/Src/CSharp/SignalGraph.csproj"
+    },
+    {
+      "path": "Src/CSharp/SignalJson.cs",
+      "sha256": "243F08E768CA2D56206D660D2D61FEC173FA5529F4486DA697D04C9CB7D73B04",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/SignalJson.cs"
+    },
+    {
+      "path": "Src/CSharp/SignalPath.cs",
+      "sha256": "83001DAFD9C84A50CFD0772C0C74FD58F38E2E17AF83F1DA3149A38076BEF5FC",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/Src/CSharp/SignalPath.cs"
+    },
+    {
+      "path": "Src/CSharp/ValueData.cs",
+      "sha256": "DE1DD764E21275991999512A125277BCA86FA575B0D39577CB8376924E89E7A9",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/ValueData.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/CanonicalTests.cs",
+      "sha256": "B7D1A60CB1DBD846474C6186B713B49CF6B30F4A5EE027A793B00882F182EF3C",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/CanonicalTests.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/ContractTests.cs",
+      "sha256": "0F82D09FB2F7F442C5D1FCAECD696B30DD300A86EA5B56E64CAC020B2A63347E",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/ContractTests.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/EdgeTests.cs",
+      "sha256": "398AEFD8E2CFEF094E837FFCE40D82C3AF611A64004BD56D00BE6FD9D919A630",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/EdgeTests.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/FollowupReviewTests.cs",
+      "sha256": "2DA89CA7C6993807BD31A7B97E5D8B1BB9A6C7065E9C3A53162A7BAD148F90CE",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/FollowupReviewTests.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/NativeValueDataTests.cs",
+      "sha256": "A3F8BE6E831DF241FC35F4189AFF0AE80F517102ED7DDFA08B50975CCE876B8C",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/NativeValueDataTests.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/NativeValuePathTests.cs",
+      "sha256": "03CF17FF7614466A5896159574C914B64B80C51C7226787CF17D1CDE1714B177",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/Tests/SignalGraph.Tests/NativeValuePathTests.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/QuotedWritePathTests.cs",
+      "sha256": "8965FF5B2D5EA95314AACD90314E78D0FBA3E4530BE6C7ECE30E7A62DBAE4A4A",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/QuotedWritePathTests.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/ReviewerDepthRepro.cs",
+      "sha256": "A526BCD750675568A8CDE07928FA6F0A00B13296DEE9BB31087C77142D96F95E",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/ReviewerRepros.cs",
+      "sha256": "0398701AB21A0A9CB66B4AD5CCA9053E55D5AA0EA5E3E1BAC29C72CD2F1D906E",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/ReviewerRepros.cs"
+    },
+    {
+      "path": "Tests/tools/Test-IDictionaryNativePowerShell.ps1",
+      "sha256": "8CF7EDAE9579F8D0F82DA0C792C72C4E855633BBFC2B13DBDCABEF65A53EF8D3",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/tools/Test-IDictionaryNativePowerShell.ps1"
+    },
+    {
+      "path": "Tests/tools/Test-Package.ps1",
+      "sha256": "B590D0C8CBF810299F963D1CB7CD5319E0FC26B3F0F77D4C9C05E6F9B578CDD2",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/tools/Test-Package.ps1"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SignalGraph.3.0.1-signalpath.20261209.3.dll",
+      "sha256": "194EA24A9A85A03AB3902B6226489F0869549C77165FCA5F8051DF7FF4550096",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SignalGraph.3.0.1-signalpath.20261209.3.dll"
+    },
+    {
+      "path": "Tests/SignalGraph.Tests/bin/Release/net8.0/SignalGraph.Tests.dll",
+      "sha256": "77A075A0BE638FBA8B237D32E76103A8E8D089FB51EDC027BDD5B5DA048FEB0B",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen-r5/artifacts/SignalGraph.Tests.dll"
+    },
+    {
+      "path": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SovereignTrust.SignalGraph.3.0.1-signalpath.20261209.3.nupkg",
+      "sha256": "53FE9F6C3BE158223445698AA625272F6BB0DFA9B88B4700D5E84FDDB76A6683",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SovereignTrust.SignalGraph.3.0.1-signalpath.20261209.3.nupkg"
+    },
+    {
+      "path": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SovereignTrust.SignalGraph.3.0.1-signalpath.20261209.3.snupkg",
+      "sha256": "5213D6CF51D4539A11E0773100EDF00BD897BCC8B0DD873B9CAA7ECFE520CF75",
+      "frozen": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SovereignTrust.SignalGraph.3.0.1-signalpath.20261209.3.snupkg"
+    }
+  ]
+}

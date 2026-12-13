@@ -1,0 +1,54 @@
+{
+  "Assemblies": [
+    {
+      "Sha256": "33EECAF5DF28462483CD683AFFBFA49D3FF0E421A2D7A6C8E9ACCAC00512AE67",
+      "Identity": "Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed",
+      "ALC": "Default",
+      "Path": "C:\\Program Files\\PowerShell\\7\\Newtonsoft.Json.dll"
+    },
+    {
+      "Sha256": "C93F27BF9759253CA87F39316FD0BD33E38ADFA8770F1806896C13063E874786",
+      "Identity": "Microsoft.Extensions.Logging.Abstractions, Version=9.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "ALC": "Default",
+      "Path": "C:\\Users\\sfost\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\9.0.4\\lib\\netstandard2.0\\Microsoft.Extensions.Logging.Abstractions.dll"
+    },
+    {
+      "Sha256": "6E85EF57E357A12F4F0CA8622114993E06B34DDB3733CB2DC8A7C4DCAC07447C",
+      "Identity": "SignalGraph, Version=3.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "ALC": "Default",
+      "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\bin\\Release\\netstandard2.0\\SignalGraph.dll"
+    }
+  ],
+  "Checks": [
+    {
+      "Pass": true,
+      "Id": "ExistingNativeCallingSmoke"
+    },
+    {
+      "Pass": true,
+      "Id": "GenericRootValue"
+    },
+    {
+      "Pass": true,
+      "Id": "GenericJacketAndSessionReferences"
+    },
+    {
+      "Pass": true,
+      "Id": "GenericAppend"
+    },
+    {
+      "Pass": true,
+      "Id": "ActualFailureRollback"
+    },
+    {
+      "Pass": true,
+      "Id": "ReplacementFamilyIdentity"
+    }
+  ],
+  "DependencyRoute": "PowerShell host Json13.0.4 versus explicit Logging9.0.4; separate from packageJson13.0.3 route",
+  "ProviderCalls": 0,
+  "Pass": 6,
+  "Fail": 0,
+  "SourcePowerShellModuleImported": false,
+  "Total": 6
+}

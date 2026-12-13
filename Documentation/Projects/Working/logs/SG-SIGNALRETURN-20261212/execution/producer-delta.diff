@@ -1,0 +1,1832 @@
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/MIGRATION_3.0.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md
+index 914052d..02a5461 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/MIGRATION_3.0.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md
+@@ -1,5 +1,32 @@
+ # SignalGraph 3.0.0 migration handoff
+ 
++## Canonical Signal returns — 2026-12-12
++
++Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.1**, from `artifacts/SG-SIGNALRETURN-20261212/producer/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
++
++All five `SignalPath.Resolve/Set/Remove/Append/Move` methods return canonical `Signal` directly. Resolve.Result is the raw value; successful mutation Result retains source identity. Merge the returned Signal into the enclosing operation, check failure before dependent reads/writes/dispatch, then consume Result. Original entry/origin/exception/context references merge once without a second logger event; equal-text distinct entries remain distinct. Parent merge does not inherit child Result or PathOutcome. Only the actual execution edge applies terminal Critical policy.
++
++```csharp
++var owner = Signal.Start("ReadConfig");
++var read = SignalPath.Resolve(source: config, path: "Enabled",
++    defaultValue: false, missingSeverity: SignalLevel.Information);
++owner.MergeSignal(read);
++if (read.Failure()) return owner;
++var enabled = ValueData.Truth(read.Result);
++var write = SignalPath.Set(source: config, path: "Selected", value: enabled);
++owner.MergeSignal(write);
++if (write.Failure()) return owner;
++owner.Result = enabled;
++return owner;
++```
++
++`Resolve(object source, string path, object defaultValue = null, SignalLevel missingSeverity = SignalLevel.Unspecified, string[] signalTags = null)` treats omitted OR explicit-null default as no default. Absence is Missing/null; nonnull false/0/empty string/empty collection is Defaulted with the exact raw default. Present-null is Found-null and stops alternatives even when a default exists. Remove PathDefault.Supplied(x) in favor of named defaultValue:x; runtime x==null deliberately changes Defaulted-null to Missing. PathDefault, PathResolution/PathMutation wrappers, throwing accessors and PathOperationException transport are removed.
++
++Concrete get-only `[JsonIgnore] Signal.PathOutcome` holds immutable `PathOutcomeData`: nullable ResolutionStatus or MutationStatus (exactly one), nullable Changed (mutation only), and ordered immutable MissingFilterArrays. Use typed status for presence, never HasResult/truthiness. Actual visited r5 facts, quoted numeric-bracket literals, rollback and source identity remain unchanged; residual writes on failed setters remain Changed=true. No ISignal or persistence expansion: DTO/graph/snapshot projections omit PathOutcome and reconstruct null attachment.
++
++SignalLevel is exactly Unspecified=0, Information=1, Warning=2, Critical=3. All four are concrete state/log/wire levels and roundtrip through explicit textual mapping; undefined/numeric-wire inputs reject. Only Resolve/Remove missing-policy omitted/Unspecified becomes Critical after validation; explicit Information/Warning/Critical remains selected. There is no quiet missing sentinel. Successful mutations stay unlogged; the separately governed severity-free legacy removal retains its existing quiet terminal behavior. Pure conversion/predicate/framework helpers retain raw contracts; expected path failure propagates as canonical diagnostics with local stop.
++
++
+ Target: Foundation session `ahp-session:/26dc0988-da2a-4551-b2dc-04b7f006bb47`.
+ 
+ This is an intentional breaking migration to current PowerShell conventions, covering both Foundation's C# callers and PowerShell scripts. SignalGraph does not edit Foundation scripts as part of this task. Root delivers this exact handoff after Astra implementation approval; notification receipt is recorded in POWERSHELL_CONVENTIONS_PLAN.md. Delivery does not imply Foundation has migrated.
+@@ -207,7 +234,7 @@ Graph JSON is an explicit **version 2 native extension**, with textual levels/ne
+ 
+ Required executed checks: Release build, complete canonical/repair suite, Release pack, isolated package-consumer restore/build/run, fresh-process native PowerShell calls with exact CLR arities/null and empty tags/exceptions/same-Signal results, diff checks and Astra implementation review. Exact final counts and review/notification receipt are recorded in POWERSHELL_CONVENTIONS_PLAN.md. No package publishing or Foundation modification is part of this handoff.
+ 
+-## Explicit paths — breaking candidate, 2026-12-09
++## Historical explicit paths — breaking candidate, 2026-12-09
+ 
+ The current missing-policy consumer candidate is SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1. Rebuild consumers against its new isolated package/extracted assembly paths in the missing-policy delivery below. The historical enum candidate 3.0.1-signallevel.20261209.1 used the old pins in the delivery correction below; those pins remain historical. This is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+@@ -306,7 +333,7 @@ var attachment = attachmentLookup.GetValue(owner: operationSignal);
+ 
+ Both select the original member without reparsing its value or substituting an array lookup. Existing configured paths that relied on absent-prefix literal fallback require explicit migration before they are supported with .3. Owners must identify intended literal names and quote their segments, including bracket/dot characters; doubled quotes still escape a matching quote. Unknown external configurations are not automatically detected or rewritten, and there is no compatibility shim or dynamic fallback. Historical PowerShell source/oracles are unchanged. Signed-token/overflow design choices from the superseded engine proposal do not apply: the producer grammar has not changed, and this amendment promises only the explicit forms/outcomes above. No .4 candidate, binary rebuild or new package is introduced for these documentation changes.
+ 
+-## Typed signal levels
++## Historical typed signal levels
+ 
+ SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Omitted or explicit `missingSeverity: SignalLevel.NotSpecified` selects Critical for ordinary missing/defaulted resolution and missing removal. A supplied default preserves value/status but never lowers the diagnostic. Select an explicit concrete lower level only for an established policy, and retain its diagnostic with `GetValue(owner)` or `EnsureSuccess(owner)`; no-owner accessors still throw for every diagnostic. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+@@ -327,7 +354,7 @@ Package root: [final-packages/](artifacts/SG-LEVEL-20261209/producer/final-packa
+ 
+ The .3 archive and its accepted path-policy evidence remain historical and byte-identical. References in the quoted-literal amendment to current .3 grammar/forms mean the path behavior preserved by this enum candidate; they do not override the .1 artifact selection here. Quoted bracket-literal configuration migration, historical NotSpecified quiet selection (superseded below), concrete Unspecified diagnostics and the four old textual wire names remain unchanged. This correction establishes delivery guidance only; local independent and parent aggregate acceptance remain separately gated.
+ 
+-## Missing-policy delivery — 2026-12-09
++## Historical missing-policy delivery — 2026-12-09
+ 
+ Current candidate: **SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1**. Its package is `artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg`; its immutable extracted assembly is `artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll` (paths relative to the repository root). The owner handoff in Documentation/Projects/Working/SG-PATH-API-20261209-Working.md binds exact package/DLL/PDB identities and local/aggregate gate state. Install from the consuming project directory using the absolute local package source in the detailed Readme.
+ 
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/README.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/README.md
+index ee79274..190063f 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/README.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/README.md
+@@ -1,5 +1,32 @@
+ # SovereignTrust.SignalGraph
+ 
++## Canonical Signal returns — 2026-12-12
++
++Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.1**, from `artifacts/SG-SIGNALRETURN-20261212/producer/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
++
++All five `SignalPath.Resolve/Set/Remove/Append/Move` methods return canonical `Signal` directly. Resolve.Result is the raw value; successful mutation Result retains source identity. Merge the returned Signal into the enclosing operation, check failure before dependent reads/writes/dispatch, then consume Result. Original entry/origin/exception/context references merge once without a second logger event; equal-text distinct entries remain distinct. Parent merge does not inherit child Result or PathOutcome. Only the actual execution edge applies terminal Critical policy.
++
++```csharp
++var owner = Signal.Start("ReadConfig");
++var read = SignalPath.Resolve(source: config, path: "Enabled",
++    defaultValue: false, missingSeverity: SignalLevel.Information);
++owner.MergeSignal(read);
++if (read.Failure()) return owner;
++var enabled = ValueData.Truth(read.Result);
++var write = SignalPath.Set(source: config, path: "Selected", value: enabled);
++owner.MergeSignal(write);
++if (write.Failure()) return owner;
++owner.Result = enabled;
++return owner;
++```
++
++`Resolve(object source, string path, object defaultValue = null, SignalLevel missingSeverity = SignalLevel.Unspecified, string[] signalTags = null)` treats omitted OR explicit-null default as no default. Absence is Missing/null; nonnull false/0/empty string/empty collection is Defaulted with the exact raw default. Present-null is Found-null and stops alternatives even when a default exists. Remove PathDefault.Supplied(x) in favor of named defaultValue:x; runtime x==null deliberately changes Defaulted-null to Missing. PathDefault, PathResolution/PathMutation wrappers, throwing accessors and PathOperationException transport are removed.
++
++Concrete get-only `[JsonIgnore] Signal.PathOutcome` holds immutable `PathOutcomeData`: nullable ResolutionStatus or MutationStatus (exactly one), nullable Changed (mutation only), and ordered immutable MissingFilterArrays. Use typed status for presence, never HasResult/truthiness. Actual visited r5 facts, quoted numeric-bracket literals, rollback and source identity remain unchanged; residual writes on failed setters remain Changed=true. No ISignal or persistence expansion: DTO/graph/snapshot projections omit PathOutcome and reconstruct null attachment.
++
++SignalLevel is exactly Unspecified=0, Information=1, Warning=2, Critical=3. All four are concrete state/log/wire levels and roundtrip through explicit textual mapping; undefined/numeric-wire inputs reject. Only Resolve/Remove missing-policy omitted/Unspecified becomes Critical after validation; explicit Information/Warning/Critical remains selected. There is no quiet missing sentinel. Successful mutations stay unlogged; the separately governed severity-free legacy removal retains its existing quiet terminal behavior. Pure conversion/predicate/framework helpers retain raw contracts; expected path failure propagates as canonical diagnostics with local stop.
++
++
+ For quoted dotted keys in PowerShell writes, see [quoted write paths](QUOTED_WRITE_PATHS.md), including C# behavior and resolver limitations.
+ 
+ SignalGraph 3.0.0 is a .NET Standard 2.0 library implementing the current PowerShell Signal/SignalEntry conventions without a PowerShell runtime dependency. This major release replaces the old numeric-severity, result-inferred C# facade.
+@@ -31,17 +58,17 @@ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ 
+ Graph.Complete remains unchanged. Graph serialization is a documented native version-2 extension; ordinary DTOs use textual severity and current entry fields. Source repairs for paths, filters, transactional rollback, identity and cycles remain in place. No package publication is performed by these validation commands.
+ 
+-Current missing-policy consumer candidate: **3.0.1-missingpolicy.20261209.1** (2026-12-09), with the typed SignalLevel API and breaking SignalPath API. The earlier **3.0.1-signallevel.20261209.1** is historical enum-policy evidence; **3.0.1-signalpath.20261209.3** is historical path-policy evidence and cannot compile the enum API. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
++Historical missing-policy consumer candidate: **3.0.1-missingpolicy.20261209.1** (2026-12-09), with the typed SignalLevel API and breaking SignalPath API. The earlier **3.0.1-signallevel.20261209.1** is historical enum-policy evidence; **3.0.1-signalpath.20261209.3** is historical path-policy evidence and cannot compile the enum API. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
+ 
+-## Typed signal levels
++## Historical typed signal levels
+ 
+ SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Omitted or explicit `missingSeverity: SignalLevel.NotSpecified` selects Critical for ordinary missing/defaulted resolution and missing removal. A supplied default preserves value/status but never lowers the diagnostic. Select an explicit concrete lower level only for an established policy, and retain its diagnostic with `GetValue(owner)` or `EnsureSuccess(owner)`; no-owner accessors still throw for every diagnostic. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+ This is a breaking source and binary API change: rebuild all consumers against the new assembly even though AssemblyVersion remains 3.0.0.0. There are no string compatibility overloads. At wire/config boundaries use `Severity.ParseWireName(text)` and `Severity.ToWireName(level)`; only the four old textual names are supported, case-insensitively on read, without trimming or numeric coercion. DTO and graph JSON continue to write those names. `NotSpecified` is never a retained or wire level; concrete APIs reject it. Undefined enum values reject before access, mutation or logging. The quoted numeric-literal path policy above remains unchanged.
+ 
+-The [historical enum delivery correction](MIGRATION_3.0.md#historical-enum-delivery-correction--immutable-package-readme-erratum-2026-12-09) records the old signallevel .1 package erratum. For current consumers, use the missing-policy candidate below; historical archive bytes have not changed. The example's Information selection follows the established optional-false PreventReclone contract and retains the diagnostic in its owner.
++The [historical enum delivery correction](MIGRATION_3.0.md#historical-enum-delivery-correction--immutable-package-readme-erratum-2026-12-09) records the old signallevel .1 package erratum. For historical missing-policy consumers, the dated candidate below was used; historical archive bytes have not changed. The example's Information selection follows the established optional-false PreventReclone contract and retains the diagnostic in its owner.
+ 
+-## Missing-policy delivery — 2026-12-09
++## Historical missing-policy delivery — 2026-12-09
+ 
+ Current candidate: **SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1**. Its package is `artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg`; its immutable extracted assembly is `artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll` (paths relative to the repository root). The owner handoff in Documentation/Projects/Working/SG-PATH-API-20261209-Working.md binds exact package/DLL/PDB identities and local/aggregate gate state. Install from the consuming project directory using the absolute local package source in the detailed Readme.
+ 
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/GraphUtilities.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs
+index d49a043..27f20a3 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/GraphUtilities.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs
+@@ -115,9 +115,9 @@ namespace SignalGraph
+             : value == null ? Enumerable.Empty<object>()
+             : new[] { value };
+ 
+-        static object Required(object root, string path)
++        static Signal Required(object root, string path)
+         {
+-            return SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical).GetValueOrThrow();
++            return SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical);
+         }
+ 
+         static Signal BuildArray(
+@@ -131,16 +131,18 @@ namespace SignalGraph
+             var graph = (Graph)Graph.Start("Graph:" + graphName, op).Result;
+             foreach (var item in Items(source))
+             {
+-                var id = Convert.ToString(
+-                    Required(item, string.IsNullOrWhiteSpace(idPath) ? "Name" : idPath)
+-                );
++                var resolved = Required(item, string.IsNullOrWhiteSpace(idPath) ? "Name" : idPath);
++                op.MergeSignal(resolved);
++                if (resolved.Failure()) return op;
++                var id = Convert.ToString(resolved.Result);
+                 if (string.IsNullOrWhiteSpace(id))
+-                    throw new InvalidOperationException("Missing identifier.");
++                    return op.LogCritical("Missing identifier.");
+                 var jacket = Signal.Start("Node:" + id + ":Jacket", item);
+                 jacket.Result = item;
+                 var node = Signal.Start("Node:" + id, item);
+                 node.Jacket = jacket;
+                 op.MergeSignal(graph.RegisterSignal(id, node));
++                if (op.Failure()) return op;
+             }
+             graph.Complete();
+             op.Result = graph;
+@@ -156,7 +158,7 @@ namespace SignalGraph
+             }
+             catch (Exception ex)
+             {
+-                if (!PathOperationException.TryMerge(error: ex, owner: op)) op.LogCritical(ex.Message, null, ex);
++                op.LogCritical(ex.Message, null, ex);
+             }
+             return op;
+         }
+@@ -173,20 +175,26 @@ namespace SignalGraph
+             try
+             {
+                 var source = Required(itemSignal, sourcePath);
+-                string namePath = Convert.ToString(SignalPath.Resolve(source: plan, path: "NamePath",
+-                    defaultValue: PathDefault.Supplied("Name"), missingSeverity: SignalLevel.Information).GetValue(owner: op));
++                op.MergeSignal(source);
++                if (source.Failure()) return op;
++                var resolvedName = SignalPath.Resolve(source: plan, path: "NamePath",
++                    defaultValue: "Name", missingSeverity: SignalLevel.Information);
++                op.MergeSignal(resolvedName);
++                if (resolvedName.Failure()) return op;
++                string namePath = Convert.ToString(resolvedName.Result);
+                 var built = BuildArray(
+-                    source,
++                    source.Result,
+                     string.IsNullOrWhiteSpace(namePath) ? "Name" : namePath,
+                     graphName,
+                     op
+                 );
+                 op.MergeSignal(built);
++                if (built.Failure()) return op;
+                 op.Result = built.Result;
+             }
+             catch (Exception ex)
+             {
+-                if (!PathOperationException.TryMerge(error: ex, owner: op)) op.LogCritical(ex.Message, null, ex);
++                op.LogCritical(ex.Message, null, ex);
+             }
+             return op;
+         }
+@@ -197,23 +205,28 @@ namespace SignalGraph
+             try
+             {
+                 var plan = Required(conductionSignal, "%.%.%.@.Plan,%.@.Plan,%.%.@.Plan");
+-                var sourceKey = Text(plan, "SourcesWirePath");
++                op.MergeSignal(plan);
++                if (plan.Failure()) return op;
++                var sourceKey = Text(plan.Result, "SourcesWirePath");
+                 var source = Required(
+                     conductionSignal,
+-                    Template(plan, "SourcesWirePathTemplate", sourceKey)
++                    Template(plan.Result, "SourcesWirePathTemplate", sourceKey)
+                 );
++                op.MergeSignal(source);
++                if (source.Failure()) return op;
+                 var built = BuildArray(
+-                    source,
+-                    Text(plan, "SourcesIdentifierWirePath"),
++                    source.Result,
++                    Text(plan.Result, "SourcesIdentifierWirePath"),
+                     sourceKey,
+                     op
+                 );
+                 op.MergeSignal(built);
++                if (built.Failure()) return op;
+                 op.Result = built.Result;
+             }
+             catch (Exception ex)
+             {
+-                if (!PathOperationException.TryMerge(error: ex, owner: op)) op.LogCritical(ex.Message, null, ex);
++                op.LogCritical(ex.Message, null, ex);
+             }
+             return op;
+         }
+@@ -227,13 +240,19 @@ namespace SignalGraph
+             object dynamic
+         )
+         {
+-            return Operation("ResolveGraphPlanInjectionContext", () =>
++            var op = Signal.Start("ResolveGraphPlanInjectionContext", signal);
++            try
+             {
+                 var context = new InjectionContext();
+                 string sourcePath = Text(plan, "SourceWirePath");
+-                context.SourceItem = string.IsNullOrWhiteSpace(sourcePath)
+-                    ? dynamic
+-                    : Required(dynamic, Template(plan, "SourceWirePathTemplate", sourcePath));
++                context.SourceItem = dynamic;
++                if (!string.IsNullOrWhiteSpace(sourcePath))
++                {
++                    var source = Required(dynamic, Template(plan, "SourceWirePathTemplate", sourcePath));
++                    op.MergeSignal(source);
++                    if (source.Failure()) return op;
++                    context.SourceItem = source.Result;
++                }
+                 var targetPath = Text(plan, "TargetWirePath");
+                 var identifierPath = Text(plan, "TargetIdentifierWirePath");
+                 if (
+@@ -241,20 +260,27 @@ namespace SignalGraph
+                     && !string.IsNullOrWhiteSpace(identifierPath)
+                 )
+                 {
+-                    string id = Convert.ToString(Required(dynamic, identifierPath));
++                    var identifier = Required(dynamic, identifierPath);
++                    op.MergeSignal(identifier);
++                    if (identifier.Failure()) return op;
++                    string id = Convert.ToString(identifier.Result);
+                     string parentPath = Text(parentPlan, "TargetWirePath");
+                     string basePath =
+                         (string.IsNullOrWhiteSpace(parentPath) ? "" : parentPath + ".")
+                         + "*.#."
+                         + PathSyntax.Quote(id);
+                     var target = SignalPath.Resolve(source: parentItem, path: basePath + ",%." + basePath,
+-                        missingSeverity: SignalLevel.Critical).GetValueOrThrow();
+-                    context.TargetSignal = target;
++                        missingSeverity: SignalLevel.Critical);
++                    op.MergeSignal(target);
++                    if (target.Failure()) return op;
++                    context.TargetSignal = target.Result;
+                     context.FullTargetPath = basePath + "." + targetPath;
+-                    context.GraphPointer = (target as Signal)?.Pointer as Graph;
++                    context.GraphPointer = (target.Result as Signal)?.Pointer as Graph;
+                 }
+-                return context;
+-            });
++                op.Result = context;
++            }
++            catch (Exception ex) { op.LogCritical(ex.Message, null, ex); }
++            return op;
+         }
+ 
+         public static Signal NewSignalPointerFork(
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Mutations.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs
+index 5ae6efe..dccb2f6 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Mutations.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs
+@@ -456,11 +456,11 @@ namespace SignalGraph
+             );
+         }
+ 
+-        internal static PathMutation Apply(object source, string path, object value, string action,
++        internal static Signal Apply(object source, string path, object value, string action,
+             bool noReplace, bool createParents, string destinationPath, SignalLevel missingSeverity, string[] tags)
+         {
+             Severity.Validate(missingSeverity);
+-            if (missingSeverity == SignalLevel.Unspecified) missingSeverity = SignalLevel.Critical;
++            if (action == "Remove" && missingSeverity == SignalLevel.Unspecified) missingSeverity = SignalLevel.Critical;
+             var op = Signal.Start("SignalPath." + action, source);
+             var journal = new Journal();
+             bool attempted = false;
+@@ -475,7 +475,7 @@ namespace SignalGraph
+             catch (Exception error)
+             {
+                 op.LogMessage(SignalLevel.Critical, "Invalid path '" + path + "': " + error.Message, tags, error);
+-                return new PathMutation(PathMutationStatus.InvalidPath, false, op);
++                return op.CompletePath(new PathOutcomeData(PathMutationStatus.InvalidPath, false));
+             }
+             try
+             {
+@@ -484,11 +484,11 @@ namespace SignalGraph
+                     ValidateFacadeTargets(source, segments);
+                     ValidateFacadeTargets(source, Segments(destinationPath));
+                     if (segments.SequenceEqual(Segments(destinationPath), StringComparer.OrdinalIgnoreCase))
+-                    { op.Result = source; return new PathMutation(PathMutationStatus.UnchangedSamePath, false, op); }
++                    { op.Result = source; return op.CompletePath(new PathOutcomeData(PathMutationStatus.UnchangedSamePath, false)); }
+                     attempted = true;
+                     MoveCore(source, path, destinationPath, journal);
+                     op.Result = source;
+-                    return new PathMutation(PathMutationStatus.Moved, true, op);
++                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Moved, true));
+                 }
+                 journal.Capture(source);
+                 object parent = source;
+@@ -530,22 +530,22 @@ namespace SignalGraph
+                 {
+                     if (!exists) return MissingMutation(op, path, missingSeverity, tags);
+                     attempted = true; Delete(parent, target); op.Result = source;
+-                    return new PathMutation(PathMutationStatus.Removed, true, op);
++                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Removed, true));
+                 }
+                 if (action == "Append")
+                 {
+                     attempted = true; Add(source, segments, value, "Append"); op.Result = source;
+-                    return new PathMutation(PathMutationStatus.Appended, true, op);
++                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Appended, true));
+                 }
+                 if (noReplace && exists)
+                 {
+                     journal.Rollback();
+                     op.LogMessage(SignalLevel.Critical, "Path conflict: " + path, tags);
+-                    return new PathMutation(PathMutationStatus.Conflict, false, op);
++                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Conflict, false));
+                 }
+                 if (parent is IList && !exists) throw new InvalidOperationException("Implicit list growth is unsupported.");
+                 attempted = true; Write(parent, target, value); op.Result = source;
+-                return new PathMutation(exists ? PathMutationStatus.Replaced : PathMutationStatus.Added, true, op);
++                return op.CompletePath(new PathOutcomeData(exists ? PathMutationStatus.Replaced : PathMutationStatus.Added, true));
+             }
+             catch (Exception error)
+             {
+@@ -553,14 +553,14 @@ namespace SignalGraph
+                 try { journal.Rollback(); residual = attempted && journal.HasResidualChanges(); }
+                 catch (Exception rollback) { error = new AggregateException(error, rollback); }
+                 op.LogMessage(SignalLevel.Critical, "Path mutation failed '" + path + "': " + error.Message, tags, error);
+-                return new PathMutation(error is FormatException ? PathMutationStatus.InvalidPath : PathMutationStatus.AccessFailure, residual, op);
++                return op.CompletePath(new PathOutcomeData(error is FormatException ? PathMutationStatus.InvalidPath : PathMutationStatus.AccessFailure, residual));
+             }
+         }
+ 
+-        static PathMutation MissingMutation(Signal op, string path, SignalLevel severity, string[] tags)
++        static Signal MissingMutation(Signal op, string path, SignalLevel severity, string[] tags)
+         {
+             if (severity != SignalLevel.Unspecified) op.LogMessage(severity, "Missing path: " + path, tags);
+-            return new PathMutation(PathMutationStatus.UnchangedMissing, false, op);
++            return op.CompletePath(new PathOutcomeData(PathMutationStatus.UnchangedMissing, false));
+         }
+ 
+         static void ValidateFacadeTargets(object root, List<string> segments)
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Readme.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md
+index 306d5da..ca9ad18 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Readme.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md
+@@ -1,5 +1,32 @@
+ # SovereignTrust.SignalGraph 3.0.0
+ 
++## Canonical Signal returns — 2026-12-12
++
++Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.1**, from `artifacts/SG-SIGNALRETURN-20261212/producer/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
++
++All five `SignalPath.Resolve/Set/Remove/Append/Move` methods return canonical `Signal` directly. Resolve.Result is the raw value; successful mutation Result retains source identity. Merge the returned Signal into the enclosing operation, check failure before dependent reads/writes/dispatch, then consume Result. Original entry/origin/exception/context references merge once without a second logger event; equal-text distinct entries remain distinct. Parent merge does not inherit child Result or PathOutcome. Only the actual execution edge applies terminal Critical policy.
++
++```csharp
++var owner = Signal.Start("ReadConfig");
++var read = SignalPath.Resolve(source: config, path: "Enabled",
++    defaultValue: false, missingSeverity: SignalLevel.Information);
++owner.MergeSignal(read);
++if (read.Failure()) return owner;
++var enabled = ValueData.Truth(read.Result);
++var write = SignalPath.Set(source: config, path: "Selected", value: enabled);
++owner.MergeSignal(write);
++if (write.Failure()) return owner;
++owner.Result = enabled;
++return owner;
++```
++
++`Resolve(object source, string path, object defaultValue = null, SignalLevel missingSeverity = SignalLevel.Unspecified, string[] signalTags = null)` treats omitted OR explicit-null default as no default. Absence is Missing/null; nonnull false/0/empty string/empty collection is Defaulted with the exact raw default. Present-null is Found-null and stops alternatives even when a default exists. Remove PathDefault.Supplied(x) in favor of named defaultValue:x; runtime x==null deliberately changes Defaulted-null to Missing. PathDefault, PathResolution/PathMutation wrappers, throwing accessors and PathOperationException transport are removed.
++
++Concrete get-only `[JsonIgnore] Signal.PathOutcome` holds immutable `PathOutcomeData`: nullable ResolutionStatus or MutationStatus (exactly one), nullable Changed (mutation only), and ordered immutable MissingFilterArrays. Use typed status for presence, never HasResult/truthiness. Actual visited r5 facts, quoted numeric-bracket literals, rollback and source identity remain unchanged; residual writes on failed setters remain Changed=true. No ISignal or persistence expansion: DTO/graph/snapshot projections omit PathOutcome and reconstruct null attachment.
++
++SignalLevel is exactly Unspecified=0, Information=1, Warning=2, Critical=3. All four are concrete state/log/wire levels and roundtrip through explicit textual mapping; undefined/numeric-wire inputs reject. Only Resolve/Remove missing-policy omitted/Unspecified becomes Critical after validation; explicit Information/Warning/Critical remains selected. There is no quiet missing sentinel. Successful mutations stay unlogged; the separately governed severity-free legacy removal retains its existing quiet terminal behavior. Pure conversion/predicate/framework helpers retain raw contracts; expected path failure propagates as canonical diagnostics with local stop.
++
++
+ The optional `ISignalEntryLogger : ILogger` capability receives the originating
+ Signal and retained SignalEntry once, after append/severity update. Capability
+ errors cannot change the retained result. Existing ILogger consumers keep their
+@@ -11,7 +38,7 @@ SignalGraph carries execution results, structured entries and graph references i
+ Run from the directory containing the consuming .csproj for this local candidate:
+ 
+ ```shell
+-dotnet add package SovereignTrust.SignalGraph --version 3.0.1-missingpolicy.20261209.1 --source "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/final-packages"
++dotnet add package SovereignTrust.SignalGraph --version 3.0.1-signalreturn.20261212.1 --source "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer/final-packages"
+ ```
+ 
+ ```csharp
+@@ -24,9 +51,13 @@ if (signal.Failure()) throw new InvalidOperationException("Import failed");
+ 
+ var root = Signal.Start("root");
+ root.CreateGraph();
+-SignalPath.Set(source: root, path: "*.#.item", value: ValueData.Dictionary("Title", "Hello")).EnsureSuccess(owner: signal);
++var write = SignalPath.Set(source: root, path: "*.#.item", value: ValueData.Dictionary("Title", "Hello"));
++signal.MergeSignal(write);
++if (write.Failure()) return;
+ var read = SignalPath.Resolve(source: root, path: "*.#.item.@.Title", missingSeverity: SignalLevel.Critical);
+-var title = read.GetValue(owner: signal);
++signal.MergeSignal(read);
++if (read.Failure()) return;
++var title = read.Result;
+ var restored = Graph.FromJson(((Graph)root.Pointer).ToJson());
+ ```
+ 
+@@ -51,7 +82,7 @@ Signal LogCritical(string message, string[] tags, Exception exception)
+ 
+ All return the same Signal. Get a newly created entry from Entries[Entries.Count - 1]. There is deliberately no message/Exception two-argument overload. ErrorRecord callers pass error.Exception in the third critical/fourth LogMessage position. LogVerbose and LogRetry log Information with the corresponding tag. LogDiagram never escalates. LogRecovery and LogMute reduce Critical to Warning; merges apply entries in order without recalculating historical maxima. Muted merge verification returns false for a critical operation even after the local downgrade. Entries retain their original owner when merged; include/exclude filters work.
+ 
+-Level is a concrete SignalLevel: Unspecified, Information, Warning or Critical. Setters, constructors, logging and UpdateLevel reject NotSpecified and undefined values before state mutation. Path severity options accept NotSpecified as Critical by default; explicit lower-level diagnostics require an owning Signal. JSON uses the four textual names and validates them case-insensitively through the explicit wire mapping. Failure() means Critical equality; Success() is its inverse. Legacy numeric enums, Nature, threshold checks, Named/StartSignal/LogParity and feedback-entry types are removed. Source LevelId is omitted because it was a stale constant. SignalEntry.LevelValue exposes legacy severity rank 0/1/2/3.
++Level is a concrete SignalLevel: Unspecified, Information, Warning or Critical. Setters, constructors, logging and UpdateLevel accept all four defined values and reject undefined values before state mutation. Only path missing-policy Unspecified selects Critical by default; explicit lower-level diagnostics retain their owning Signal. JSON uses the four textual names and validates them case-insensitively through the explicit wire mapping. Failure() means Critical equality; Success() is its inverse. Legacy numeric enums, Nature, threshold checks, Named/StartSignal/LogParity and feedback-entry types are removed. Source LevelId is omitted because it was a stale constant. SignalEntry.LevelValue exposes legacy severity rank 0/1/2/3.
+ 
+ SignalEntry exposes Level, Tags, Message, CreatedDate, ModifiedDate, LastModifiedDate, CreatedBy, LastModifiedBy, IsReadOnly, Meta, owner Signal and Exception. Its source constructor `(Signal owner, SignalLevel level, string message, string[] tags, Exception exception, object meta)` also has explicit 3/4/5 argument forms. Construction normalizes leading emoji/newlines, adds Meta.Type, nonempty tag metadata and safe exception diagnostics. Empty/null tag arrays do not add Meta.Tags. EmojiTag is a pure computed getter; SignalType Conductor/Conduction/ConductionPhase adornments are supported. SignalEntryComparer compares timestamp/message/level; ISignalEntry matches the new fields. Entries/GetEntries use List<SignalEntry>.
+ 
+@@ -91,7 +122,7 @@ PowerShell smoke loads the rebuilt assembly in a fresh process and calls canonic
+ 
+ Null Tags assignments normalize to empty lists for Signals and entries; Signal.Entries does likewise. Ordinary DTO Entries may be omitted or null to mean no entries. Any other present value must be an array of valid entry objects; malformed feedback is rejected rather than discarded.
+ 
+-## Explicit paths — breaking candidate, 2026-12-09
++## Historical explicit paths — breaking candidate, 2026-12-09
+ 
+ The current missing-policy consumer candidate is SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1. Rebuild consumers against its new isolated package/extracted assembly paths in the missing-policy delivery below. The historical enum candidate 3.0.1-signallevel.20261209.1 used the old pins in the [delivery correction](../../MIGRATION_3.0.md#historical-enum-delivery-correction--immutable-package-readme-erratum-2026-12-09); those pins remain historical. This is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+@@ -177,7 +208,7 @@ var attachment = SignalPath.Resolve(source: form, path: "'files[0]'", missingSev
+ 
+ For the known Discord Form key files[0], PathMembers.TryGet(source: form, key: "files[0]", value: out value) is an exact-member alternative; check its bool result explicitly. These are required configured-path migrations for owners who intend literal names, not automatic changes to unknown external configuration. No hidden fallback or JSON reparse is supplied. See the [old/new outcome and support contract](../../MIGRATION_3.0.md#quoted-numeric-bracket-literals--required-configuration-migration-2026-12-09). Existing defaults, Found-null, filter contexts and mutation policies remain intact; no producer signed/overflow grammar choice, .4 candidate or package rebuild is part of this documentation amendment.
+ 
+-## Typed signal levels
++## Historical typed signal levels
+ 
+ SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Omitted or explicit `missingSeverity: SignalLevel.NotSpecified` selects Critical for ordinary missing/defaulted resolution and missing removal. A supplied default preserves value/status but never lowers the diagnostic. Select an explicit concrete lower level only for an established policy, and retain its diagnostic with `GetValue(owner)` or `EnsureSuccess(owner)`; no-owner accessors still throw for every diagnostic. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+@@ -187,7 +218,7 @@ This is a breaking source and binary API change: rebuild all consumers against t
+ 
+ The historical signallevel .1 archive retains its original Readme.md bytes, including the stale instruction to rebuild against signalpath .3. The linked historical delivery correction superseded that instruction for the old enum delivery without rewriting its archive. Current consumers use the new missing-policy candidate below. References above to current .3 grammar/forms describe preserved historical path behavior and do not select the consumer binary.
+ 
+-## Missing-policy delivery — 2026-12-09
++## Historical missing-policy delivery — 2026-12-09
+ 
+ Current candidate: **SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1**. Its package is `artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg`; its immutable extracted assembly is `artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll` (paths relative to the repository root). The owner handoff in Documentation/Projects/Working/SG-PATH-API-20261209-Working.md binds exact package/DLL/PDB identities and local/aggregate gate state. Install from the consuming project directory using the absolute local package source in the detailed Readme.
+ 
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Signal.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.cs
+index cc14c3e..4285793 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Signal.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.cs
+@@ -36,16 +36,16 @@ namespace SignalGraph
+         internal static SignalLevel Concrete(SignalLevel level)
+         {
+             Validate(level);
+-            if (level == SignalLevel.Unspecified)
+-                throw new ArgumentException("A concrete signal level is required.", nameof(level));
++
+             return level;
+         }
+ 
+         public static SignalLevel ParseWireName(string level)
+         {
+-            foreach (var value in new[] { SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning, SignalLevel.Critical })
+-                if (string.Equals(ToWireName(value), level, StringComparison.OrdinalIgnoreCase))
+-                    return value;
++            if (string.Equals(level, "Unspecified", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Unspecified;
++            if (string.Equals(level, "Information", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Information;
++            if (string.Equals(level, "Warning", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Warning;
++            if (string.Equals(level, "Critical", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Critical;
+             throw new ArgumentException("Severity must be Unspecified, Information, Warning or Critical.", nameof(level));
+         }
+ 
+@@ -56,10 +56,10 @@ namespace SignalGraph
+                 case SignalLevel.Unspecified: return "Unspecified";
+                 case SignalLevel.Information: return "Information";
+                 case SignalLevel.Warning: return "Warning";
+-                default: return "Critical";
++                case SignalLevel.Critical: return "Critical";
++                default: throw new ArgumentException("Undefined signal level.", nameof(level));
+             }
+         }
+-
+         internal static int Rank(SignalLevel level)
+         {
+             switch (Concrete(level))
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Signal.State.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.State.cs
+index e75b45c..e719285 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Signal.State.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.State.cs
+@@ -221,7 +221,8 @@ namespace SignalGraph
+                 if (s != null && s != this)
+                     foreach (var e in s.Entries.ToArray())
+                         if (
+-                            (includeFilter == null || e.ContainsTag(includeFilter))
++                            !Entries.Any(existing => ReferenceEquals(existing, e))
++                            && (includeFilter == null || e.ContainsTag(includeFilter))
+                             && (excludeFilter == null || !e.ContainsTag(excludeFilter))
+                         )
+                         {
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalGraph.csproj b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj
+index 7314470..d2d6b2b 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalGraph.csproj
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj
+@@ -8,7 +8,7 @@
+ 		<Authors>Silicon Dream Artists</Authors>
+ 		<Company>BDDB LLC</Company>
+ 		<Copyright>Copyright (c) Silicon Dream Artists. Current copyright holder: BDDB LLC.</Copyright>
+-		<Version>3.0.1-missingpolicy.20261209.1</Version>
++		<Version>3.0.1-signalreturn.20261212.1</Version>
+ 		<AssemblyVersion>3.0.0.0</AssemblyVersion>
+ 		<FileVersion>3.0.1.0</FileVersion>
+ 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalPath.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs
+index 960b224..de1ff35 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalPath.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs
+@@ -5,14 +5,6 @@ using System.Text.RegularExpressions;
+ 
+ namespace SignalGraph
+ {
+-    public readonly struct PathDefault
+-    {
+-        internal bool IsSupplied { get; }
+-        internal object Value { get; }
+-        private PathDefault(object value) { IsSupplied = true; Value = value; }
+-        public static PathDefault Supplied(object value) => new PathDefault(value);
+-    }
+-
+     public enum PathResolutionStatus { Found, Missing, Defaulted, InvalidPath, AccessFailure }
+     public enum PathMutationStatus
+     {
+@@ -20,35 +12,6 @@ namespace SignalGraph
+         UnchangedMissing, Conflict, InvalidPath, AccessFailure
+     }
+ 
+-    public sealed class PathOperationException : InvalidOperationException
+-    {
+-        public Signal Signal { get; }
+-        public string Status { get; }
+-        internal PathOperationException(Signal signal, string status)
+-            : base("Path operation " + status + ": " + signal.Entries.LastOrDefault()?.Message,
+-                signal.Entries.LastOrDefault()?.Exception)
+-        { Signal = signal; Status = status; }
+-
+-        public void MergeInto(Signal owner)
+-        {
+-            if (owner == null) throw new ArgumentNullException(nameof(owner));
+-            if (ReferenceEquals(owner, Signal)) return;
+-            var remaining = Signal.Entries.Where(entry => !owner.Entries.Contains(entry)).ToArray();
+-            if (remaining.Length == 0) return;
+-            var pending = SignalGraph.Signal.Start("PathDiagnostics");
+-            foreach (var entry in remaining) pending.Entries.Add(entry);
+-            owner.MergeSignal(pending);
+-        }
+-
+-        public static bool TryMerge(Exception error, Signal owner)
+-        {
+-            for (var current = error; current != null; current = current.InnerException)
+-                if (current is PathOperationException pathError)
+-                { pathError.MergeInto(owner: owner); return true; }
+-            return false;
+-        }
+-    }
+-
+     public sealed class MissingFilterArrayContext
+     {
+         public string CandidatePath { get; }
+@@ -58,67 +21,40 @@ namespace SignalGraph
+         { CandidatePath = candidatePath; Segment = segment; ArrayKey = arrayKey; }
+     }
+ 
+-    public sealed class PathResolution
++    public sealed class PathOutcomeData
+     {
+-        public PathResolutionStatus Status { get; }
+-        public object Value { get; }
+-        public Signal Signal { get; }
++        public PathResolutionStatus? ResolutionStatus { get; }
++        public PathMutationStatus? MutationStatus { get; }
++        public bool? Changed { get; }
+         public IReadOnlyList<MissingFilterArrayContext> MissingFilterArrays { get; }
+-        internal PathResolution(PathResolutionStatus status, object value, Signal signal,
+-            IEnumerable<MissingFilterArrayContext> missingFilterArrays = null)
+-        {
+-            Status = status; Value = value; Signal = signal;
+-            MissingFilterArrays = Array.AsReadOnly((missingFilterArrays ?? Enumerable.Empty<MissingFilterArrayContext>()).ToArray());
+-        }
+-        bool IsError => Status == PathResolutionStatus.InvalidPath ||
+-            Status == PathResolutionStatus.AccessFailure || Signal.Entries.Any(entry => entry.Level == SignalLevel.Critical);
+-
+-        public object GetValue(Signal owner)
++        internal PathOutcomeData(PathResolutionStatus status, IEnumerable<MissingFilterArrayContext> contexts = null)
+         {
+-            var carrier = new PathOperationException(Signal, Status.ToString());
+-            carrier.MergeInto(owner: owner);
+-            if (IsError) throw carrier;
+-            return Value;
++            ResolutionStatus = status;
++            MissingFilterArrays = Array.AsReadOnly((contexts ?? Enumerable.Empty<MissingFilterArrayContext>()).ToArray());
+         }
+-
+-        public object GetValueOrThrow()
++        internal PathOutcomeData(PathMutationStatus status, bool changed)
+         {
+-            if (IsError || Signal.Entries.Count > 0)
+-                throw new PathOperationException(Signal, Status.ToString());
+-            return Value;
++            MutationStatus = status; Changed = changed;
++            MissingFilterArrays = Array.AsReadOnly(Array.Empty<MissingFilterArrayContext>());
+         }
+     }
+ 
+-    public sealed class PathMutation
++    public partial class Signal
+     {
+-        public PathMutationStatus Status { get; }
+-        public bool Changed { get; }
+-        public Signal Signal { get; }
+-        internal PathMutation(PathMutationStatus status, bool changed, Signal signal)
+-        { Status = status; Changed = changed; Signal = signal; }
+-        bool IsError => Status == PathMutationStatus.Conflict ||
+-            Status == PathMutationStatus.InvalidPath || Status == PathMutationStatus.AccessFailure || Signal.Entries.Any(entry => entry.Level == SignalLevel.Critical);
+-
+-        public PathMutation EnsureSuccess(Signal owner)
++        private PathOutcomeData pathOutcome;
++        [Newtonsoft.Json.JsonIgnore]
++        public PathOutcomeData PathOutcome => pathOutcome;
++        internal Signal CompletePath(PathOutcomeData outcome)
+         {
+-            var carrier = new PathOperationException(Signal, Status.ToString());
+-            carrier.MergeInto(owner: owner);
+-            if (IsError) throw carrier;
+-            return this;
+-        }
+-
+-        public PathMutation EnsureSuccessOrThrow()
+-        {
+-            if (IsError || Signal.Entries.Count > 0)
+-                throw new PathOperationException(Signal, Status.ToString());
++            if (pathOutcome != null) throw new InvalidOperationException("Path outcome already assigned.");
++            pathOutcome = outcome;
+             return this;
+         }
+     }
+-
+     public static class SignalPath
+     {
+-        public static PathResolution Resolve(object source, string path,
+-            PathDefault defaultValue = default(PathDefault), SignalLevel missingSeverity = SignalLevel.Unspecified,
++        public static Signal Resolve(object source, string path,
++            object defaultValue = null, SignalLevel missingSeverity = SignalLevel.Unspecified,
+             string[] signalTags = null)
+         {
+             Severity.Validate(missingSeverity);
+@@ -129,7 +65,7 @@ namespace SignalGraph
+             catch (Exception error)
+             {
+                 signal.LogMessage(SignalLevel.Critical, "Invalid path '" + path + "': " + error.Message, signalTags, error);
+-                return new PathResolution(PathResolutionStatus.InvalidPath, null, signal);
++                return signal.CompletePath(new PathOutcomeData(PathResolutionStatus.InvalidPath));
+             }
+             var missingFilterArrays = new List<MissingFilterArrayContext>();
+             foreach (var candidate in candidates)
+@@ -142,31 +78,30 @@ namespace SignalGraph
+                 {
+                     var error = result.Error;
+                     signal.LogMessage(SignalLevel.Critical, "Path access failed '" + candidate.Path + "': " + error.Message, signalTags, error);
+-                    return new PathResolution(PathResolutionStatus.AccessFailure, null, signal, missingFilterArrays);
++                    return signal.CompletePath(new PathOutcomeData(PathResolutionStatus.AccessFailure, missingFilterArrays));
+                 }
+                 if (!result.Found) continue;
+                 signal.Result = result.Value;
+-                return new PathResolution(PathResolutionStatus.Found, result.Value, signal, missingFilterArrays);
++                return signal.CompletePath(new PathOutcomeData(PathResolutionStatus.Found, missingFilterArrays));
+             }
+-            if (defaultValue.IsSupplied) signal.Result = defaultValue.Value;
++            if (defaultValue != null) signal.Result = defaultValue;
+             signal.LogMessage(missingSeverity, "No supplied path resolved: " + path, signalTags);
+-            return new PathResolution(defaultValue.IsSupplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing,
+-                defaultValue.IsSupplied ? defaultValue.Value : null, signal, missingFilterArrays);
++            return signal.CompletePath(new PathOutcomeData(defaultValue != null ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing, missingFilterArrays));
+         }
+ 
+-        public static PathMutation Set(object source, string path, object value,
++        public static Signal Set(object source, string path, object value,
+             bool noReplace = false, bool createParents = true, string[] signalTags = null) =>
+             Mutations.Apply(source, path, value, "Set", noReplace, createParents, null, SignalLevel.Unspecified, signalTags);
+ 
+-        public static PathMutation Remove(object source, string path,
++        public static Signal Remove(object source, string path,
+             SignalLevel missingSeverity = SignalLevel.Unspecified, string[] signalTags = null) =>
+             Mutations.Apply(source, path, null, "Remove", false, false, null, missingSeverity, signalTags);
+ 
+-        public static PathMutation Append(object source, string path, object value,
++        public static Signal Append(object source, string path, object value,
+             string[] signalTags = null) =>
+             Mutations.Apply(source, path, value, "Append", false, false, null, SignalLevel.Unspecified, signalTags);
+ 
+-        public static PathMutation Move(object source, string sourcePath, string destinationPath,
++        public static Signal Move(object source, string sourcePath, string destinationPath,
+             string[] signalTags = null) =>
+             Mutations.Apply(source, sourcePath, null, "Move", false, true, destinationPath, SignalLevel.Unspecified, signalTags);
+     }
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/CanonicalTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalTests.cs
+index 2604321..cea0f8a 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/CanonicalTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalTests.cs
+@@ -271,10 +271,10 @@ public class CanonicalTests
+         Assert.Equal("source-dto", signal.Name);
+         Assert.Equal(SignalLevel.Information, signal.Level);
+         Assert.Contains("Source", signal.Tags);
+-        Assert.Equal(0L, SignalPath.Resolve(source: signal, path: "@.Zero", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(false, SignalPath.Resolve(source: signal, path: "@.False", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal("", SignalPath.Resolve(source: signal, path: "@.Empty", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal("source", SignalPath.Resolve(source: signal, path: "@.Child.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(0L, SignalPath.Resolve(source: signal, path: "@.Zero", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(false, SignalPath.Resolve(source: signal, path: "@.False", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal("", SignalPath.Resolve(source: signal, path: "@.Empty", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal("source", SignalPath.Resolve(source: signal, path: "@.Child.Value", missingSeverity: SignalLevel.Critical).Result);
+         Assert.Single(signal.Entries);
+         Assert.Equal((string)source["Entries"]![0]!["Message"]!, signal.Entries[0].Message);
+         var wire = JObject.Parse(signal.ToJson());
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ContractTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ContractTests.cs
+index 57d3fda..a349883 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ContractTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ContractTests.cs
+@@ -259,15 +259,15 @@ public class ContractTests
+             "Signal",
+             7
+         );
+-        Assert.Equal(9, SignalPath.Resolve(source: d, path: "'a.b,c^d'.'@'", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(7, SignalPath.Resolve(source: d, path: "$", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Null(SignalPath.Resolve(source: d, path: "null,missing,zero", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(false, SignalPath.Resolve(source: d, path: "false", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal("", SignalPath.Resolve(source: d, path: "empty", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: d, path: "null", missingSeverity: SignalLevel.Critical).Status);
+-        Assert.True(SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Critical).Signal.Failure());
+-        Assert.Equal(PathResolutionStatus.Defaulted, SignalPath.Resolve(source: d, path: "missing", defaultValue: PathDefault.Supplied((object)null!)).Status);
+-        var warning = SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Warning, signalTags: new[] { "test" }).Signal;
++        Assert.Equal(9, SignalPath.Resolve(source: d, path: "'a.b,c^d'.'@'", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(7, SignalPath.Resolve(source: d, path: "$", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Null(SignalPath.Resolve(source: d, path: "null,missing,zero", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(false, SignalPath.Resolve(source: d, path: "false", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal("", SignalPath.Resolve(source: d, path: "empty", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: d, path: "null", missingSeverity: SignalLevel.Critical).PathOutcome!.ResolutionStatus);
++        Assert.True(SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Critical).Failure());
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: d, path: "missing", defaultValue: (object)null!).PathOutcome!.ResolutionStatus);
++        var warning = SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Warning, signalTags: new[] { "test" });
+         Assert.Equal(SignalLevel.Warning, warning.Level);
+         Assert.True(warning.Entries[0].ContainsTag("test"));
+         var s = S(d);
+@@ -276,20 +276,20 @@ public class ContractTests
+         s.ReversePointer = d;
+         var g = s.CreateGraph();
+         g.RegisterSignal("x", S(5));
+-        Assert.Same(s, SignalPath.Resolve(source: s, path: "$", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Same(g.Signal, SignalPath.Resolve(source: g, path: "$", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Same(d, SignalPath.Resolve(source: s, path: "%", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Same(d, SignalPath.Resolve(source: s, path: "~", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Same(d, SignalPath.Resolve(source: s, path: "!", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(5, SignalPath.Resolve(source: s, path: "*.#.x.@", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.IsType<Signal>(SignalPath.Resolve(source: s, path: "*.#.x", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.True(SignalPath.Resolve(source: d, path: "'bad", missingSeverity: SignalLevel.Critical).Signal.Failure());
+-        Assert.True(SignalPath.Resolve(source: d, path: "a..b", missingSeverity: SignalLevel.Critical).Signal.Failure());
+-        Assert.True(SignalPath.Resolve(source: d, path: ":", missingSeverity: SignalLevel.Critical).Signal.Failure());
+-        Assert.True(SignalPath.Resolve(source: d, path: "x[bad]", missingSeverity: SignalLevel.Critical).Signal.Failure());
+-        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Null(SignalPath.Resolve(source: d, path: "missing", defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Same(s, SignalPath.Resolve(source: s, path: "$", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Same(g.Signal, SignalPath.Resolve(source: g, path: "$", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Same(d, SignalPath.Resolve(source: s, path: "%", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Same(d, SignalPath.Resolve(source: s, path: "~", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Same(d, SignalPath.Resolve(source: s, path: "!", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(5, SignalPath.Resolve(source: s, path: "*.#.x.@", missingSeverity: SignalLevel.Critical).Result);
++        Assert.IsType<Signal>(SignalPath.Resolve(source: s, path: "*.#.x", missingSeverity: SignalLevel.Critical).Result);
++        Assert.True(SignalPath.Resolve(source: d, path: "'bad", missingSeverity: SignalLevel.Critical).Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "a..b", missingSeverity: SignalLevel.Critical).Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: ":", missingSeverity: SignalLevel.Critical).Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "x[bad]", missingSeverity: SignalLevel.Critical).Failure());
++        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Null(SignalPath.Resolve(source: d, path: "missing", defaultValue: null, missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Result);
+         Assert.Equal("$.*.#.A.*.#.B.@.$.*.#.C", HydrationPath.Expand(compactPath: "A.B.C").Result);
+         Assert.Equal("A.@.$.*.#.B", HydrationPath.Expand(compactPath: "A.B", signalFirst: false).Result);
+     }
+@@ -304,41 +304,41 @@ public class ContractTests
+             new Row { Name = "ALPINE", Value = 3 },
+         };
+         var d = D("rows", list);
+-        Assert.Equal(1, SignalPath.Resolve(source: d, path: "rows.0.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows[1].Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Beta.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Name=beta.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(1, SignalPath.Resolve(source: d, path: "rows.0.Value", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows[1].Value", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Beta.Value", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Name=beta.Value", missingSeverity: SignalLevel.Critical).Result);
+         Assert.Single(
+             Assert.IsType<List<object>>(
+-                SignalPath.Resolve(source: d, path: "rows[Name='alpha'][Value!='2']", missingSeverity: SignalLevel.Critical).Signal.Result
++                SignalPath.Resolve(source: d, path: "rows[Name='alpha'][Value!='2']", missingSeverity: SignalLevel.Critical).Result
+             )
+         );
+         Assert.Equal(
+             2,
+             Assert
+                 .IsType<List<object>>(
+-                    SignalPath.Resolve(source: d, path: "rows[Name~=i'al*']", missingSeverity: SignalLevel.Critical).Signal.Result
++                    SignalPath.Resolve(source: d, path: "rows[Name~=i'al*']", missingSeverity: SignalLevel.Critical).Result
+                 )
+                 .Count
+         );
+         Assert.Equal(PathResolutionStatus.Missing,
+-            SignalPath.Resolve(source: d, path: "rows[Name~='al*']", missingSeverity: SignalLevel.Critical).Status);
++            SignalPath.Resolve(source: d, path: "rows[Name~='al*']", missingSeverity: SignalLevel.Critical).PathOutcome!.ResolutionStatus);
+         var parsed = PathSyntax.ParseFilterSegment("rows[Name~=i'al*']");
+         Assert.True(parsed.IsFilter);
+         Assert.Equal("~=i", parsed.Filters[0].Op);
+         Assert.False(PathSyntax.ParseFilterSegment("rows").IsFilter);
+-        Assert.True(SignalPath.Resolve(source: d, path: "rows.-1", missingSeverity: SignalLevel.Critical).Signal.Failure());
+-        Assert.True(SignalPath.Resolve(source: d, path: "rows[99]", missingSeverity: SignalLevel.Critical).Signal.Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "rows.-1", missingSeverity: SignalLevel.Critical).Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "rows[99]", missingSeverity: SignalLevel.Critical).Failure());
+         var xml = D("xml", "<r><v>a</v><v>b</v></r>");
+         Assert.Equal(
+             new object[] { "a", "b" },
+-            Assert.IsType<List<object>>(SignalPath.Resolve(source: xml, path: "xml^/r/v", missingSeverity: SignalLevel.Critical).Signal.Result)
++            Assert.IsType<List<object>>(SignalPath.Resolve(source: xml, path: "xml^/r/v", missingSeverity: SignalLevel.Critical).Result)
+         );
+-        Assert.Equal("a", SignalPath.Resolve(source: xml, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.True(SignalPath.Resolve(source: xml, path: "xml^/r/missing", missingSeverity: SignalLevel.Critical).Signal.Failure());
+-        Assert.Null(SignalPath.Resolve(source: xml, path: "xml^/r/missing", defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal("a", SignalPath.Resolve(source: xml, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical).Result);
++        Assert.True(SignalPath.Resolve(source: xml, path: "xml^/r/missing", missingSeverity: SignalLevel.Critical).Failure());
++        Assert.Null(SignalPath.Resolve(source: xml, path: "xml^/r/missing", defaultValue: null, missingSeverity: SignalLevel.Critical).Result);
+         Assert.True(
+-            SignalPath.Resolve(source: D("xml", "<!DOCTYPE r SYSTEM 'file:///bad'><r/>"), path: "xml^/r", missingSeverity: SignalLevel.Critical).Signal
++            SignalPath.Resolve(source: D("xml", "<!DOCTYPE r SYSTEM 'file:///bad'><r/>"), path: "xml^/r", missingSeverity: SignalLevel.Critical)
+                 .Failure()
+         );
+     }
+@@ -348,11 +348,11 @@ public class ContractTests
+     {
+         var d = D();
+         Assert.True(Mutations.AddPathToDictionary(d, "a.b", 3).Success());
+-        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Result);
+         Assert.True(Mutations.AddPathToDictionary(d, "a", D("c", 4), "Append").Success());
+-        Assert.Equal(4, SignalPath.Resolve(source: d, path: "a.c", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(4, SignalPath.Resolve(source: d, path: "a.c", missingSeverity: SignalLevel.Critical).Result);
+         Assert.True(Mutations.AddPathToDictionary(d, "a.b", D("x", 1), "Append").Failure());
+-        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Result);
+         Assert.True(Mutations.AddPathToDictionary(d, "rollback.a.[bad]", 1).Failure());
+         Assert.False(d.Contains("rollback"));
+         var original = D("value", 1);
+@@ -372,7 +372,7 @@ public class ContractTests
+         Assert.True(Mutations.MovePathInDictionary(d, "list.0", "list.2").Success());
+         Assert.Equal(new[] { "b", "c", "a" }, (List<object>)d["list"]!);
+         Assert.True(Mutations.RemovePathFromDictionary(d, "a.b").Success());
+-        Assert.True(SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Signal.Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Failure());
+         Assert.True(Mutations.RemovePathFromDictionary(d, "missing").Success());
+         var s = S();
+         var node = S(1);
+@@ -381,7 +381,7 @@ public class ContractTests
+         Assert.True(Mutations.AddPathToDictionary(s, "*.#.raw", 4).Success());
+         Assert.Equal(4, ((Graph)s.Pointer).Grid["raw"].Result);
+         Assert.True(Mutations.AddPathToDictionary(s, "*.#.auto.@.x", 7).Success());
+-        Assert.Equal(7, SignalPath.Resolve(source: s, path: "*.#.auto.@.x", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(7, SignalPath.Resolve(source: s, path: "*.#.auto.@.x", missingSeverity: SignalLevel.Critical).Result);
+         Assert.True(Mutations.RemovePathFromDictionary(s, "*.#.raw").Success());
+         var row = new Row();
+         Assert.True(Mutations.AddPathToDictionary(row, "Value", 8).Success());
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/EdgeTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/EdgeTests.cs
+index 2561757..d6e305f 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/EdgeTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/EdgeTests.cs
+@@ -178,12 +178,12 @@ public class EdgeTests
+     {
+         var d = D();
+         Assert.True(Mutations.AddPathToDictionary(d, "'a.b,c'.'@'", 8).Success());
+-        Assert.Equal(8, SignalPath.Resolve(source: d, path: "'a.b,c'.'@'", missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(8, SignalPath.Resolve(source: d, path: "'a.b,c'.'@'", missingSeverity: SignalLevel.Critical).Result);
+         var s = S();
+         foreach (var slot in new[] { "%", "!", "~" })
+         {
+             Assert.True(Mutations.AddPathToDictionary(s, slot, d).Success());
+-            Assert.Same(d, SignalPath.Resolve(source: s, path: slot, missingSeverity: SignalLevel.Critical).Signal.Result);
++            Assert.Same(d, SignalPath.Resolve(source: s, path: slot, missingSeverity: SignalLevel.Critical).Result);
+         }
+         var readOnly = new System.Collections.ObjectModel.ReadOnlyDictionary<string, object>(
+             new Dictionary<string, object> { ["x"] = 1 }
+@@ -214,17 +214,17 @@ public class EdgeTests
+     {
+         var d = D();
+         Assert.True(Mutations.AddPathToDictionary(d, path, 1).Success());
+-        Assert.Equal(1, SignalPath.Resolve(source: d, path: path, missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal(1, SignalPath.Resolve(source: d, path: path, missingSeverity: SignalLevel.Critical).Result);
+     }
+ 
+     [Fact]
+     public void XmlMiniLanguageAndAttributes()
+     {
+         var d = D("xml", "<r><v Name='trace'><x>1</x></v><v Name='other'><x>2</x></v></r>");
+-        var value = SignalPath.Resolve(source: d, path: "xml^r.v[Name=trace].x", missingSeverity: SignalLevel.Critical).Signal;
++        var value = SignalPath.Resolve(source: d, path: "xml^r.v[Name=trace].x", missingSeverity: SignalLevel.Critical);
+         Assert.True(value.Success());
+         Assert.Equal("1", value.Result);
+-        var node = SignalPath.Resolve(source: d, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical).Signal;
++        var node = SignalPath.Resolve(source: d, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical);
+         Assert.Equal("trace", ((IDictionary)node.Result)["@Name"]);
+     }
+ 
+@@ -277,7 +277,7 @@ public class EdgeTests
+                 JToken.DeepEquals(
+                     item["result"],
+                     JToken.FromObject(
+-                        SignalPath.Resolve(source: signal, path: (string)item["path"]!, missingSeverity: SignalLevel.Critical).Signal.Result
++                        SignalPath.Resolve(source: signal, path: (string)item["path"]!, missingSeverity: SignalLevel.Critical).Result
+                     )
+                 )
+             );
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/NativeValueDataTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValueDataTests.cs
+index 47e6c87..042ea3a 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/NativeValueDataTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValueDataTests.cs
+@@ -59,6 +59,6 @@ public class NativeValueDataTests
+         var prior = CultureInfo.CurrentCulture;
+         try { CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR"); Assert.Equal("1.5", ValueData.Text(1.5m)); }
+         finally { CultureInfo.CurrentCulture = prior; }
+-        Assert.Equal("fallback", ValueData.Text(SignalPath.Resolve(source: ValueData.Dictionary("Null", null!), path: "Null").GetValueOrThrow() ?? "fallback"));
++        Assert.Equal("fallback", ValueData.Text(SignalPath.Resolve(source: ValueData.Dictionary("Null", null!), path: "Null").Result ?? "fallback"));
+     }
+ }
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/NativeValuePathTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+index b9a6c4d..c1b2c3e 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/NativeValuePathTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+@@ -39,22 +39,22 @@ public class NativeValuePathTests
+             var root = ValueData.Dictionary("Flag", true);
+             var result = SignalPath.Resolve(source: root,
+                 path: " Rows[Id='x'].Flag , 'Flag' , Later[Id='y'] ",
+-                defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Critical);
+-            Assert.Equal(PathResolutionStatus.Found, result.Status); Assert.Equal(true, result.Value);
+-            var context = Assert.Single(result.MissingFilterArrays);
++                defaultValue: false, missingSeverity: SignalLevel.Critical);
++            Assert.Equal(PathResolutionStatus.Found, result.PathOutcome!.ResolutionStatus); Assert.Equal(true, result.Result);
++            var context = Assert.Single(result.PathOutcome!.MissingFilterArrays);
+             Assert.Equal("Rows[Id='x'].Flag", context.CandidatePath);
+             Assert.Equal("Rows[Id='x']", context.Segment); Assert.Equal("Rows", context.ArrayKey);
+-            Assert.Equal(true, result.GetValueOrThrow());
+-            Assert.Empty(result.Signal.Entries); Assert.Empty(logger.Events);
++            Assert.Equal(true, result.Result);
++            Assert.Empty(result.Entries); Assert.Empty(logger.Events);
+             var ordinary = SignalPath.Resolve(source: root, path: "Missing,'Flag'", missingSeverity: SignalLevel.Critical);
+-            Assert.Equal(true, ordinary.Value); Assert.Empty(ordinary.MissingFilterArrays);
++            Assert.Equal(true, ordinary.Result); Assert.Empty(ordinary.PathOutcome!.MissingFilterArrays);
+             var stopped = SignalPath.Resolve(source: root, path: "'Flag',Rows[Id='x']", missingSeverity: SignalLevel.Critical);
+-            Assert.Equal(true, stopped.Value); Assert.Empty(stopped.MissingFilterArrays);
++            Assert.Equal(true, stopped.Result); Assert.Empty(stopped.PathOutcome!.MissingFilterArrays);
+             var missing = SignalPath.Resolve(source: root, path: "Rows[Id='x'].Flag",
+-                defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Warning);
+-            Assert.Equal(PathResolutionStatus.Defaulted, missing.Status); Assert.Equal(false, missing.Value);
+-            Assert.Single(missing.MissingFilterArrays);
+-            Assert.Equal(SignalLevel.Warning, Assert.Single(missing.Signal.Entries).Level); Assert.Single(logger.Events);
++                defaultValue: false, missingSeverity: SignalLevel.Warning);
++            Assert.Equal(PathResolutionStatus.Defaulted, missing.PathOutcome!.ResolutionStatus); Assert.Equal(false, missing.Result);
++            Assert.Single(missing.PathOutcome!.MissingFilterArrays);
++            Assert.Equal(SignalLevel.Warning, Assert.Single(missing.Entries).Level); Assert.Single(logger.Events);
+         }
+         finally { Signal.Logger = old; }
+     }
+@@ -64,11 +64,11 @@ public class NativeValuePathTests
+     {
+         var result = SignalPath.Resolve(source: ValueData.Dictionary("Flag", true),
+             path: "Rows[Id='x']^/r,Other[Id='y'],Rows[Id='x'],'Flag'");
+-        Assert.Equal(new[] { "Rows", "Other", "Rows" }, result.MissingFilterArrays.Select(c => c.ArrayKey));
+-        Assert.Equal("Rows[Id='x']^/r", result.MissingFilterArrays[0].CandidatePath);
+-        Assert.Equal("Rows[Id='x']", result.MissingFilterArrays[0].Segment);
+-        Assert.NotSame(result.MissingFilterArrays[0], result.MissingFilterArrays[2]);
+-        var list = Assert.IsAssignableFrom<IList<MissingFilterArrayContext>>(result.MissingFilterArrays);
++        Assert.Equal(new[] { "Rows", "Other", "Rows" }, result.PathOutcome!.MissingFilterArrays.Select(c => c.ArrayKey));
++        Assert.Equal("Rows[Id='x']^/r", result.PathOutcome!.MissingFilterArrays[0].CandidatePath);
++        Assert.Equal("Rows[Id='x']", result.PathOutcome!.MissingFilterArrays[0].Segment);
++        Assert.NotSame(result.PathOutcome!.MissingFilterArrays[0], result.PathOutcome!.MissingFilterArrays[2]);
++        var list = Assert.IsAssignableFrom<IList<MissingFilterArrayContext>>(result.PathOutcome!.MissingFilterArrays);
+         Assert.True(list.IsReadOnly);
+         Assert.Throws<NotSupportedException>(() => list.Add(list[0]));
+         Assert.Throws<NotSupportedException>(() => list[0] = list[1]);
+@@ -82,29 +82,29 @@ public class NativeValuePathTests
+     public void OnlyActuallyAbsentVisitedFilterArrayMembersProduceContexts()
+     {
+         var absent = SignalPath.Resolve(source: ValueData.NewDictionary(), path: "Rows[Id='x'].Flag");
+-        Assert.Equal(PathResolutionStatus.Missing, absent.Status); Assert.Single(absent.MissingFilterArrays);
++        Assert.Equal(PathResolutionStatus.Missing, absent.PathOutcome!.ResolutionStatus); Assert.Single(absent.PathOutcome!.MissingFilterArrays);
+         foreach (var fallback in new object?[] { false, null })
+         {
+             var defaulted = SignalPath.Resolve(source: ValueData.Dictionary("Flag", false), path: "Rows[Id='x'].Flag",
+-                defaultValue: PathDefault.Supplied(fallback));
+-            Assert.Equal(PathResolutionStatus.Defaulted, defaulted.Status); Assert.Equal(fallback, defaulted.Value);
+-            Assert.Single(defaulted.MissingFilterArrays);
+-            Assert.Equal(SignalLevel.Critical, Assert.Single(defaulted.Signal.Entries).Level);
++                defaultValue: fallback);
++            Assert.Equal(fallback == null ? PathResolutionStatus.Missing : PathResolutionStatus.Defaulted, defaulted.PathOutcome!.ResolutionStatus); Assert.Equal(fallback, defaulted.Result);
++            Assert.Single(defaulted.PathOutcome!.MissingFilterArrays);
++            Assert.Equal(SignalLevel.Critical, Assert.Single(defaulted.Entries).Level);
+         }
+         foreach (var rows in new object?[] { null, Array.Empty<object>(), new[] { ValueData.Dictionary("Id", "other") } })
+         {
+             var result = SignalPath.Resolve(source: ValueData.Dictionary("Rows", rows), path: "Rows[Id='x'].Flag",
+-                defaultValue: PathDefault.Supplied(false));
+-            Assert.Equal(PathResolutionStatus.Defaulted, result.Status); Assert.Equal(false, result.Value);
+-            Assert.Empty(result.MissingFilterArrays);
+-            Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
++                defaultValue: false);
++            Assert.Equal(PathResolutionStatus.Defaulted, result.PathOutcome!.ResolutionStatus); Assert.Equal(false, result.Result);
++            Assert.Empty(result.PathOutcome!.MissingFilterArrays);
++            Assert.Equal(SignalLevel.Critical, Assert.Single(result.Entries).Level);
+         }
+         foreach (var path in new[] { "Absent.Rows[Id='x']", "Null.Rows[Id='x']", "Rows[0]", "\"Rows[Id='x']\"", "Ordinary" })
+         {
+             var result = SignalPath.Resolve(source: ValueData.Dictionary("Null", null), path: path);
+-            Assert.Equal(PathResolutionStatus.Missing, result.Status);
+-            Assert.Empty(result.MissingFilterArrays);
+-            Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
++            Assert.Equal(PathResolutionStatus.Missing, result.PathOutcome!.ResolutionStatus);
++            Assert.Empty(result.PathOutcome!.MissingFilterArrays);
++            Assert.Equal(SignalLevel.Critical, Assert.Single(result.Entries).Level);
+         }
+     }
+ 
+@@ -112,10 +112,10 @@ public class NativeValuePathTests
+     public void FoundNullStopsBeforeUnvisitedMissingFiltersWithoutApplyingDefault()
+     {
+         var result = SignalPath.Resolve(source: ValueData.Dictionary("Flag", null),
+-            path: "'Flag',Rows[Id='x']", defaultValue: PathDefault.Supplied(true));
+-        Assert.Equal(PathResolutionStatus.Found, result.Status); Assert.Null(result.Value);
+-        Assert.Empty(result.MissingFilterArrays); Assert.Empty(result.Signal.Entries);
+-        Assert.Null(result.GetValueOrThrow());
++            path: "'Flag',Rows[Id='x']", defaultValue: true);
++        Assert.Equal(PathResolutionStatus.Found, result.PathOutcome!.ResolutionStatus); Assert.Null(result.Result);
++        Assert.Empty(result.PathOutcome!.MissingFilterArrays); Assert.Empty(result.Entries);
++        Assert.Null(result.Result);
+     }
+ 
+     [Fact]
+@@ -123,13 +123,13 @@ public class NativeValuePathTests
+     {
+         var host = new CountedFilterHost();
+         var result = SignalPath.Resolve(source: host, path: "Parent.Rows[Id='x'].Flag,'Flag'");
+-        Assert.Equal(PathResolutionStatus.Found, result.Status); Assert.Equal(true, result.Value);
+-        Assert.Single(result.MissingFilterArrays);
++        Assert.Equal(PathResolutionStatus.Found, result.PathOutcome!.ResolutionStatus); Assert.Equal(true, result.Result);
++        Assert.Single(result.PathOutcome!.MissingFilterArrays);
+         Assert.Equal(1, host.ParentReads); Assert.Equal(1, host.FlagReads); Assert.Equal(0, host.BrokenReads);
+         host = new CountedFilterHost();
+         var invalid = SignalPath.Resolve(source: host, path: "Parent.Rows[Id='x'].Flag,'Flag',Later[bad]");
+-        Assert.Equal(PathResolutionStatus.InvalidPath, invalid.Status); Assert.Empty(invalid.MissingFilterArrays);
+-        Assert.Single(invalid.Signal.Entries);
++        Assert.Equal(PathResolutionStatus.InvalidPath, invalid.PathOutcome!.ResolutionStatus); Assert.Empty(invalid.PathOutcome!.MissingFilterArrays);
++        Assert.Single(invalid.Entries);
+         Assert.Equal(0, host.ParentReads); Assert.Equal(0, host.FlagReads);
+     }
+ 
+@@ -138,17 +138,17 @@ public class NativeValuePathTests
+     {
+         var host = new CountedFilterHost();
+         var result = SignalPath.Resolve(source: host, path: "Parent.Rows[Id='x'].Flag,Broken,'Flag',Later[Id='y']",
+-            defaultValue: PathDefault.Supplied(true));
+-        Assert.Equal(PathResolutionStatus.AccessFailure, result.Status); Assert.Null(result.Value);
+-        Assert.Null(result.Signal.Result);
+-        var context = Assert.Single(result.MissingFilterArrays); Assert.Equal("Rows", context.ArrayKey);
++            defaultValue: true);
++        Assert.Equal(PathResolutionStatus.AccessFailure, result.PathOutcome!.ResolutionStatus); Assert.Null(result.Result);
++        Assert.Null(result.Result);
++        var context = Assert.Single(result.PathOutcome!.MissingFilterArrays); Assert.Equal("Rows", context.ArrayKey);
+         Assert.Equal(1, host.ParentReads); Assert.Equal(1, host.BrokenReads); Assert.Equal(0, host.FlagReads);
+-        Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
++        Assert.Equal(SignalLevel.Critical, Assert.Single(result.Entries).Level);
+         foreach (var source in new[] { (object)new ThrowingRowsHost(), ValueData.Dictionary("Rows", 7), ValueData.Dictionary("Rows", new ThrowingRows()) })
+         {
+             var failed = SignalPath.Resolve(source: source, path: "Rows[Id='x'],Other[Id='y']");
+-            Assert.Equal(PathResolutionStatus.AccessFailure, failed.Status);
+-            Assert.Empty(failed.MissingFilterArrays); Assert.Single(failed.Signal.Entries);
++            Assert.Equal(PathResolutionStatus.AccessFailure, failed.PathOutcome!.ResolutionStatus);
++            Assert.Empty(failed.PathOutcome!.MissingFilterArrays); Assert.Single(failed.Entries);
+         }
+     }
+ 
+@@ -170,8 +170,8 @@ public class NativeValuePathTests
+     {
+         var host = new PartialHost();
+         var failed = SignalPath.Set(source: host, path: "Value", value: 7);
+-        Assert.Equal(PathMutationStatus.AccessFailure, failed.Status);
+-        Assert.True(failed.Changed); Assert.Equal(7, host.Value);
++        Assert.Equal(PathMutationStatus.AccessFailure, failed.PathOutcome!.MutationStatus);
++        Assert.True(failed.PathOutcome!.Changed!.Value); Assert.Equal(7, host.Value);
+         var root = ValueData.Dictionary("a.b", null);
+         Assert.True(PathMembers.TryGet(source: root, key: "a.b", value: out var value)); Assert.Null(value);
+         PathMembers.Set(source: root, key: "a.b", value: false);
+@@ -187,18 +187,18 @@ public class NativeValuePathTests
+         var root = (IDictionary)ValueData.Dictionary("Null", null, "False", false, "Zero", 0, "Empty", "", "Items", Array.Empty<object>());
+         foreach (var key in new[] { "Null", "False", "Zero", "Empty", "Items" })
+         {
+-            var found = SignalPath.Resolve(source: root, path: key, defaultValue: PathDefault.Supplied("fallback"));
+-            Assert.Equal(PathResolutionStatus.Found, found.Status);
+-            Assert.Same(root[key], found.Value);
+-            Assert.Empty(found.Signal.Entries);
++            var found = SignalPath.Resolve(source: root, path: key, defaultValue: "fallback");
++            Assert.Equal(PathResolutionStatus.Found, found.PathOutcome!.ResolutionStatus);
++            Assert.Same(root[key], found.Result);
++            Assert.Empty(found.Entries);
+         }
+-        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Missing").Status);
+-        Assert.Equal(PathResolutionStatus.Defaulted, SignalPath.Resolve(source: root, path: "Missing", defaultValue: PathDefault.Supplied(null)).Status);
+-        Assert.Equal("fallback", SignalPath.Resolve(source: root, path: "Missing", defaultValue: PathDefault.Supplied("fallback")).Value);
+-        Assert.Null(SignalPath.Resolve(source: root, path: "Null,False").Value);
+-        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Null.Child").Status);
+-        Assert.Same(root, SignalPath.Resolve(source: root, path: "").Value);
+-        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: null!, path: "").Status);
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Missing").PathOutcome!.ResolutionStatus);
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Missing", defaultValue: null).PathOutcome!.ResolutionStatus);
++        Assert.Equal("fallback", SignalPath.Resolve(source: root, path: "Missing", defaultValue: "fallback").Result);
++        Assert.Null(SignalPath.Resolve(source: root, path: "Null,False").Result);
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Null.Child").PathOutcome!.ResolutionStatus);
++        Assert.Same(root, SignalPath.Resolve(source: root, path: "").Result);
++        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: null!, path: "").PathOutcome!.ResolutionStatus);
+     }
+ 
+     [Theory]
+@@ -207,22 +207,22 @@ public class NativeValuePathTests
+     [InlineData("Zero,x^r..v")]
+     public void EntireSyntaxIsValidatedBeforeDefaultsOrAlternatives(string? path)
+     {
+-        var result = SignalPath.Resolve(source: ValueData.Dictionary("Zero", 0), path: path!, defaultValue: PathDefault.Supplied(false));
+-        Assert.Equal(PathResolutionStatus.InvalidPath, result.Status);
+-        Assert.Null(result.Value);
+-        Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
++        var result = SignalPath.Resolve(source: ValueData.Dictionary("Zero", 0), path: path!, defaultValue: false);
++        Assert.Equal(PathResolutionStatus.InvalidPath, result.PathOutcome!.ResolutionStatus);
++        Assert.Null(result.Result);
++        Assert.Equal(SignalLevel.Critical, Assert.Single(result.Entries).Level);
+     }
+ 
+     [Fact]
+     public void AccessFailureTerminatesAlternativesAndCannotDefault()
+     {
+         var host = new Host { Value = "later" };
+-        var lookup = SignalPath.Resolve(source: host, path: "Broken,Value", defaultValue: PathDefault.Supplied("default"), missingSeverity: SignalLevel.Warning);
+-        Assert.Equal(PathResolutionStatus.AccessFailure, lookup.Status);
+-        Assert.Null(lookup.Value);
+-        Assert.Null(lookup.Signal.Result);
+-        Assert.NotNull(Assert.Single(lookup.Signal.Entries).Exception);
+-        Assert.Equal(PathResolutionStatus.AccessFailure, SignalPath.Resolve(source: ValueData.Dictionary("Xml", "<broken"), path: "Xml^/r").Status);
++        var lookup = SignalPath.Resolve(source: host, path: "Broken,Value", defaultValue: "default", missingSeverity: SignalLevel.Warning);
++        Assert.Equal(PathResolutionStatus.AccessFailure, lookup.PathOutcome!.ResolutionStatus);
++        Assert.Null(lookup.Result);
++        Assert.Null(lookup.Result);
++        Assert.NotNull(Assert.Single(lookup.Entries).Exception);
++        Assert.Equal(PathResolutionStatus.AccessFailure, SignalPath.Resolve(source: ValueData.Dictionary("Xml", "<broken"), path: "Xml^/r").PathOutcome!.ResolutionStatus);
+         Assert.Throws<ArgumentException>(() => SignalPath.Resolve(source: host, path: "Value", missingSeverity: (SignalLevel)99));
+         Assert.Throws<ArgumentException>(() => SignalPath.Remove(source: host, path: "Value", missingSeverity: (SignalLevel)99));
+     }
+@@ -241,37 +241,22 @@ public class NativeValuePathTests
+         var old = Signal.Logger; var logger = new Capture(); Signal.Logger = logger;
+         try
+         {
+-            var next = ValueData.NewDictionary();
+-            // The accepted optional-false fixture retains its diagnostic through the operation owner.
+-            var ownerOptional = Signal.Start("optional-control");
+-            var optional = SignalPath.Resolve(source: next, path: "Config.PreventReclone", defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Information);
+-            Assert.Equal(PathResolutionStatus.Defaulted, optional.Status); Assert.Equal(false, optional.GetValue(owner: ownerOptional));
+-            Assert.Same(Assert.Single(optional.Signal.Entries), Assert.Single(ownerOptional.Entries)); Assert.Single(logger.Events);
+-            logger.Events.Clear();
+-            Assert.Equal(0, SignalPath.Resolve(source: ValueData.Dictionary("Zero", 0), path: "Missing,Zero", missingSeverity: SignalLevel.Critical).GetValueOrThrow());
+-            Assert.Empty(logger.Events);
+-            foreach (var level in new[] { SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning, SignalLevel.Critical })
++            foreach (var level in Enum.GetValues<SignalLevel>())
+             foreach (bool supplied in new[] { false, true })
+             {
+                 logger.Events.Clear();
+                 var owner = Signal.Start("owner");
+-                var result = SignalPath.Resolve(source: next, path: "Missing,AlsoMissing", defaultValue: supplied ? PathDefault.Supplied(0) : default, missingSeverity: level, signalTags: new[] { "path-test" });
+-                var entry = Assert.Single(result.Signal.Entries);
+-                Assert.Equal(level, entry.Level); Assert.True(entry.ContainsTag("path-test"));
+-                Assert.Single(logger.Events);
+-                if (level == SignalLevel.Critical) Assert.Throws<PathOperationException>(() => result.GetValue(owner: owner));
+-                else Assert.Equal(supplied ? (object)0 : null, result.GetValue(owner: owner));
+-                Assert.Same(entry, Assert.Single(owner.Entries));
+-                var carrier = Assert.Throws<PathOperationException>(() => result.GetValueOrThrow());
+-                Assert.Same(result.Signal, carrier.Signal);
+-                Assert.True(PathOperationException.TryMerge(error: new Exception("wrapper", carrier), owner: owner));
++                var result = SignalPath.Resolve(source: ValueData.NewDictionary(), path: "Missing,AlsoMissing",
++                    defaultValue: supplied ? (object)0 : null, missingSeverity: level, signalTags: new[] { "path-test" });
++                var entry = Assert.Single(result.Entries);
++                Assert.Equal(level == SignalLevel.Unspecified ? SignalLevel.Critical : level, entry.Level);
++                Assert.True(entry.ContainsTag("path-test"));
++                owner.MergeSignal(result).MergeSignal(result);
+                 Assert.Same(entry, Assert.Single(owner.Entries)); Assert.Single(logger.Events);
++                Assert.Same(result, entry.Signal);
++                Assert.Equal(supplied ? (object)0 : null, result.Result);
++                Assert.Equal(entry.Level == SignalLevel.Critical, owner.Failure());
+             }
+-            Assert.False(PathOperationException.TryMerge(error: new Exception("ordinary"), owner: Signal.Start("owner")));
+-            Assert.Throws<PathOperationException>(() => SignalPath.Resolve(source: next, path: "Absent").GetValueOrThrow());
+-            var criticalMuted = SignalPath.Resolve(source: next, path: "Absent", missingSeverity: SignalLevel.Critical, signalTags: new[] { "Mute" });
+-            Assert.Throws<PathOperationException>(() => criticalMuted.GetValue(owner: Signal.Start("muted")));
+-            Assert.Throws<ArgumentNullException>(() => optional.GetValue(owner: null!));
+         }
+         finally { Signal.Logger = old; }
+     }
+@@ -280,76 +265,76 @@ public class NativeValuePathTests
+     public void QuotingSymbolsListsFiltersAndXmlPreserveCanonicalShapes()
+     {
+         var signal = Signal.Start("live");
+-        Assert.Same(signal, SignalPath.Resolve(source: signal, path: "$").Value);
++        Assert.Same(signal, SignalPath.Resolve(source: signal, path: "$").Result);
+         var root = (IDictionary)ValueData.Dictionary("a.b", ValueData.Dictionary("it's", signal), "@", null);
+-        Assert.Same(signal, SignalPath.Resolve(source: root, path: "'a.b'.'it''s'").Value);
+-        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: root, path: "'@'").Status);
++        Assert.Same(signal, SignalPath.Resolve(source: root, path: "'a.b'.'it''s'").Result);
++        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: root, path: "'@'").PathOutcome!.ResolutionStatus);
+         Assert.Equal("Grid", PathSyntax.Symbol("#"));
+         Assert.Throws<FormatException>(() => PathSyntax.Symbol("|"));
+         var first = ValueData.Dictionary("Name", "Alpha", "Code", "A1");
+         var second = ValueData.Dictionary("Name", "Beta", "Code", "b2");
+         root["Rows"] = new[] { first, second };
+-        foreach (var path in new[] { "Rows.0", "Rows.alpha" }) Assert.Same(first, SignalPath.Resolve(source: root, path: path).Value);
+-        foreach (var path in new[] { "Rows[1]", "Rows.Code='b2'" }) Assert.Same(second, SignalPath.Resolve(source: root, path: path).Value);
+-        Assert.Equal(2, SignalPath.Resolve(source: root, path: "Rows.'Length'").Value);
+-        Assert.Equal(2, SignalPath.Resolve(source: root, path: "Rows.Count").Value);
+-        Assert.Same(first, Assert.Single(Assert.IsType<List<object>>(SignalPath.Resolve(source: root, path: "Rows[Code~=i'a?']").Value)));
+-        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Rows[Code~='a*']").Status);
++        foreach (var path in new[] { "Rows.0", "Rows.alpha" }) Assert.Same(first, SignalPath.Resolve(source: root, path: path).Result);
++        foreach (var path in new[] { "Rows[1]", "Rows.Code='b2'" }) Assert.Same(second, SignalPath.Resolve(source: root, path: path).Result);
++        Assert.Equal(2, SignalPath.Resolve(source: root, path: "Rows.'Length'").Result);
++        Assert.Equal(2, SignalPath.Resolve(source: root, path: "Rows.Count").Result);
++        Assert.Same(first, Assert.Single(Assert.IsType<List<object>>(SignalPath.Resolve(source: root, path: "Rows[Code~=i'a?']").Result)));
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Rows[Code~='a*']").PathOutcome!.ResolutionStatus);
+         root["Rows[1]"] = "literal";
+-        Assert.Equal("literal", SignalPath.Resolve(source: root, path: "'Rows[1]'").Value);
++        Assert.Equal("literal", SignalPath.Resolve(source: root, path: "'Rows[1]'").Result);
+         var prior = CultureInfo.CurrentCulture;
+         try
+         {
+             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+             root["Rows"] = new[] { ValueData.Dictionary("Name", 1.5m) };
+-            Assert.Single(Assert.IsType<List<object>>(SignalPath.Resolve(source: root, path: "Rows[Name='1.5']").Value));
+-            Assert.Same(((object[])root["Rows"]!)[0], SignalPath.Resolve(source: root, path: "Rows.Name='1.5'").Value);
++            Assert.Single(Assert.IsType<List<object>>(SignalPath.Resolve(source: root, path: "Rows[Name='1.5']").Result));
++            Assert.Same(((object[])root["Rows"]!)[0], SignalPath.Resolve(source: root, path: "Rows.Name='1.5'").Result);
+         }
+         finally { CultureInfo.CurrentCulture = prior; }
+         root["Xml"] = "<root><row id='a'>one</row><row id='b'>two</row></root>";
+-        Assert.Equal("b", SignalPath.Resolve(source: root, path: "Xml^/root/row[@id='b']/@id").Value);
+-        Assert.Equal("a", SignalPath.Resolve(source: root, path: "Xml^.root.row[id=a].@id").Value);
+-        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Xml^/absent").Status);
++        Assert.Equal("b", SignalPath.Resolve(source: root, path: "Xml^/root/row[@id='b']/@id").Result);
++        Assert.Equal("a", SignalPath.Resolve(source: root, path: "Xml^.root.row[id=a].@id").Result);
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Xml^/absent").PathOutcome!.ResolutionStatus);
+     }
+ 
+     [Fact]
+     public void SetPoliciesDistinguishPresenceAndParentCreation()
+     {
+         var root = ValueData.NewDictionary();
+-        Assert.Equal(PathMutationStatus.Added, SignalPath.Set(source: root, path: "Parent.'a.b'", value: 3).Status);
++        Assert.Equal(PathMutationStatus.Added, SignalPath.Set(source: root, path: "Parent.'a.b'", value: 3).PathOutcome!.MutationStatus);
+         Assert.IsType<OrderedDictionary>(root["Parent"]);
+-        Assert.Equal(PathMutationStatus.Replaced, SignalPath.Set(source: root, path: "Parent.'a.b'", value: 4, noReplace: false).Status);
++        Assert.Equal(PathMutationStatus.Replaced, SignalPath.Set(source: root, path: "Parent.'a.b'", value: 4, noReplace: false).PathOutcome!.MutationStatus);
+         foreach (var value in new object?[] { null, false, 0, "", Array.Empty<object>() })
+         {
+             root["Exists"] = value;
+             var conflict = SignalPath.Set(source: root, path: "Exists", value: 9, noReplace: true);
+-            Assert.Equal(PathMutationStatus.Conflict, conflict.Status); Assert.False(conflict.Changed); Assert.Same(value, root["Exists"]);
+-            Assert.Throws<PathOperationException>(() => conflict.EnsureSuccessOrThrow());
++            Assert.Equal(PathMutationStatus.Conflict, conflict.PathOutcome!.MutationStatus); Assert.False(conflict.PathOutcome!.Changed!.Value); Assert.Same(value, root["Exists"]);
++            Assert.True(conflict.Failure());
+         }
+-        Assert.Equal(PathMutationStatus.Added, SignalPath.Set(source: root, path: "New", value: null!, noReplace: true).Status);
++        Assert.Equal(PathMutationStatus.Added, SignalPath.Set(source: root, path: "New", value: null!, noReplace: true).PathOutcome!.MutationStatus);
+         foreach (var value in new object?[] { null, 0, "scalar" })
+         {
+             root["Parent"] = value;
+-            Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: root, path: "Parent.Child", value: 2).Status);
++            Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: root, path: "Parent.Child", value: 2).PathOutcome!.MutationStatus);
+             Assert.Same(value, root["Parent"]);
+             Assert.Equal(value == null ? PathMutationStatus.UnchangedMissing : PathMutationStatus.AccessFailure,
+-                SignalPath.Remove(source: root, path: "Parent.Child").Status);
++                SignalPath.Remove(source: root, path: "Parent.Child").PathOutcome!.MutationStatus);
+         }
+-        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: root, path: "Missing.Child", value: 2, createParents: false).Status);
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: root, path: "Missing.Child", value: 2, createParents: false).PathOutcome!.MutationStatus);
+         Assert.False(root.Contains("Missing"));
+         var list = new ArrayList { 1, 2 };
+-        Assert.Equal(PathMutationStatus.Replaced, SignalPath.Set(source: list, path: "1", value: 9).Status);
+-        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: list, path: "2", value: 0).Status);
++        Assert.Equal(PathMutationStatus.Replaced, SignalPath.Set(source: list, path: "1", value: 9).PathOutcome!.MutationStatus);
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: list, path: "2", value: 0).PathOutcome!.MutationStatus);
+         Assert.Equal(new object[] { 1, 9 }, list.Cast<object>().ToArray());
+         var host = new Host();
+-        SignalPath.Set(source: host, path: "Value", value: 7).EnsureSuccessOrThrow();
+-        Assert.Equal(7, SignalPath.Resolve(source: host, path: "Value").Value);
+-        Assert.Equal("label", SignalPath.Resolve(source: host, path: "Label").Value);
++        Assert.False(SignalPath.Set(source: host, path: "Value", value: 7).Failure());
++        Assert.Equal(7, SignalPath.Resolve(source: host, path: "Value").Result);
++        Assert.Equal("label", SignalPath.Resolve(source: host, path: "Label").Result);
+         var subject = Signal.Start("subject");
+         subject.CreateGraph();
+         var payload = ValueData.NewDictionary();
+-        SignalPath.Set(source: subject, path: "*.#.Child", value: payload).EnsureSuccessOrThrow();
+-        Assert.Same(payload, SignalPath.Resolve(source: subject, path: "*.#.Child.@").Value);
++        Assert.False(SignalPath.Set(source: subject, path: "*.#.Child", value: payload).Failure());
++        Assert.Same(payload, SignalPath.Resolve(source: subject, path: "*.#.Child.@").Result);
+     }
+ 
+     [Theory]
+@@ -359,7 +344,7 @@ public class NativeValuePathTests
+         foreach (var path in new[] { "Scalar.Child", "Scalar.Child.Leaf" })
+         {
+             var root = (IDictionary)ValueData.Dictionary("Scalar", scalar, "Keep", 13);
+-            Func<PathMutation>[] operations =
++            Func<Signal>[] operations =
+             {
+                 () => SignalPath.Remove(source: root, path: path),
+                 () => SignalPath.Set(source: root, path: path, value: 5),
+@@ -370,12 +355,12 @@ public class NativeValuePathTests
+             foreach (var operation in operations)
+             {
+                 var result = operation();
+-                Assert.Equal(PathMutationStatus.AccessFailure, result.Status);
+-                Assert.False(result.Changed);
+-                var entry = Assert.Single(result.Signal.Entries);
++                Assert.Equal(PathMutationStatus.AccessFailure, result.PathOutcome!.MutationStatus);
++                Assert.False(result.PathOutcome!.Changed!.Value);
++                var entry = Assert.Single(result.Entries);
+                 Assert.Equal(SignalLevel.Critical, entry.Level);
+                 var owner = Signal.Start("owner");
+-                Assert.Throws<PathOperationException>(() => result.EnsureSuccess(owner: owner));
++                owner.MergeSignal(result); Assert.True(owner.Failure());
+                 Assert.Same(entry, Assert.Single(owner.Entries));
+                 Assert.Same(scalar, root["Scalar"]); Assert.Equal(13, root["Keep"]); Assert.Equal(2, root.Count);
+             }
+@@ -389,9 +374,9 @@ public class NativeValuePathTests
+         foreach (var path in new[] { "Absent.Child", "Absent.Child.Leaf", "Null.Child", "Null.Child.Leaf" })
+         {
+             var result = SignalPath.Remove(source: root, path: path);
+-            Assert.Equal(PathMutationStatus.UnchangedMissing, result.Status);
+-            Assert.False(result.Changed); Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
+-            Assert.Throws<PathOperationException>(() => result.EnsureSuccessOrThrow());
++            Assert.Equal(PathMutationStatus.UnchangedMissing, result.PathOutcome!.MutationStatus);
++            Assert.False(result.PathOutcome!.Changed!.Value); Assert.Equal(SignalLevel.Critical, Assert.Single(result.Entries).Level);
++            Assert.True(result.Failure());
+         }
+     }
+ 
+@@ -400,7 +385,7 @@ public class NativeValuePathTests
+     public void ComplexMutationTargetsNeverWrite(string path)
+     {
+         var root = (IDictionary)ValueData.Dictionary("A", 1);
+-        Assert.Equal(PathMutationStatus.InvalidPath, SignalPath.Set(source: root, path: path, value: 8).Status);
++        Assert.Equal(PathMutationStatus.InvalidPath, SignalPath.Set(source: root, path: path, value: 8).PathOutcome!.MutationStatus);
+         Assert.Equal(1, root["A"]); Assert.Single(root);
+     }
+ 
+@@ -408,35 +393,35 @@ public class NativeValuePathTests
+     public void RemoveAppendAndMoveUseTheExistingJournalAndIdentity()
+     {
+         var root = (IDictionary)ValueData.Dictionary("Null", null, "Config", ValueData.Dictionary("A", 1));
+-        Assert.Equal(PathMutationStatus.Removed, SignalPath.Remove(source: root, path: "Null").Status);
+-        Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: root, path: "Missing.Child").Status);
++        Assert.Equal(PathMutationStatus.Removed, SignalPath.Remove(source: root, path: "Null").PathOutcome!.MutationStatus);
++        Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: root, path: "Missing.Child").PathOutcome!.MutationStatus);
+         root["Null"] = null;
+-        Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: root, path: "Null.Child").Status);
++        Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: root, path: "Null.Child").PathOutcome!.MutationStatus);
+         var warning = SignalPath.Remove(source: root, path: "Absent", missingSeverity: SignalLevel.Warning);
+-        Assert.False(warning.Changed); var owner = Signal.Start("owner"); warning.EnsureSuccess(owner: owner);
+-        Assert.Same(Assert.Single(warning.Signal.Entries), Assert.Single(owner.Entries));
++        Assert.False(warning.PathOutcome!.Changed!.Value); var owner = Signal.Start("owner"); owner.MergeSignal(warning);
++        Assert.Same(Assert.Single(warning.Entries), Assert.Single(owner.Entries));
+         var config = root["Config"];
+-        Assert.Equal(PathMutationStatus.Appended, SignalPath.Append(source: root, path: "Config", value: ValueData.Dictionary("A", 2, "B", 3)).Status);
++        Assert.Equal(PathMutationStatus.Appended, SignalPath.Append(source: root, path: "Config", value: ValueData.Dictionary("A", 2, "B", 3)).PathOutcome!.MutationStatus);
+         Assert.Same(config, root["Config"]); Assert.Equal(2, ((IDictionary)config!)["A"]);
+-        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Append(source: root, path: "Config", value: null!).Status);
+-        Assert.Equal(PathMutationStatus.Moved, SignalPath.Move(source: root, sourcePath: "Config", destinationPath: "New").Status);
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Append(source: root, path: "Config", value: null!).PathOutcome!.MutationStatus);
++        Assert.Equal(PathMutationStatus.Moved, SignalPath.Move(source: root, sourcePath: "Config", destinationPath: "New").PathOutcome!.MutationStatus);
+         Assert.Same(config, root["New"]); Assert.False(root.Contains("Config"));
+-        Assert.Equal(PathMutationStatus.UnchangedSamePath, SignalPath.Move(source: root, sourcePath: "New", destinationPath: "new").Status);
+-        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Move(source: root, sourcePath: "New", destinationPath: "New.Child").Status);
++        Assert.Equal(PathMutationStatus.UnchangedSamePath, SignalPath.Move(source: root, sourcePath: "New", destinationPath: "new").PathOutcome!.MutationStatus);
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Move(source: root, sourcePath: "New", destinationPath: "New.Child").PathOutcome!.MutationStatus);
+         root["Alias"] = config;
+         var reject = SignalPath.Move(source: root, sourcePath: "New", destinationPath: "Alias.Child");
+-        Assert.Equal(PathMutationStatus.AccessFailure, reject.Status); Assert.False(reject.Changed); Assert.Same(config, root["New"]);
++        Assert.Equal(PathMutationStatus.AccessFailure, reject.PathOutcome!.MutationStatus); Assert.False(reject.PathOutcome!.Changed!.Value); Assert.Same(config, root["New"]);
+         root["List"] = new ArrayList { 1, 2, 3 };
+-        SignalPath.Move(source: root, sourcePath: "List.0", destinationPath: "List.2").EnsureSuccessOrThrow();
++        Assert.False(SignalPath.Move(source: root, sourcePath: "List.0", destinationPath: "List.2").Failure());
+         Assert.Equal(new object[] { 2, 3, 1 }, ((IList)root["List"]!).Cast<object>());
+-        SignalPath.Remove(source: root, path: "List.1").EnsureSuccessOrThrow();
++        Assert.False(SignalPath.Remove(source: root, path: "List.1").Failure());
+         Assert.Equal(new object[] { 2, 1 }, ((IList)root["List"]!).Cast<object>());
+         root["Entry"] = new SignalEntry(Signal.Start("entry-owner"), SignalLevel.Information, "entry");
+         var entry = (SignalEntry)root["Entry"]!;
+         var rollback = SignalPath.Append(source: root, path: "Entry", value: ValueData.Dictionary("Message", "changed", "Level", "bad"));
+-        Assert.Equal(PathMutationStatus.AccessFailure, rollback.Status); Assert.False(rollback.Changed); Assert.Equal("entry", entry.Message);
++        Assert.Equal(PathMutationStatus.AccessFailure, rollback.PathOutcome!.MutationStatus); Assert.False(rollback.PathOutcome!.Changed!.Value); Assert.Equal("entry", entry.Message);
+         var moveRollback = SignalPath.Move(source: root, sourcePath: "New", destinationPath: "Entry.Level");
+-        Assert.Equal(PathMutationStatus.AccessFailure, moveRollback.Status); Assert.False(moveRollback.Changed);
++        Assert.Equal(PathMutationStatus.AccessFailure, moveRollback.PathOutcome!.MutationStatus); Assert.False(moveRollback.PathOutcome!.Changed!.Value);
+         Assert.Same(config, root["New"]); Assert.Equal(SignalLevel.Information, entry.Level);
+     }
+ }
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/QuotedWritePathTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/QuotedWritePathTests.cs
+index 507006a..2c8ec39 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/QuotedWritePathTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/QuotedWritePathTests.cs
+@@ -28,7 +28,7 @@ public class QuotedWritePathTests
+             }
+             Assert.Equal(value, current);
+             // C# also supports literals beyond the current PS resolver grammar.
+-            var read = SignalPath.Resolve(source: root, path: path, defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal;
++            var read = SignalPath.Resolve(source: root, path: path, defaultValue: null, missingSeverity: SignalLevel.Critical);
+             Assert.True(read.Success(), path);
+             Assert.Equal(value, read.Result);
+         }
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs
+index cde20fb..128c8e3 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs
+@@ -75,7 +75,7 @@ public class ReviewerDepthRepro
+         var row = ValueData.NewDictionary();
+         row["Name"] = name;
+         root["items"] = new[] { row };
+-        var result = SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical).Signal;
++        var result = SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical);
+         Assert.False(result.Failure());
+         Assert.Single(Assert.IsAssignableFrom<IList>(result.Result));
+     }
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ReviewerRepros.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerRepros.cs
+index 726b57a..e6d7243 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ReviewerRepros.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerRepros.cs
+@@ -100,7 +100,7 @@ public class ReviewerRepros
+         var signal = Signal.Start("x");
+         signal.Result = new Payload { N = 1, Nested = new Child() };
+         var round = Signal.FromJson(signal.ToGraphJson());
+-        var read = SignalPath.Resolve(source: round, path: "@.Nested.Text", missingSeverity: SignalLevel.Critical).Signal;
++        var read = SignalPath.Resolve(source: round, path: "@.Nested.Text", missingSeverity: SignalLevel.Critical);
+         Assert.False(read.Failure());
+         Assert.Equal("ok", read.Result);
+     }
+@@ -113,11 +113,11 @@ public class ReviewerRepros
+             "{\"Child\":{\"Text\":\"ok\"},\"Values\":[7,false,null,\"text\"]}"
+         );
+         var round = Signal.FromJson(signal.ToGraphJson());
+-        Assert.Equal("ok", SignalPath.Resolve(source: round, path: "@.Child.Text", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(7L, SignalPath.Resolve(source: round, path: "@.Values.0", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal(false, SignalPath.Resolve(source: round, path: "@.Values.1", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Equal("text", SignalPath.Resolve(source: round, path: "@.Values.3", missingSeverity: SignalLevel.Critical).Signal.Result);
+-        Assert.Null(SignalPath.Resolve(source: round, path: "@.Values.2", defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal.Result);
++        Assert.Equal("ok", SignalPath.Resolve(source: round, path: "@.Child.Text", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(7L, SignalPath.Resolve(source: round, path: "@.Values.0", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal(false, SignalPath.Resolve(source: round, path: "@.Values.1", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Equal("text", SignalPath.Resolve(source: round, path: "@.Values.3", missingSeverity: SignalLevel.Critical).Result);
++        Assert.Null(SignalPath.Resolve(source: round, path: "@.Values.2", defaultValue: null, missingSeverity: SignalLevel.Critical).Result);
+     }
+ 
+     [Fact]
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/SignalLevelTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalLevelTests.cs
+index e25936c..8b8f6a9 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/SignalLevelTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalLevelTests.cs
+@@ -35,24 +35,24 @@ public class SignalLevelTests
+     [Fact]
+     public void EnumApiDefaultsAndRanksAreExplicit()
+     {
+-        Assert.Equal(new[] { "NotSpecified", "Unspecified", "Information", "Warning", "Critical" }, Enum.GetNames<SignalLevel>());
+-        Assert.Equal(new[] { 0, 1, 2, 3, 4 }, Enum.GetValues<SignalLevel>().Select(v => (int)v));
++        Assert.Equal(new[] { "Unspecified", "Information", "Warning", "Critical" }, Enum.GetNames<SignalLevel>());
++        Assert.Equal(new[] { 0, 1, 2, 3 }, Enum.GetValues<SignalLevel>().Select(v => (int)v));
+         ISignal signal = new Signal(); ISignalEntry entry = new SignalEntry();
+         Assert.Equal(SignalLevel.Information, signal.Level); Assert.Equal(SignalLevel.Information, entry.Level);
+         Assert.Equal(typeof(SignalLevel), typeof(ISignal).GetProperty("Level")!.PropertyType);
+         Assert.Equal(typeof(SignalLevel), typeof(ISignalEntry).GetProperty("Level")!.PropertyType);
+-        Assert.Equal(SignalLevel.NotSpecified, typeof(SignalPath).GetMethod("Resolve")!.GetParameters().Single(p => p.Name == "missingSeverity").DefaultValue);
+-        foreach (var level in Enum.GetValues<SignalLevel>().Skip(1))
++        Assert.Equal(SignalLevel.Unspecified, typeof(SignalPath).GetMethod("Resolve")!.GetParameters().Single(p => p.Name == "missingSeverity").DefaultValue);
++        foreach (var level in Enum.GetValues<SignalLevel>())
+         {
+             var value = new SignalEntry(new Signal(), level, "entry");
+-            Assert.Equal((int)level - 1, value.LevelValue);
++            Assert.Equal((int)level, value.LevelValue);
+             Assert.Equal(level, Severity.Validate(level));
+         }
+-        Assert.Equal(SignalLevel.NotSpecified, Severity.Validate(SignalLevel.NotSpecified));
++        Assert.Equal(SignalLevel.Unspecified, Severity.Validate(SignalLevel.Unspecified));
+     }
+ 
+     [Theory]
+-    [InlineData(0)]
++    [InlineData(4)]
+     [InlineData(-1)]
+     [InlineData(5)]
+     [InlineData(int.MaxValue)]
+@@ -160,25 +160,25 @@ public class SignalLevelTests
+             foreach (bool supplied in new[] { false, true })
+             {
+                 sink.Events.Clear();
+-                var result = SignalPath.Resolve(source: source, path: "Missing", defaultValue: supplied ? PathDefault.Supplied(false) : default, missingSeverity: SignalLevel.NotSpecified);
+-                Assert.Equal(supplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing, result.Status);
+-                Assert.Equal(supplied ? false : null, result.Value);
+-                Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
++                var result = SignalPath.Resolve(source: source, path: "Missing", defaultValue: supplied ? (object)false : null, missingSeverity: SignalLevel.Unspecified);
++                Assert.Equal(supplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing, result.PathOutcome!.ResolutionStatus);
++                Assert.Equal(supplied ? false : null, result.Result);
++                Assert.Equal(SignalLevel.Critical, Assert.Single(result.Entries).Level);
+                 Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events));
+             }
+             sink.Events.Clear();
+-            Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: source, path: "Null", missingSeverity: SignalLevel.NotSpecified).Status);
++            Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: source, path: "Null", missingSeverity: SignalLevel.Unspecified).PathOutcome!.ResolutionStatus);
+             Assert.Empty(sink.Events);
+-            Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: source, path: "Missing", missingSeverity: SignalLevel.NotSpecified).Status);
++            Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: source, path: "Missing", missingSeverity: SignalLevel.Unspecified).PathOutcome!.MutationStatus);
+             Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events));
+-            foreach (var level in Enum.GetValues<SignalLevel>().Skip(1))
++            foreach (var level in Enum.GetValues<SignalLevel>())
+             {
+                 sink.Events.Clear(); var missing = SignalPath.Remove(source: source, path: "Missing", missingSeverity: level);
+-                Assert.Equal(level, Assert.Single(missing.Signal.Entries).Level);
+-                Assert.Equal(level == SignalLevel.Critical ? LogLevel.Critical : level == SignalLevel.Warning ? LogLevel.Warning : LogLevel.Information, Assert.Single(sink.Events));
++                Assert.Equal(level == SignalLevel.Unspecified ? SignalLevel.Critical : level, Assert.Single(missing.Entries).Level);
++                Assert.Equal((level == SignalLevel.Critical || level == SignalLevel.Unspecified) ? LogLevel.Critical : level == SignalLevel.Warning ? LogLevel.Warning : LogLevel.Information, Assert.Single(sink.Events));
+             }
+-            sink.Events.Clear(); var malformed = SignalPath.Remove(source: source, path: "'bad", missingSeverity: SignalLevel.NotSpecified);
+-            Assert.Equal(SignalLevel.Critical, Assert.Single(malformed.Signal.Entries).Level); Assert.Single(sink.Events);
++            sink.Events.Clear(); var malformed = SignalPath.Remove(source: source, path: "'bad", missingSeverity: SignalLevel.Unspecified);
++            Assert.Equal(SignalLevel.Critical, Assert.Single(malformed.Entries).Level); Assert.Single(sink.Events);
+             sink.Events.Clear(); var signal = Signal.Start("unspecified").LogMessage(SignalLevel.Unspecified, "entry");
+             Assert.Equal(SignalLevel.Unspecified, Assert.Single(signal.Entries).Level); Assert.Equal(LogLevel.Information, Assert.Single(sink.Events));
+             var structured = new StructuredSink(); Signal.Logger = structured;
+@@ -195,46 +195,36 @@ public class SignalLevelTests
+         var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
+         try
+         {
+-            var source = ValueData.NewDictionary(); var fallback = supplied ? PathDefault.Supplied(false) : default;
++            var source = ValueData.NewDictionary(); object? fallback = supplied ? false : null;
+             var result = explicitSentinel
+-                ? SignalPath.Resolve(source: source, path: "Absent,Other", defaultValue: fallback, missingSeverity: SignalLevel.NotSpecified)
++                ? SignalPath.Resolve(source: source, path: "Absent,Other", defaultValue: fallback, missingSeverity: SignalLevel.Unspecified)
+                 : SignalPath.Resolve(source: source, path: "Absent,Other", defaultValue: fallback);
+-            Assert.Equal(supplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing, result.Status);
+-            Assert.Equal(supplied ? false : null, result.Value); Assert.Equal(result.Value, result.Signal.Result);
+-            var entry = Assert.Single(result.Signal.Entries); Assert.Equal(SignalLevel.Critical, entry.Level);
+-            Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events));
+-            var owner = Signal.Start("owner"); var carrier = Assert.Throws<PathOperationException>(() => result.GetValue(owner: owner));
+-            Assert.Same(result.Signal, carrier.Signal); Assert.True(owner.Failure()); Assert.Same(entry, Assert.Single(owner.Entries));
+-            Assert.True(PathOperationException.TryMerge(error: new Exception("wrapped", carrier), owner: owner));
+-            Assert.Same(entry, Assert.Single(owner.Entries)); Assert.Single(sink.Events);
+-            Assert.Same(result.Signal, Assert.Throws<PathOperationException>(() => result.GetValueOrThrow()).Signal);
+-            sink.Events.Clear(); owner = Signal.Start("remove-owner");
+-            var removed = explicitSentinel
+-                ? SignalPath.Remove(source: source, path: "Absent.Child", missingSeverity: SignalLevel.NotSpecified)
++            Assert.Equal(supplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing, result.PathOutcome!.ResolutionStatus);
++            Assert.Equal(fallback, result.Result); var entry = Assert.Single(result.Entries);
++            var owner = Signal.Start("owner"); owner.MergeSignal(result).MergeSignal(result);
++            Assert.True(owner.Failure()); Assert.Same(entry, Assert.Single(owner.Entries)); Assert.Single(sink.Events);
++            sink.Events.Clear(); var removed = explicitSentinel
++                ? SignalPath.Remove(source: source, path: "Absent.Child", missingSeverity: SignalLevel.Unspecified)
+                 : SignalPath.Remove(source: source, path: "Absent.Child");
+-            Assert.Equal(PathMutationStatus.UnchangedMissing, removed.Status); Assert.False(removed.Changed);
+-            entry = Assert.Single(removed.Signal.Entries); Assert.Equal(SignalLevel.Critical, entry.Level);
+-            carrier = Assert.Throws<PathOperationException>(() => removed.EnsureSuccess(owner: owner));
+-            Assert.Same(removed.Signal, carrier.Signal); Assert.True(owner.Failure());
+-            carrier.MergeInto(owner: owner); Assert.Same(entry, Assert.Single(owner.Entries));
++            Assert.Equal(PathMutationStatus.UnchangedMissing, removed.PathOutcome!.MutationStatus);
++            Assert.False(removed.PathOutcome.Changed!.Value); Assert.Equal(SignalLevel.Critical, Assert.Single(removed.Entries).Level);
+             Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events)); Assert.Empty(source);
+         }
+         finally { Signal.Logger = previous; }
+     }
+ 
+     [Theory]
+-    [InlineData(SignalLevel.Unspecified)] [InlineData(SignalLevel.Information)] [InlineData(SignalLevel.Warning)]
++    [InlineData(SignalLevel.Information)] [InlineData(SignalLevel.Warning)]
+     public void ExplicitNoncriticalRemovalRetainsDiagnosticAndContinues(SignalLevel level)
+     {
+         var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
+         try
+         {
+             var result = SignalPath.Remove(source: ValueData.NewDictionary(), path: "Absent", missingSeverity: level);
+-            var owner = Signal.Start("owner"); Assert.Same(result, result.EnsureSuccess(owner: owner));
+-            Assert.False(owner.Failure()); Assert.False(result.Changed);
++            var owner = Signal.Start("owner"); owner.MergeSignal(result);
++            Assert.False(owner.Failure()); Assert.False(result.PathOutcome!.Changed!.Value);
+             Assert.Equal(level, Assert.Single(owner.Entries).Level);
+-            var carrier = Assert.Throws<PathOperationException>(() => result.EnsureSuccessOrThrow());
+-            carrier.MergeInto(owner: owner); Assert.Single(owner.Entries); Assert.Single(sink.Events);
++            owner.MergeSignal(result); Assert.Single(owner.Entries); Assert.Single(sink.Events);
+         }
+         finally { Signal.Logger = previous; }
+     }
+@@ -246,9 +236,9 @@ public class SignalLevelTests
+         try
+         {
+             var root = ValueData.Dictionary("Map", ValueData.NewDictionary());
+-            Assert.True(SignalPath.Set(source: root, path: "A", value: 1).Changed);
+-            Assert.True(SignalPath.Append(source: root, path: "Map", value: ValueData.Dictionary("B", 2)).Changed);
+-            Assert.True(SignalPath.Move(source: root, sourcePath: "A", destinationPath: "C").Changed);
++            Assert.True(SignalPath.Set(source: root, path: "A", value: 1).PathOutcome!.Changed!.Value);
++            Assert.True(SignalPath.Append(source: root, path: "Map", value: ValueData.Dictionary("B", 2)).PathOutcome!.Changed!.Value);
++            Assert.True(SignalPath.Move(source: root, sourcePath: "A", destinationPath: "C").PathOutcome!.Changed!.Value);
+             var removed = Mutations.RemovePathFromDictionary(root, "Absent");
+             Assert.False(removed.Failure()); Assert.Empty(removed.Entries); Assert.Empty(sink.Events);
+         }
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/tools/Test-IDictionaryNativePowerShell.ps1 b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1
+index 005948c..92a8a36 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/tools/Test-IDictionaryNativePowerShell.ps1
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1
+@@ -19,21 +19,22 @@ Check 'GenericAppend' {$target=Generic;$marker=[object]::new();$incoming=Generic
+ Check 'ActualFailureRollback' {$d=Generic;$marker=[object]::new();$d.Add('Keep',$marker);$bad=[SignalGraph.Mutations]::AddPathToDictionary($d,'new.parent',1,'Unsupported');Need ($bad.Failure()-and@($bad.Entries|Where-Object{$_.Exception-is[ArgumentException]-and$_.Message.Contains('AddStyle')}).Count-gt0) 'Expected style failure reached';Need ($d.get_Count()-eq1-and[object]::ReferenceEquals($d['Keep'],$marker)-and-not$d.ContainsKey('new')) 'Rollback retains original root/ref'}
+ Check 'ExplicitSignalPathFacade' {
+  $d=Generic
+- $required=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',[SignalGraph.PathDefault]::Supplied($false),[SignalGraph.SignalLevel]::NotSpecified,$null)
+- Need ($required.Status.ToString()-ceq'Defaulted'-and$required.Value-is[bool]-and-not$required.Value-and$required.Signal.Entries.Count-eq1-and$required.Signal.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Critical explicit sentinel default'
++ $required=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',$false,[SignalGraph.SignalLevel]::Unspecified,$null)
++ Need ($required.PathOutcome.ResolutionStatus.ToString()-ceq'Defaulted'-and$required.Result-is[bool]-and-not$required.Result-and$required.Entries.Count-eq1-and$required.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Critical explicit sentinel default'
+  $owner=[SignalGraph.Signal]::Start('optional-control')
+- $optional=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',[SignalGraph.PathDefault]::Supplied($false),[SignalGraph.SignalLevel]::Information,$null)
+- Need (-not$optional.GetValue($owner)-and-not$owner.Failure()-and$owner.Entries.Count-eq1-and[object]::ReferenceEquals($optional.Signal.Entries[0],$owner.Entries[0])) 'Established optional-false owner continuation'
++ $optional=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',$false,[SignalGraph.SignalLevel]::Information,$null)
++ $owner.MergeSignal($optional)|Out-Null
++ Need (-not$optional.Result-and-not$owner.Failure()-and$owner.Entries.Count-eq1-and[object]::ReferenceEquals($optional.Entries[0],$owner.Entries[0])) 'Established optional-false owner continuation'
+  $set=[SignalGraph.SignalPath]::Set($d,'Config.Flag',$false,$false,$true,$null)
+- Need ($set.Status.ToString()-ceq'Added'-and$set.Changed) 'Set creates parents'
++ Need ($set.PathOutcome.MutationStatus.ToString()-ceq'Added'-and$set.PathOutcome.Changed) 'Set creates parents'
+  $conflict=[SignalGraph.SignalPath]::Set($d,'Config.Flag',1,$true,$true,$null)
+- Need ($conflict.Status.ToString()-ceq'Conflict'-and-not$conflict.Changed) 'Insert only conflict'
++ Need ($conflict.PathOutcome.MutationStatus.ToString()-ceq'Conflict'-and-not$conflict.PathOutcome.Changed) 'Insert only conflict'
+  $overlay=Generic;$overlay.Add('Other',7)
+- Need ([SignalGraph.SignalPath]::Append($d,'Config',$overlay,$null).Status.ToString()-ceq'Appended') 'Append binding'
+- Need ([SignalGraph.SignalPath]::Move($d,'Config.Other','Moved',$null).Status.ToString()-ceq'Moved') 'Move binding'
+- Need ([SignalGraph.SignalPath]::Remove($d,'Moved',[SignalGraph.SignalLevel]::NotSpecified,$null).Status.ToString()-ceq'Removed') 'Remove binding'
+- $missing=[SignalGraph.SignalPath]::Remove($d,'Absent.Child',[SignalGraph.SignalLevel]::NotSpecified,$null)
+- Need ($missing.Status.ToString()-ceq'UnchangedMissing'-and-not$missing.Changed-and$missing.Signal.Entries.Count-eq1-and$missing.Signal.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Missing remove binding and policy'
++ Need ([SignalGraph.SignalPath]::Append($d,'Config',$overlay,$null).PathOutcome.MutationStatus.ToString()-ceq'Appended') 'Append binding'
++ Need ([SignalGraph.SignalPath]::Move($d,'Config.Other','Moved',$null).PathOutcome.MutationStatus.ToString()-ceq'Moved') 'Move binding'
++ Need ([SignalGraph.SignalPath]::Remove($d,'Moved',[SignalGraph.SignalLevel]::Unspecified,$null).PathOutcome.MutationStatus.ToString()-ceq'Removed') 'Remove binding'
++ $missing=[SignalGraph.SignalPath]::Remove($d,'Absent.Child',[SignalGraph.SignalLevel]::Unspecified,$null)
++ Need ($missing.PathOutcome.MutationStatus.ToString()-ceq'UnchangedMissing'-and-not$missing.PathOutcome.Changed-and$missing.Entries.Count-eq1-and$missing.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Missing remove binding and policy'
+ }
+ Check 'ReplacementFamilyIdentity' {$a=[SignalGraph.Signal].Assembly;Need ((Get-FileHash -LiteralPath $a.Location).Hash-ceq$ExpectedHash-and$a.GetName().Version.ToString()-ceq'3.0.0.0') 'Actual replacement/family';Need (@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-ceq'SignalGraph'}).Count-eq1) 'Single SignalGraph family'}
+ $assemblies=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-in@('SignalGraph','Newtonsoft.Json','Microsoft.Extensions.Logging.Abstractions')}|ForEach-Object{@{Identity=$_.FullName;Path=$_.Location;Sha256=$(if($_.Location){(Get-FileHash -LiteralPath $_.Location).Hash}else{$null});ALC=[Runtime.Loader.AssemblyLoadContext]::GetLoadContext($_).Name}})
+diff --git a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/tools/Test-Package.ps1 b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-Package.ps1
+index 50a7546..bd93958 100644
+--- a/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/tools/Test-Package.ps1
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-Package.ps1
+@@ -50,12 +50,12 @@ static class Probe
+             if (inputs.TryGetValue("--expected-new-hash", out var expected)) Need(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(sg.Location))) == expected, "Actual NuGet-resolved replacement hash");
+             Need(sg.GetName().Version?.ToString() == "3.0.0.0", "One ABI family");
+             var canonical = Signal.Start("canonical"); Need(ReferenceEquals(canonical, canonical.LogInformation("works", null)), "logger identity");
+-            var root = Signal.Start("root"); Good(Mutations.AddPathToDictionary(root, "*.#.child.@.value", 42)); Need(Equals(SignalPath.Resolve(source: root, path: "*.#.child.@.value").Signal.Result, 42), "path");
++            var root = Signal.Start("root"); Good(Mutations.AddPathToDictionary(root, "*.#.child.@.value", 42)); Need(Equals(SignalPath.Resolve(source: root, path: "*.#.child.@.value").Result, 42), "path");
+             Need(Signal.FromJson(root.ToGraphJson()).Pointer is Graph, "original graph roundtrip"); checks.Add(new { Id = "OriginalPackageSmoke", Pass = true });
+             var filter = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase) { ["Name"] = "Owned" }; var session = Signal.Start("session"); session.CreateGraph(); session.SetResult(new Dictionary<string, object> { ["Id"] = "owned" });
+             var sent = Signal.Start("sent"); sent.SetJacketResult(filter); Good(Mutations.AddPathToDictionary(sent, "*.#.Data", filter)); Good(Mutations.AddPathToDictionary(session, "*.#.Data", filter)); Good(Mutations.AddPathToDictionary(sent, "*.#.Session", session));
+             var graph = (Graph)sent.GetPointer(); Need(ReferenceEquals(graph.Grid["Session"], session) && ReferenceEquals(((Signal)graph.Grid["Data"]).GetResult(), filter) && ReferenceEquals(((Signal)((Graph)session.GetPointer()).Grid["Data"]).GetResult(), filter), "generic W4 reference route"); checks.Add(new { Id = "GenericLiveReferences", Pass = true });
+-            IDictionary quoted = new Dictionary<string, object>(); Good(Mutations.AddPathToDictionary(quoted, "\"Parent.Key\".\"Child.Key\"", false)); Need(Equals(SignalPath.Resolve(source: quoted, path: "\"Parent.Key\".\"Child.Key\"").Signal.Result, false), "inherited quoted false"); checks.Add(new { Id = "InheritedQuotedWrite", Pass = true });
++            IDictionary quoted = new Dictionary<string, object>(); Good(Mutations.AddPathToDictionary(quoted, "\"Parent.Key\".\"Child.Key\"", false)); Need(Equals(SignalPath.Resolve(source: quoted, path: "\"Parent.Key\".\"Child.Key\"").Result, false), "inherited quoted false"); checks.Add(new { Id = "InheritedQuotedWrite", Pass = true });
+             int abiRows = 0;
+             if (inputs.TryGetValue("--historical85339", out var baseline))
+             {
+diff --git a/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs b/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs
+new file mode 100644
+--- /dev/null
++++ b/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs
+@@ -0,0 +1,116 @@
++using System.Collections;
++using Microsoft.Extensions.Logging;
++using Newtonsoft.Json;
++using SignalGraph;
++
++namespace SignalGraph.Tests;
++
++[Collection("Path logger")]
++public class CanonicalSignalReturnTests
++{
++    sealed class Sink : ILogger
++    {
++        public int Count;
++        public IDisposable? BeginScope<TState>(TState value) where TState : notnull => null;
++        public bool IsEnabled(LogLevel level) => true;
++        public void Log<TState>(LogLevel level, EventId id, TState value, Exception? error, Func<TState, Exception?, string> format) => Count++;
++    }
++    sealed class EqualEntry : SignalEntry
++    {
++        public override bool Equals(object? obj) => obj is EqualEntry;
++        public override int GetHashCode() => 1;
++    }
++    sealed class CountedItem
++    {
++        public int Reads;
++        public string Name { get { Reads++; return "later"; } }
++    }
++
++    [Fact]
++    public void PublicContractIsCanonicalAndAttachmentIsReadOnlyRuntimeData()
++    {
++        foreach (var name in new[] { "Resolve", "Set", "Remove", "Append", "Move" })
++            Assert.Equal(typeof(Signal), typeof(SignalPath).GetMethod(name)!.ReturnType);
++        foreach (var name in new[] { "PathDefault", "PathResolution", "PathMutation", "PathOperationException" })
++            Assert.Null(typeof(Signal).Assembly.GetType("SignalGraph." + name));
++        var property = typeof(Signal).GetProperty("PathOutcome")!;
++        Assert.Null(property.SetMethod);
++        Assert.NotNull(property.GetCustomAttributes(typeof(JsonIgnoreAttribute), true).Single());
++        Assert.Null(typeof(ISignal).GetProperty("PathOutcome"));
++        Assert.All(typeof(PathOutcomeData).GetProperties(), p => Assert.Null(p.SetMethod));
++        Assert.Null(Signal.Start("ordinary").PathOutcome);
++    }
++
++    [Fact]
++    public void NullIsNoDefaultWhileFalseZeroAndEmptyDefaultsRetainTheirIdentity()
++    {
++        var source = ValueData.Dictionary("Null", null);
++        foreach (var fallback in new object?[] { null, false, 0, "", Array.Empty<object>() })
++        {
++            var absent = SignalPath.Resolve(source, "Absent", defaultValue: fallback, missingSeverity: SignalLevel.Information);
++            Assert.Equal(fallback == null ? PathResolutionStatus.Missing : PathResolutionStatus.Defaulted, absent.PathOutcome!.ResolutionStatus);
++            Assert.Same(fallback, absent.Result);
++            Assert.Null(absent.PathOutcome.MutationStatus); Assert.Null(absent.PathOutcome.Changed);
++            var present = SignalPath.Resolve(source, "Null,Absent", defaultValue: fallback);
++            Assert.Equal(PathResolutionStatus.Found, present.PathOutcome!.ResolutionStatus);
++            Assert.Null(present.Result); Assert.Empty(present.Entries);
++        }
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source, "Absent").PathOutcome!.ResolutionStatus);
++    }
++
++    [Fact]
++    public void OriginalEntriesSurviveRepeatedAndDiamondMergeWithoutLoggingAgain()
++    {
++        var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
++        try
++        {
++            var context = new object(); var failure = new InvalidOperationException("original");
++            var child = Signal.Start("child", context).LogCritical("original", new[] { "tag" }, failure);
++            var entry = Assert.Single(child.Entries);
++            var left = Signal.Start("left").MergeSignal(child);
++            var right = Signal.Start("right").MergeSignal(child);
++            var outer = Signal.Start("outer").MergeSignal(left, right, child).MergeSignal(child);
++            Assert.Same(entry, Assert.Single(outer.Entries)); Assert.Same(child, entry.Signal);
++            Assert.Same(context, entry.Signal.ReversePointer); Assert.Same(failure, entry.Exception);
++            Assert.Equal(1, sink.Count); Assert.True(outer.Failure());
++            var path = SignalPath.Resolve(ValueData.NewDictionary(), "Missing", missingSeverity: SignalLevel.Information);
++            outer.MergeSignal(path); Assert.Null(outer.PathOutcome); Assert.Null(outer.Result);
++        }
++        finally { Signal.Logger = previous; }
++    }
++
++    [Fact]
++    public void EqualButDistinctEntriesAreBothRetained()
++    {
++        var child = Signal.Start("child");
++        var first = new EqualEntry { Signal = child, Message = "same" };
++        var second = new EqualEntry { Signal = child, Message = "same" };
++        child.Entries.Add(first); child.Entries.Add(second);
++        var owner = Signal.Start("owner").MergeSignal(child).MergeSignal(child);
++        Assert.Equal(2, owner.Entries.Count); Assert.Same(first, owner.Entries[0]); Assert.Same(second, owner.Entries[1]);
++    }
++
++    [Fact]
++    public void FailedRequiredGraphLookupStopsBeforeLaterNodeGetter()
++    {
++        var later = new CountedItem(); var item = Signal.Start("item");
++        item.Result = new object[] { ValueData.NewDictionary(), later };
++        var result = GraphUtilities.ResolveGraphForJsonArray(Signal.Start("conduction"), ValueData.Dictionary("NamePath", "Name"), item, "@");
++        Assert.True(result.Failure()); Assert.Null(result.Result); Assert.Equal(0, later.Reads);
++        Assert.Equal("SignalPath.Resolve", Assert.Single(result.Entries).Signal.Name);
++    }
++
++    [Fact]
++    public void OutcomeIsOmittedFromSupportedProjectionsAndNotInherited()
++    {
++        var path = SignalPath.Resolve(ValueData.Dictionary("Value", false), "Value");
++        Assert.DoesNotContain("PathOutcome", path.ToJson(), StringComparison.OrdinalIgnoreCase);
++        Assert.DoesNotContain("PathOutcome", path.ToGraphJson(), StringComparison.OrdinalIgnoreCase);
++        Assert.Null(Signal.FromJson(path.ToJson()).PathOutcome);
++        Assert.Null(Signal.Start("parent").MergeSignal(path).PathOutcome);
++        var source = ValueData.NewDictionary(); var mutation = SignalPath.Set(source, "Value", null);
++        Assert.Same(source, mutation.Result); Assert.Equal(PathMutationStatus.Added, mutation.PathOutcome!.MutationStatus);
++        Assert.True(mutation.PathOutcome.Changed); Assert.Null(mutation.PathOutcome.ResolutionStatus);
++        Assert.Empty(mutation.PathOutcome.MissingFilterArrays);
++    }
++}

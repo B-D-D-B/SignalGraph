@@ -1,0 +1,22 @@
+[
+  {
+    "path": "MIGRATION_3.0.md",
+    "actualSha256": "4FE4B1E1CAFAD4E7BD5C5BD91F91941B49B25649BB0352C1C141DF9CB25525A7",
+    "proposedSha256": "D145CCF53A1F1B13FF0F6C442232177EDDCE7CD0FE3FA86080AC56235379547B",
+    "actualBytes": 32390,
+    "proposedBytes": 32084,
+    "equalIgnoringCR": true,
+    "actualCR": 307,
+    "proposedCR": 1
+  },
+  {
+    "path": "Src/CSharp/Readme.md",
+    "actualSha256": "FAD5A44FAC86FFE318BED2AAE367E67F76CFDEAA300A090DC78B26C10FFAF16A",
+    "proposedSha256": "A9C3FC8A18779228326AA820E6F702D18A37A73E59860A06C32CA878A852C4A8",
+    "actualBytes": 21122,
+    "proposedBytes": 20948,
+    "equalIgnoringCR": true,
+    "actualCR": 176,
+    "proposedCR": 2
+  }
+]

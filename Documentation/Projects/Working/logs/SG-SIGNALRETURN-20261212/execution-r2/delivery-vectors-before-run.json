@@ -1,0 +1,10 @@
+[
+  {
+    "label": "native-binder",
+    "cmd": "pwsh -NoProfile -File Tests/tools/Test-IDictionaryNativePowerShell.ps1 -AssemblyPath artifacts/SG-SIGNALRETURN-20261212/producer-r2/extracted/lib/netstandard2.0/SignalGraph.dll -ExpectedHash 431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946 -OutputRoot Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell.log;$code=$LASTEXITCODE;Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell.log -Tail 6;exit $code"
+  },
+  {
+    "label": "fresh-package",
+    "cmd": "$ErrorActionPreference='Stop';$root='Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-consumer';& pwsh -NoProfile -File Tests/tools/Test-Package.ps1 -PackageDirectory artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages -PackageVersion 3.0.1-signalreturn.20261212.2 -WorkRoot $root -PrepareOnly *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-prepare.log;if($LASTEXITCODE){throw 'Prepare failed'};& dotnet restore \"$root/Smoke.csproj\" --configfile \"$root/NuGet.Config\" --packages \"$root/packages\" -p:NuGetAudit=false *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-restore.log;if($LASTEXITCODE){throw 'Restore failed'};& dotnet run --project \"$root/Smoke.csproj\" -c Release --no-restore -p:UseSharedCompilation=false -- --expected-new-hash 431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946 --output \"$root/result.json\" *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-run.log;$code=$LASTEXITCODE;Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-run.log -Tail 7;exit $code"
+  }
+]

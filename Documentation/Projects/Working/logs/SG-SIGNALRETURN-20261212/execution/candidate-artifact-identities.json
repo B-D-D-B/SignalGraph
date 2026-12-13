@@ -1,0 +1,18 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-signalreturn.20261212.1.nupkg",
+    "sha256": "E1A0D958BC609C5B0C12CD1E3EDF5CC7B2998CBF1AC0DE8111A17834F0086D96"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-signalreturn.20261212.1.snupkg",
+    "sha256": "E8509F99F2009D4FF4C1E05BDA7F9C7B9E56F7BF8544961424F8421C7CB908AE"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer/extracted/lib/netstandard2.0/SignalGraph.dll",
+    "sha256": "BA627559C9CEA64DFF9344F6AF1DBBFF025730433EC980C6611ABDF8310F7BF9"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer/extracted-symbols/lib/netstandard2.0/SignalGraph.pdb",
+    "sha256": "F56389F941732DD851EA48175667899F7141C2CEF4F1865A506F5BC67FE08A15"
+  }
+]

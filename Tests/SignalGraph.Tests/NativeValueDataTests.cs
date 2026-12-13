@@ -59,6 +59,6 @@ public class NativeValueDataTests
         var prior = CultureInfo.CurrentCulture;
         try { CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR"); Assert.Equal("1.5", ValueData.Text(1.5m)); }
         finally { CultureInfo.CurrentCulture = prior; }
-        Assert.Equal("fallback", ValueData.String(ValueData.Dictionary("Null", null!), "Null", "fallback"));
+        Assert.Equal("fallback", ValueData.Text(SignalPath.Resolve(source: ValueData.Dictionary("Null", null!), path: "Null").Result ?? "fallback"));
     }
 }

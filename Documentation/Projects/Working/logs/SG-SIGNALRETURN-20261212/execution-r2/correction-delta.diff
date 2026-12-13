@@ -1,0 +1,126 @@
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/GraphUtilities.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs
+index 27f20a3..0cc07ea 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/GraphUtilities.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs
+@@ -264,6 +264,8 @@ namespace SignalGraph
+                     op.MergeSignal(identifier);
+                     if (identifier.Failure()) return op;
+                     string id = Convert.ToString(identifier.Result);
++                    if (string.IsNullOrWhiteSpace(id))
++                        return op.LogCritical("Missing identifier.");
+                     string parentPath = Text(parentPlan, "TargetWirePath");
+                     string basePath =
+                         (string.IsNullOrWhiteSpace(parentPath) ? "" : parentPath + ".")
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs
+index 98d296f..6c21fcb 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs
+@@ -25,6 +25,47 @@ public class CanonicalSignalReturnTests
+         public int Reads;
+         public string Name { get { Reads++; return "later"; } }
+     }
++    sealed class InjectionParentPlan
++    {
++        public int Reads;
++        public string TargetWirePath { get { Reads++; return ""; } }
++    }
++    sealed class InjectionTarget
++    {
++        public int Reads;
++        public Graph Graph = new Graph();
++        public Graph Pointer { get { Reads++; return Graph; } }
++    }
++
++    [Theory]
++    [InlineData(null)] [InlineData("")] [InlineData(" ")]
++    public void InjectionRejectsBlankIdentifierBeforeParentOrTargetRead(string? id)
++    {
++        var parentPlan = new InjectionParentPlan(); var target = new InjectionTarget();
++        target.Graph.Grid[""] = Signal.Start("empty-key-target");
++        var plan = ValueData.Dictionary("TargetWirePath", "Value", "TargetIdentifierWirePath", "Id");
++        var result = GraphUtilities.ResolveGraphPlanInjectionContext(parentPlan, plan, Array.Empty<object>(),
++            Signal.Start("context"), target, ValueData.Dictionary("Id", id));
++        Assert.True(result.Failure()); Assert.Null(result.Result);
++        var entry = Assert.Single(result.Entries);
++        Assert.Same(result, entry.Signal); Assert.Equal("Missing identifier.", entry.Message);
++        Assert.Equal(SignalLevel.Critical, entry.Level);
++        Assert.Equal(0, parentPlan.Reads); Assert.Equal(0, target.Reads);
++    }
++
++    [Fact]
++    public void InjectionValidIdentifierRetainsTargetAndPath()
++    {
++        var parentPlan = new InjectionParentPlan(); var target = new InjectionTarget();
++        var node = Signal.Start("valid-target"); target.Graph.Grid["valid"] = node;
++        var result = GraphUtilities.ResolveGraphPlanInjectionContext(parentPlan,
++            ValueData.Dictionary("TargetWirePath", "Value", "TargetIdentifierWirePath", "Id"),
++            Array.Empty<object>(), Signal.Start("context"), target, ValueData.Dictionary("Id", "valid"));
++        Assert.False(result.Failure()); Assert.Empty(result.Entries);
++        var context = Assert.IsType<InjectionContext>(result.Result);
++        Assert.Same(node, context.TargetSignal); Assert.Equal("*.#.'valid'.Value", context.FullTargetPath);
++        Assert.Equal(1, parentPlan.Reads); Assert.Equal(1, target.Reads);
++    }
+ 
+     [Fact]
+     public void PublicContractIsCanonicalAndAttachmentIsReadOnlyRuntimeData()
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/SignalGraph.csproj b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj
+index d2d6b2b..720a04d 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/SignalGraph.csproj
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj
+@@ -8,7 +8,7 @@
+ 		<Authors>Silicon Dream Artists</Authors>
+ 		<Company>BDDB LLC</Company>
+ 		<Copyright>Copyright (c) Silicon Dream Artists. Current copyright holder: BDDB LLC.</Copyright>
+-		<Version>3.0.1-signalreturn.20261212.1</Version>
++		<Version>3.0.1-signalreturn.20261212.2</Version>
+ 		<AssemblyVersion>3.0.0.0</AssemblyVersion>
+ 		<FileVersion>3.0.1.0</FileVersion>
+ 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/README.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/README.md
+index 190063f..c8c4d6b 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/README.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/README.md
+@@ -2,7 +2,7 @@
+ 
+ ## Canonical Signal returns — 2026-12-12
+ 
+-Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.1**, from `artifacts/SG-SIGNALRETURN-20261212/producer/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
++Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.2**, from `artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
+ 
+ All five `SignalPath.Resolve/Set/Remove/Append/Move` methods return canonical `Signal` directly. Resolve.Result is the raw value; successful mutation Result retains source identity. Merge the returned Signal into the enclosing operation, check failure before dependent reads/writes/dispatch, then consume Result. Original entry/origin/exception/context references merge once without a second logger event; equal-text distinct entries remain distinct. Parent merge does not inherit child Result or PathOutcome. Only the actual execution edge applies terminal Critical policy.
+ 
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/Readme.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md
+index ca9ad18..e95f6a0 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/Readme.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md
+@@ -2,7 +2,7 @@
+ 
+ ## Canonical Signal returns — 2026-12-12
+ 
+-Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.1**, from `artifacts/SG-SIGNALRETURN-20261212/producer/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
++Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.2**, from `artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
+ 
+ All five `SignalPath.Resolve/Set/Remove/Append/Move` methods return canonical `Signal` directly. Resolve.Result is the raw value; successful mutation Result retains source identity. Merge the returned Signal into the enclosing operation, check failure before dependent reads/writes/dispatch, then consume Result. Original entry/origin/exception/context references merge once without a second logger event; equal-text distinct entries remain distinct. Parent merge does not inherit child Result or PathOutcome. Only the actual execution edge applies terminal Critical policy.
+ 
+@@ -38,7 +38,7 @@ SignalGraph carries execution results, structured entries and graph references i
+ Run from the directory containing the consuming .csproj for this local candidate:
+ 
+ ```shell
+-dotnet add package SovereignTrust.SignalGraph --version 3.0.1-signalreturn.20261212.1 --source "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer/final-packages"
++dotnet add package SovereignTrust.SignalGraph --version 3.0.1-signalreturn.20261212.2 --source "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages"
+ ```
+ 
+ ```csharp
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/MIGRATION_3.0.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md
+index 02a5461..93d8b95 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/MIGRATION_3.0.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md
+@@ -2,7 +2,7 @@
+ 
+ ## Canonical Signal returns — 2026-12-12
+ 
+-Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.1**, from `artifacts/SG-SIGNALRETURN-20261212/producer/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
++Current local candidate: **SovereignTrust.SignalGraph 3.0.1-signalreturn.20261212.2**, from `artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages`; exact immutable package/DLL/PDB identities and review state are in the owner Working handoff. This breaking API requires rebuilding every consumer even though AssemblyVersion remains 3.0.0.0. Older dated candidate/API examples below are historical and superseded by this section; accepted archive bytes remain unchanged. No publication or downstream acceptance is implied.
+ 
+ All five `SignalPath.Resolve/Set/Remove/Append/Move` methods return canonical `Signal` directly. Resolve.Result is the raw value; successful mutation Result retains source identity. Merge the returned Signal into the enclosing operation, check failure before dependent reads/writes/dispatch, then consume Result. Original entry/origin/exception/context references merge once without a second logger event; equal-text distinct entries remain distinct. Parent merge does not inherit child Result or PathOutcome. Only the actual execution edge applies terminal Critical policy.
+ 

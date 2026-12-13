@@ -1,0 +1,68 @@
+{
+  "Function": "SG-LEVEL-PRODUCER-01",
+  "Parent": "SG-LEVEL-01",
+  "Gate": "Independent local R1-R8 pending",
+  "Plan": "Documentation/Projects/Working/logs/SG-LEVEL-20261209/plan-r1-frozen.md",
+  "PlanSha256": "130C528FE5E587A0B23D6943A1DDD163A52BB01F72E9B8E0711BF416D8A0D6DA",
+  "SourceManifest": "source-manifest-final.json",
+  "SourceManifestSha256": "920A6D6AD5770AD74076A25A806295F816087C94DD0E356FA2088145F72C5E06",
+  "Delta": "producer-delta-final.diff",
+  "DeltaSha256": "C63909D9DC3160B334A42D86C8E3115976E4FA06E0BB2968527BBE8114FB4F3D",
+  "Artifacts": [
+    {
+      "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\final-packages\\SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.nupkg",
+      "Hash": "422860F0BF5666548D70FD47AE22B0D1EAEC7A4F2156CF765A8415D835A23D07"
+    },
+    {
+      "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\final-packages\\SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.snupkg",
+      "Hash": "EE5D4336B688F2D79BD32D3B1E73344266BE98AB5605CBBF0B2CC311FCE3F490"
+    },
+    {
+      "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\extracted\\lib\\netstandard2.0\\SignalGraph.dll",
+      "Hash": "C2920D1AE0CBD134A458102516289EC69B6DF5EA228316DC0A463CB648324740"
+    },
+    {
+      "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\extracted-symbols\\lib\\netstandard2.0\\SignalGraph.pdb",
+      "Hash": "7402861A7E263A06A466E8946EF6EECF337829729C228A2C5822F23AE356B074"
+    }
+  ],
+  "Checks": [
+    {
+      "Id": "ReleaseBuild",
+      "Fail": 0,
+      "Total": 1,
+      "Evidence": "build.log",
+      "Pass": 1
+    },
+    {
+      "Id": "NativeTests",
+      "Fail": 0,
+      "Total": 204,
+      "Evidence": "test-final.log;test-results/producer.trx",
+      "Pass": 204
+    },
+    {
+      "Id": "FreshPackageConsumer",
+      "Fail": 0,
+      "Total": 3,
+      "Evidence": "package-smoke.log",
+      "Pass": 3
+    },
+    {
+      "Id": "FreshExtractedDllNativePowerShell",
+      "Fail": 0,
+      "Total": 7,
+      "Evidence": "native-ps/result.json",
+      "Pass": 7
+    },
+    {
+      "Id": "DiffCheck",
+      "Exit": 0,
+      "Evidence": "diff-check-final.exit;diff-check-final.txt"
+    }
+  ],
+  "IdentityClosure": "tested-dll-identities.json",
+  "PreservedAcceptedDot3": "accepted-dot3-preserved.json",
+  "Failures": "test-1.log and test-2.log old string compile sites; test-3.log new test syntax; test-4.log new test graph-reader/parallel collection assertions; corrected test-5.log and test-final.log",
+  "Limitations": "No other-owner builds, downstream runtime, providers, media, publication or independent acceptance performed."
+}

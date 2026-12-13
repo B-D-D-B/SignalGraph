@@ -1,0 +1,18 @@
+[
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\final-packages\\SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.nupkg",
+    "Hash": "422860F0BF5666548D70FD47AE22B0D1EAEC7A4F2156CF765A8415D835A23D07"
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\final-packages\\SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.snupkg",
+    "Hash": "EE5D4336B688F2D79BD32D3B1E73344266BE98AB5605CBBF0B2CC311FCE3F490"
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\extracted\\lib\\netstandard2.0\\SignalGraph.dll",
+    "Hash": "C2920D1AE0CBD134A458102516289EC69B6DF5EA228316DC0A463CB648324740"
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-LEVEL-20261209\\producer\\extracted-symbols\\lib\\netstandard2.0\\SignalGraph.pdb",
+    "Hash": "7402861A7E263A06A466E8946EF6EECF337829729C228A2C5822F23AE356B074"
+  }
+]

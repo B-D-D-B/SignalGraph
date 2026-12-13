@@ -1,0 +1,5 @@
+[
+  "dotnet test Release GeneratePackageOnBuild=false affected filter -> producer-affected-final.trx",
+  "pwsh Test-IDictionaryNativePowerShell.ps1 exact extracted DLL BA627559C9CEA64DFF9344F6AF1DBBFF025730433EC980C6611ABDF8310F7BF9 -> execution/powershell",
+  "pwsh Test-Package.ps1 PrepareOnly exact version/new execution/package-consumer; dotnet restore exact config/packages; dotnet run --no-restore UseSharedCompilation=false --expected-new-hash exact DLL --output result.json"
+]

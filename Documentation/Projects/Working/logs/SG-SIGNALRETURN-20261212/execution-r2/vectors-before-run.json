@@ -1,0 +1,10 @@
+[
+  {
+    "label": "selected-native",
+    "cmd": "dotnet test Tests/SignalGraph.Tests/SignalGraph.Tests.csproj -c Release --no-build --no-restore -p:GeneratePackageOnBuild=false --filter 'FullyQualifiedName~CanonicalSignalReturnTests|FullyQualifiedName~NativeValuePathTests|FullyQualifiedName~QuotedWritePathTests|FullyQualifiedName~IDictionaryMutationTests|FullyQualifiedName~SignalLevelTests' --logger 'trx;LogFileName=producer-affected-final.trx' --results-directory Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2 *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/tests-final.log; $code=$LASTEXITCODE; Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/tests-final.log -Tail 8; exit $code"
+  },
+  {
+    "label": "pack",
+    "cmd": "$root='artifacts/SG-SIGNALRETURN-20261212/producer-r2';if(Test-Path -LiteralPath $root){throw 'Candidate .2 root exists'};New-Item -ItemType Directory -Path \"$root/final-packages\" -Force|Out-Null;dotnet pack Src/CSharp/SignalGraph.csproj -c Release --no-build --no-restore -p:GeneratePackageOnBuild=false -p:PackageVersion=3.0.1-signalreturn.20261212.2 -o \"$root/final-packages\" *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/pack.log;$code=$LASTEXITCODE;Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/pack.log -Tail 6;exit $code"
+  }
+]

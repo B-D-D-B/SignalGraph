@@ -1,0 +1,22 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs",
+    "algorithm": "SHA256",
+    "hash": "93BB909615128B298897936BDF37FDB7D1949AB5E93FA99F74CDC4E0FBD16CEE"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs",
+    "algorithm": "SHA256",
+    "hash": "3A8239648C83CCF4D41BDE8026E49F9F2DF9DFEC73D27725BAA4F90E98A27470"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/PowerShell/SignalGraph/Utilities/Resolve-PathFromDictionary.ps1",
+    "algorithm": "SHA256",
+    "hash": "C242D931442E8536F26CC43665D17FA1C0F06C321B0336E979815319BE2A1D24"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/PowerShell/SignalGraph/Utilities/Resolve-InnerPathFromDictionary.ps1",
+    "algorithm": "SHA256",
+    "hash": "3A05BB25E12A0BB864EF3F58CA2285F9EE12C70BAFDFAA92C1E6C74606DC6599"
+  }
+]

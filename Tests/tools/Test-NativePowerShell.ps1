@@ -16,9 +16,9 @@ Assert ([object]::ReferenceEquals($s, $s.LogCritical('critical'))) 'Critical 1'
 Assert ([object]::ReferenceEquals($s, $s.LogCritical('critical', $null))) 'Critical 2'
 $exception = [InvalidOperationException]::new('native-error')
 Assert ([object]::ReferenceEquals($s, $s.LogCritical('critical', [string[]]@('Test'), $exception))) 'Critical 3'
-Assert ([object]::ReferenceEquals($s, $s.LogMessage('Information', 'two'))) 'Message 2'
-Assert ([object]::ReferenceEquals($s, $s.LogMessage('Information', 'three', $null))) 'Message 3'
-Assert ([object]::ReferenceEquals($s, $s.LogMessage('Critical', 'four', [string[]]@('Test'), $exception))) 'Message 4'
+Assert ([object]::ReferenceEquals($s, $s.LogMessage([SignalGraph.SignalLevel]::Information, 'two'))) 'Message 2'
+Assert ([object]::ReferenceEquals($s, $s.LogMessage([SignalGraph.SignalLevel]::Information, 'three', $null))) 'Message 3'
+Assert ([object]::ReferenceEquals($s, $s.LogMessage([SignalGraph.SignalLevel]::Critical, 'four', [string[]]@('Test'), $exception))) 'Message 4'
 foreach ($method in 'LogVerbose','LogRetry','LogDiagram','LogRecovery','LogMute') { Assert ([object]::ReferenceEquals($s, $s.$method($method))) $method }
 Assert ($s.Success() -and -not $s.Failure()) 'Recovery state'
 Assert ($s.Entries[0] -is [SignalGraph.SignalEntry]) 'Entry type'
@@ -27,12 +27,12 @@ try { throw 'record-error' } catch { Assert ([object]::ReferenceEquals($s, $s.Lo
 $null = $s.LogRecovery('continue')
 $s.SetResult(0)
 Assert ($s.HasResult() -and $s.GetResult() -eq 0) 'Result zero'
-$entry = [SignalGraph.SignalEntry]::new($s, 'warning', 'entry', [string[]]@('Test'), $exception, $null)
+$entry = [SignalGraph.SignalEntry]::new($s, [SignalGraph.SignalLevel]::Warning, 'entry', [string[]]@('Test'), $exception, $null)
 Assert ($entry.Level -eq 'Warning' -and $entry.LevelValue -eq 2 -and $entry.Meta.Type -eq 'SignalEntry') 'Entry constructor'
 Assert ([object]::ReferenceEquals($s, $entry.Signal)) 'Entry owner'
-Assert ([SignalGraph.SignalEntry]::new($s, 'Information', 'three').Meta.Type -eq 'SignalEntry') 'Entry constructor 3'
-Assert ([SignalGraph.SignalEntry]::new($s, 'Information', 'four', $null).Meta.Type -eq 'SignalEntry') 'Entry constructor 4'
-Assert ([SignalGraph.SignalEntry]::new($s, 'Information', 'five', $null, $exception).Meta.ExceptionMessage -eq 'native-error') 'Entry constructor 5'
+Assert ([SignalGraph.SignalEntry]::new($s, [SignalGraph.SignalLevel]::Information, 'three').Meta.Type -eq 'SignalEntry') 'Entry constructor 3'
+Assert ([SignalGraph.SignalEntry]::new($s, [SignalGraph.SignalLevel]::Information, 'four', $null).Meta.Type -eq 'SignalEntry') 'Entry constructor 4'
+Assert ([SignalGraph.SignalEntry]::new($s, [SignalGraph.SignalLevel]::Information, 'five', $null, $exception).Meta.ExceptionMessage -eq 'native-error') 'Entry constructor 5'
 $failed = [SignalGraph.Signal]::Start('failed').LogCritical('bad')
 Assert (-not $parent.MergeSignalAndVerifySuccess([SignalGraph.Signal[]]@($failed), $true, 'muted')) 'Muted merge 3'
 Assert ($parent.Level -eq 'Warning') 'Muted downgrade'

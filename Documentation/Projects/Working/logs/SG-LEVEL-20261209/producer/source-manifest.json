@@ -1,0 +1,233 @@
+[
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\MIGRATION_3.0.md",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\MIGRATION_3.0.md",
+    "Sha256": "45273CE75387073D8B8E63B5B28034DCC69A6FAD4D32AA41FE0B243E15AC0C1D",
+    "PreimageSha256": "D145CCF53A1F1B13FF0F6C442232177EDDCE7CD0FE3FA86080AC56235379547B",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\README.md",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\README.md",
+    "Sha256": "75DA5139BB02A9C26A6F299F7C44694D15A223702E43CD74814583B458D0169E",
+    "PreimageSha256": "883B3B11A28C125B14BEB35F8696BD004310B195615C6858056E7464B772BC7F",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Graph.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\Graph.cs",
+    "Sha256": "A5C2D3F5BF3B4831A0282DCC40603405B2374A92EFAAE6DD22A5B208E243BB2F",
+    "PreimageSha256": "A5C2D3F5BF3B4831A0282DCC40603405B2374A92EFAAE6DD22A5B208E243BB2F",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\GraphJson.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\GraphJson.cs",
+    "Sha256": "1BE63DCE02AB1D042135095C163E13CD28A5E75033FA3A06116D4CD9637B8318",
+    "PreimageSha256": "BDA179777E5831DC4ADCE40B796C2F119A73837BB118E8F96BDD6972E85C6987",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\GraphUtilities.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\GraphUtilities.cs",
+    "Sha256": "1E8E59EC35F4C3293CFFD082FE9AA9710ABDD17F3423F3C5FFA641A67CBF72FB",
+    "PreimageSha256": "8F1E708881C770BFEE58FC52B6C29C6B8FE358761505310933A15A0DA22AB5F4",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\ISignal.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\ISignal.cs",
+    "Sha256": "7964EB1A5B99F4C37F89B8EB73C92D3B34383A30E9BC88E3287A1C1E7B4F361F",
+    "PreimageSha256": "E3A7B012072DD1412A99B853282D4A762153E7123904DACF49B48B2163361723",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\ISignalEntry.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\ISignalEntry.cs",
+    "Sha256": "E683E8E51701946F70D49BDF2836C66710BC8DF90B14A9D7AD93D4FE22454E59",
+    "PreimageSha256": "CFC91CD278675DBA563AF0C4B04EEB08BCCA2CA9CE4DB5C14C86485E56512456",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\ISignal{T}.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\ISignal{T}.cs",
+    "Sha256": "DCA0DAED6FF6D0BA9F00C37BE8BF1229A29FBF93E96A7F39392BF6F688809A9E",
+    "PreimageSha256": "DCA0DAED6FF6D0BA9F00C37BE8BF1229A29FBF93E96A7F39392BF6F688809A9E",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Mutations.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\Mutations.cs",
+    "Sha256": "3A8239648C83CCF4D41BDE8026E49F9F2DF9DFEC73D27725BAA4F90E98A27470",
+    "PreimageSha256": "EA796CBC9D266E4A6029F1A0FC5AC15A7A9EF880032130B368433ED9F1512B18",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Paths.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\Paths.cs",
+    "Sha256": "0DA02910139B1BB606826431F0800C24E8FFB3E20B612F8F8BB408FAB0A33B68",
+    "PreimageSha256": "0DA02910139B1BB606826431F0800C24E8FFB3E20B612F8F8BB408FAB0A33B68",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Readme.md",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\Readme.md",
+    "Sha256": "3D7C296B669B5F2180CDF7C3EB5881B9E96A808E94215A972BF15CDD4144FFE5",
+    "PreimageSha256": "A9C3FC8A18779228326AA820E6F702D18A37A73E59860A06C32CA878A852C4A8",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Signal.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\Signal.cs",
+    "Sha256": "F7109FCC09385D15570AD488CAAC44C90E86CF3786BCD9BF3C57C7E897CA9628",
+    "PreimageSha256": "87468087F6BA4F06B9D0748AC12246CD9F332B8F0AFDC60C24C16A315D91435D",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Signal.State.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\Signal.State.cs",
+    "Sha256": "563DA126AF36AF9CDB9E0C4868E54F7602C12BE8B776DAADA2363827CC7B41BB",
+    "PreimageSha256": "21CDDF630EB6754323C7494E5DCAE4C6871D1346900F50590A2B6B6A0A55890D",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\SignalEntry.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\SignalEntry.cs",
+    "Sha256": "CF612E0734248DA098F5060BDCC0AE68658F296C3777354DE602345760F3B1B8",
+    "PreimageSha256": "AF0A1484376360A7F98DBA2E9D26C47AFC9F2BA18B11641C5A451D81F721301D",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\SignalGraph.csproj",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\SignalGraph.csproj",
+    "Sha256": "EF06EE94DBAF33F3A2674646FB58F7B027D52435059B5D34D56B78C43221A208",
+    "PreimageSha256": "D48C79A9C0ABD047370790EEF48D1267145938D68D0352FA1C624AA853DB89E9",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\SignalJson.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\SignalJson.cs",
+    "Sha256": "2724F7E3CE455397E54BD90BA501C365B12687985B1ADA82C9E00479B5221FC0",
+    "PreimageSha256": "243F08E768CA2D56206D660D2D61FEC173FA5529F4486DA697D04C9CB7D73B04",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\SignalPath.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\SignalPath.cs",
+    "Sha256": "93BB909615128B298897936BDF37FDB7D1949AB5E93FA99F74CDC4E0FBD16CEE",
+    "PreimageSha256": "83001DAFD9C84A50CFD0772C0C74FD58F38E2E17AF83F1DA3149A38076BEF5FC",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\Signal{T}.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\Signal{T}.cs",
+    "Sha256": "A6E3D93104D7AD22E3C0BA11FEA874A4DAD68F888402E391DD42FB5CA4980893",
+    "PreimageSha256": "A6E3D93104D7AD22E3C0BA11FEA874A4DAD68F888402E391DD42FB5CA4980893",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\ValueData.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Src\\CSharp\\ValueData.cs",
+    "Sha256": "DE1DD764E21275991999512A125277BCA86FA575B0D39577CB8376924E89E7A9",
+    "PreimageSha256": "DE1DD764E21275991999512A125277BCA86FA575B0D39577CB8376924E89E7A9",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\CanonicalReviewTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\CanonicalReviewTests.cs",
+    "Sha256": "79372C133A90A2075E93E47AF111F863FCC29537FCA56A97CB0ABAA67D794EDA",
+    "PreimageSha256": "79372C133A90A2075E93E47AF111F863FCC29537FCA56A97CB0ABAA67D794EDA",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\CanonicalTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\CanonicalTests.cs",
+    "Sha256": "2B673E1AA8552A12C0DD84F652EDE682FD9BD15E62254CB9F7FD7FCE1B3A9115",
+    "PreimageSha256": "B7D1A60CB1DBD846474C6186B713B49CF6B30F4A5EE027A793B00882F182EF3C",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\ContractTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\ContractTests.cs",
+    "Sha256": "648C5902EF0FE4D8F39C5A81CEB91F0C2ADE7FEDE58D09C65450BA29298A8745",
+    "PreimageSha256": "0F82D09FB2F7F442C5D1FCAECD696B30DD300A86EA5B56E64CAC020B2A63347E",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\EdgeTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\EdgeTests.cs",
+    "Sha256": "69C43E3BB126F889CD95E15BAB820CC683F5E1C2B5EFFD1DCE45CB9B94E376DD",
+    "PreimageSha256": "398AEFD8E2CFEF094E837FFCE40D82C3AF611A64004BD56D00BE6FD9D919A630",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\FollowupReviewTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\FollowupReviewTests.cs",
+    "Sha256": "78B608F8A060CC63EEFFA08F49CF600DBE86921F7B35FB3F5CFD355893232B06",
+    "PreimageSha256": "2DA89CA7C6993807BD31A7B97E5D8B1BB9A6C7065E9C3A53162A7BAD148F90CE",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\IDictionaryMutationTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\IDictionaryMutationTests.cs",
+    "Sha256": "E338058FBA27F30987957541A97206005B655D1CC4AF8A90CCD346BEC7E4C75D",
+    "PreimageSha256": "E338058FBA27F30987957541A97206005B655D1CC4AF8A90CCD346BEC7E4C75D",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\NativeValueDataTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\NativeValueDataTests.cs",
+    "Sha256": "A3F8BE6E831DF241FC35F4189AFF0AE80F517102ED7DDFA08B50975CCE876B8C",
+    "PreimageSha256": "A3F8BE6E831DF241FC35F4189AFF0AE80F517102ED7DDFA08B50975CCE876B8C",
+    "Changed": false
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\NativeValuePathTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\NativeValuePathTests.cs",
+    "Sha256": "E525B897CBE4CAF22B8D9F2C574EA4C101580EABE3BA7025631E73B99A0C046A",
+    "PreimageSha256": "03CF17FF7614466A5896159574C914B64B80C51C7226787CF17D1CDE1714B177",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\QuotedWritePathTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\QuotedWritePathTests.cs",
+    "Sha256": "34F6B56D1AF52F6EFB281A516C85964B8684EB8FBD5AA0BB0C53D5E7A7D0CF9F",
+    "PreimageSha256": "8965FF5B2D5EA95314AACD90314E78D0FBA3E4530BE6C7ECE30E7A62DBAE4A4A",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\ReviewerDepthRepro.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\ReviewerDepthRepro.cs",
+    "Sha256": "CCD2D38DF24972D4072CDD0082AB4FC8F676A8BE71153672214A42CBB87A4E42",
+    "PreimageSha256": "A526BCD750675568A8CDE07928FA6F0A00B13296DEE9BB31087C77142D96F95E",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\ReviewerRepros.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\ReviewerRepros.cs",
+    "Sha256": "A4CDE9A49641D67E28A492A169974A59FD1907FD756070BD2D9632CA4B32A022",
+    "PreimageSha256": "0398701AB21A0A9CB66B4AD5CCA9053E55D5AA0EA5E3E1BAC29C72CD2F1D906E",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\tools\\Test-IDictionaryNativePowerShell.ps1",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\tools\\Test-IDictionaryNativePowerShell.ps1",
+    "Sha256": "C5D31D59943C0C1A6A5CB97814B0D07DB7ED09314646556A46E738798B32C0D3",
+    "PreimageSha256": "8CF7EDAE9579F8D0F82DA0C792C72C4E855633BBFC2B13DBDCABEF65A53EF8D3",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\tools\\Test-NativePowerShell.ps1",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\tools\\Test-NativePowerShell.ps1",
+    "Sha256": "FE79EE928E01678B41E5E5E261E6FC57F65D02A389579FD844A88A9F3D109C35",
+    "PreimageSha256": "508B073F8D6DB2ECCC857E76FD0720D4B988562DDC390797FAD3426FEEA6561A",
+    "Changed": true
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\SignalLevelTests.cs",
+    "Snapshot": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-LEVEL-20261209\\producer\\frozen\\Tests\\SignalGraph.Tests\\SignalLevelTests.cs",
+    "Sha256": "D954324DA86D98ABCF20BE94024143CAA29F62FF8E41019636FAB61220DE6630",
+    "PreimageSha256": null,
+    "Changed": true
+  }
+]

@@ -1,0 +1,42 @@
+{
+  "function": "ST-SIGNALRETURN-01",
+  "continuation": "SG-SIGNALRETURN-R1 same READY/cycle",
+  "firstBuild": {
+    "command": "dotnet build Src/CSharp/SignalGraph.csproj -c Release -p:GeneratePackageOnBuild=false",
+    "exit": 0,
+    "evidence": "first-build.log"
+  },
+  "targeted": {
+    "command": "dotnet test Tests/SignalGraph.Tests/SignalGraph.Tests.csproj -c Release -p:GeneratePackageOnBuild=false --filter FullyQualifiedName~CanonicalSignalReturnTests.Injection --logger trx;LogFileName=injection-affected.trx --results-directory Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2",
+    "exit": 0,
+    "result": "4/0/4",
+    "evidence": "injection-tests.log"
+  },
+  "selectedAndPack": [
+    {
+      "label": "selected-native",
+      "cmd": "dotnet test Tests/SignalGraph.Tests/SignalGraph.Tests.csproj -c Release --no-build --no-restore -p:GeneratePackageOnBuild=false --filter 'FullyQualifiedName~CanonicalSignalReturnTests|FullyQualifiedName~NativeValuePathTests|FullyQualifiedName~QuotedWritePathTests|FullyQualifiedName~IDictionaryMutationTests|FullyQualifiedName~SignalLevelTests' --logger 'trx;LogFileName=producer-affected-final.trx' --results-directory Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2 *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/tests-final.log; $code=$LASTEXITCODE; Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/tests-final.log -Tail 8; exit $code"
+    },
+    {
+      "label": "pack",
+      "cmd": "$root='artifacts/SG-SIGNALRETURN-20261212/producer-r2';if(Test-Path -LiteralPath $root){throw 'Candidate .2 root exists'};New-Item -ItemType Directory -Path \"$root/final-packages\" -Force|Out-Null;dotnet pack Src/CSharp/SignalGraph.csproj -c Release --no-build --no-restore -p:GeneratePackageOnBuild=false -p:PackageVersion=3.0.1-signalreturn.20261212.2 -o \"$root/final-packages\" *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/pack.log;$code=$LASTEXITCODE;Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/pack.log -Tail 6;exit $code"
+    }
+  ],
+  "delivery": [
+    {
+      "label": "native-binder",
+      "cmd": "pwsh -NoProfile -File Tests/tools/Test-IDictionaryNativePowerShell.ps1 -AssemblyPath artifacts/SG-SIGNALRETURN-20261212/producer-r2/extracted/lib/netstandard2.0/SignalGraph.dll -ExpectedHash 431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946 -OutputRoot Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell.log;$code=$LASTEXITCODE;Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell.log -Tail 6;exit $code"
+    },
+    {
+      "label": "fresh-package",
+      "cmd": "$ErrorActionPreference='Stop';$root='Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-consumer';& pwsh -NoProfile -File Tests/tools/Test-Package.ps1 -PackageDirectory artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages -PackageVersion 3.0.1-signalreturn.20261212.2 -WorkRoot $root -PrepareOnly *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-prepare.log;if($LASTEXITCODE){throw 'Prepare failed'};& dotnet restore \"$root/Smoke.csproj\" --configfile \"$root/NuGet.Config\" --packages \"$root/packages\" -p:NuGetAudit=false *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-restore.log;if($LASTEXITCODE){throw 'Restore failed'};& dotnet run --project \"$root/Smoke.csproj\" -c Release --no-restore -p:UseSharedCompilation=false -- --expected-new-hash 431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946 --output \"$root/result.json\" *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-run.log;$code=$LASTEXITCODE;Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-run.log -Tail 7;exit $code"
+    }
+  ],
+  "hygiene": {
+    "command": "git diff --check",
+    "exit": 0,
+    "evidence": "diff-check.log"
+  },
+  "originalAdverseEvidence": "Distinct reviewer attributed owner-record probe 0/3/3 reused for observed original defect; no redundant recreation",
+  "noNewFailures": true
+}

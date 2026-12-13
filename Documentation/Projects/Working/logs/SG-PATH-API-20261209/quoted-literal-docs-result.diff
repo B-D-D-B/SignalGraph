@@ -1,0 +1,73 @@
+diff --git a/MIGRATION_3.0.md b/MIGRATION_3.0.md
+index f969f83..6856845 100644
+--- a/MIGRATION_3.0.md
++++ b/MIGRATION_3.0.md
+@@ -271,3 +271,37 @@ owner.Result = lookup.Value; // A later Found value can coexist with domain Crit
+ ```
+ 
+ For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve keeps its quiet missing policy. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
++
++### Quoted numeric-bracket literals — required configuration migration (2026-12-09)
++
++The old raw Paths.Read/TryRead behavior was an established contract: if Rows was absent, an unquoted Rows[1] or Rows[-1] could select an exact literal member, including a saved Signal reference or present null. That historical oracle and the failed integration receipts remain valid history. The explicit quoted-literal migration now retires that fallback. The earlier proposal to restore a numeric fallback engine is superseded. The accepted .3 library/grammar/package stays unchanged; this current documentation amendment has its own review identity and does not rewrite or repackage the historical .3 snapshot.
++
++The following outcomes assume the literal member exists, and no default is supplied. A real Rows array in the table has one element.
++
++| Path and source state | Old raw lookup | Current .3 Resolve / required migration |
++|---|---|---|
++| Rows[1]; Rows absent, literal member holds a saved Signal | Exact literal value/reference | Missing; configure 'Rows[1]' to request that literal |
++| Rows[-1]; Rows absent, literal member holds null | Literal present/null | InvalidPath; configure 'Rows[-1]' to request literal null |
++| 'Rows[1]'; Rows absent or a Rows array coexists | Exact quoted literal | Found with the exact literal value/reference in either case |
++| 'Rows[-1]'; Rows absent or a Rows array coexists | Exact quoted literal/null | Found/null in either case; presence is retained |
++| Rows[0]; actual Rows array exists | Actual array element | Found with the exact array element; keep this index path unchanged |
++| Rows[1]; actual one-element Rows array coexists with the literal key | Missing index, no literal fallback | Missing; quote the literal key if that is the intended meaning |
++| Rows[-1]; actual Rows array coexists with the literal-null key | Missing negative index, no literal fallback | InvalidPath under current grammar; quote the literal key |
++
++Session configurations that mean literal members must migrate %.@.Rows[1] to %.@.'Rows[1]' and %.@.Rows[-1] to %.@.'Rows[-1]'. Actual array access remains %.@.Rows[0]. Quoting makes literal meaning independent of whether a Rows array later appears. A quoted terminal null is Found/null, so use Status to establish presence; do not infer it from Signal.HasResult or replace it with a supplied default. Existing default, first-Found-null, diagnostic ownership, MissingFilterArrays and F03/r5 behavior remain unchanged. A default does not mask the InvalidPath of an unquoted negative bracket.
++
++The known Discord Form member files[0] is also a literal key. Read it through an exact member operation with an explicit missing branch:
++
++```csharp
++if (!PathMembers.TryGet(source: form, key: "files[0]", value: out var attachment))
++    throw new InvalidOperationException("Missing literal attachment member.");
++```
++
++Or use an explicitly quoted named path and preserve the owning diagnostic Signal:
++
++```csharp
++var attachmentLookup = SignalPath.Resolve(source: form, path: "'files[0]'", missingSeverity: "Critical");
++var attachment = attachmentLookup.GetValue(owner: operationSignal);
++```
++
++Both select the original member without reparsing its value or substituting an array lookup. Existing configured paths that relied on absent-prefix literal fallback require explicit migration before they are supported with .3. Owners must identify intended literal names and quote their segments, including bracket/dot characters; doubled quotes still escape a matching quote. Unknown external configurations are not automatically detected or rewritten, and there is no compatibility shim or dynamic fallback. Historical PowerShell source/oracles are unchanged. Signed-token/overflow design choices from the superseded engine proposal do not apply: the producer grammar has not changed, and this amendment promises only the explicit forms/outcomes above. No .4 candidate, binary rebuild or new package is introduced for these documentation changes.
+diff --git a/Src/CSharp/Readme.md b/Src/CSharp/Readme.md
+index fc9acbb..2e296d2 100644
+--- a/Src/CSharp/Readme.md
++++ b/Src/CSharp/Readme.md
+@@ -151,3 +151,26 @@ owner.Result = lookup.Value; // A later Found value can coexist with domain Crit
+ ```
+ 
+ For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve keeps its quiet missing policy. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
++
++### Literal bracket keys — required configuration migration (2026-12-09)
++
++The established old raw lookup could read an unquoted literal Rows[1] or Rows[-1] when Rows was absent. That behavior is intentionally retired by the explicit quoted-literal migration; the proposed fallback-engine restoration is superseded. Current .3 grammar and binaries are unchanged. Literal bracket keys must be quoted, preserving exact reference identity and terminal null even when a same-prefix array coexists.
++
++| Intent / source | Old raw unquoted behavior | Current .3 form and result |
++|---|---|---|
++| Literal Rows[1], Rows absent | Exact literal value/reference | 'Rows[1]' is Found with the same reference; unquoted Rows[1] is Missing |
++| Literal Rows[-1]=null, Rows absent | Present literal null | 'Rows[-1]' is Found/null; unquoted Rows[-1] is InvalidPath |
++| Literal positive/negative keys plus a Rows array | Array branch suppressed the unquoted literal fallback | Quoted keys still select their exact literal values/null |
++| Actual Rows array element zero | Array element | Rows[0] remains the array path; out-of-range Rows[1] is Missing, and Rows[-1] is InvalidPath |
++
++Migrate literal Session configuration %.@.Rows[1] to %.@.'Rows[1]' and %.@.Rows[-1] to %.@.'Rows[-1]'. Keep actual %.@.Rows[0] unchanged. Use named calls and the existing owning Signal:
++
++```csharp
++var literal = SignalPath.Resolve(source: session, path: "%.@.'Rows[1]'", missingSeverity: "Critical");
++var saved = literal.GetValue(owner: owner);
++var literalNull = SignalPath.Resolve(source: session, path: "%.@.'Rows[-1]'", missingSeverity: "Critical");
++var value = literalNull.GetValue(owner: owner); // Found/null preserves presence and does not apply a default.
++var attachment = SignalPath.Resolve(source: form, path: "'files[0]'", missingSeverity: "Critical").GetValue(owner: owner);
++```
++
++For the known Discord Form key files[0], PathMembers.TryGet(source: form, key: "files[0]", value: out value) is an exact-member alternative; check its bool result explicitly. These are required configured-path migrations for owners who intend literal names, not automatic changes to unknown external configuration. No hidden fallback or JSON reparse is supplied. See the [old/new outcome and support contract](../../MIGRATION_3.0.md#quoted-numeric-bracket-literals--required-configuration-migration-2026-12-09). Existing defaults, Found-null, filter contexts and mutation policies remain intact; no producer signed/overflow grammar choice, .4 candidate or package rebuild is part of this documentation amendment.

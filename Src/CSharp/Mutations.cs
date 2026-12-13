@@ -27,6 +27,9 @@ namespace SignalGraph
         {
             readonly List<Action> undo = new List<Action>();
             readonly HashSet<object> seen = new HashSet<object>(ReferenceComparer.Instance);
+            readonly List<Func<bool>> residualChecks = new List<Func<bool>>();
+
+            internal bool HasResidualChanges() => residualChecks.Any(check => check());
 
             internal void Capture(object value, bool rejectPoco = false)
             {
@@ -88,6 +91,23 @@ namespace SignalGraph
                     throw new InvalidOperationException(
                         "Transactional moves require dictionary, list, Signal or Graph containers."
                     );
+                else
+                {
+                    // Ordinary setters are not journalled. Observe readable properties so
+                    // a setter that changes state and then throws cannot claim rollback.
+                    foreach (var property in value.GetType().GetProperties().Where(p =>
+                        p.CanRead && p.GetIndexParameters().Length == 0))
+                    {
+                        object before;
+                        try { before = property.GetValue(value); }
+                        catch { continue; }
+                        residualChecks.Add(() =>
+                        {
+                            try { return !Equals(before, property.GetValue(value)); }
+                            catch { return true; }
+                        });
+                    }
+                }
             }
 
             private void CaptureMembers(object host, Type contract, bool rejectPoco)
@@ -133,9 +153,9 @@ namespace SignalGraph
 
         static List<string> Segments(string path)
         {
-            if (Paths.Split(path, ',').Count != 1 || Paths.Split(path, '^').Count != 1)
+            if (PathEngine.Split(path, ',').Count != 1 || PathEngine.Split(path, '^').Count != 1)
                 throw new FormatException("Mutation paths cannot have fallbacks or XPath tails.");
-            var result = Paths.Split(path, '.');
+            var result = PathEngine.Split(path, '.');
             if (result.Any(string.IsNullOrWhiteSpace))
                 throw new FormatException("Empty path segment.");
             foreach (var segment in result)
@@ -203,7 +223,7 @@ namespace SignalGraph
             for (int i = 0; i < segments.Count - 1; i++)
             {
                 string segment = segments[i];
-                if (!Paths.Step(current, segment, out var next) || next == null)
+                if (!PathEngine.Step(current, segment, out var next) || next == null)
                 {
                     if (!create)
                         throw new InvalidOperationException("Missing parent: " + segment);
@@ -215,7 +235,7 @@ namespace SignalGraph
                             || segment.Equals("Pointer", StringComparison.OrdinalIgnoreCase)
                         )
                             ? (object)new Graph()
-                        : Paths.NewDictionary();
+                        : ValueData.NewDictionary();
                     Write(current, segment, next);
                 }
                 current = next;
@@ -245,7 +265,7 @@ namespace SignalGraph
                     list[index] = value;
             }
             else
-                Paths.WriteMember(parent, Member(segment), value);
+                PathMembers.Set(source: parent, key: Member(segment), value: value);
         }
 
         static void Delete(object parent, string segment)
@@ -279,7 +299,7 @@ namespace SignalGraph
                 list.RemoveAt(index);
             }
             else if (parent is Signal || parent is SignalEntry || parent is Graph)
-                Paths.WriteMember(parent, Member(segment), null);
+                PathMembers.Set(source: parent, key: Member(segment), value: null);
             else
                 throw new InvalidOperationException("Properties cannot be removed from this type.");
         }
@@ -291,7 +311,7 @@ namespace SignalGraph
             if (string.Equals(style, "Append", StringComparison.OrdinalIgnoreCase))
             {
                 if (
-                    !Paths.Step(parent, target, out var existing)
+                    !PathEngine.Step(parent, target, out var existing)
                     || existing == null
                     || value == null
                     || existing is string
@@ -351,7 +371,7 @@ namespace SignalGraph
                     }
                 }
                 foreach (var pair in pairs)
-                    Paths.WriteMember(existing, pair.Key, pair.Value);
+                    PathMembers.Set(source: existing, key: pair.Key, value: pair.Value);
             }
             else
             {
@@ -411,7 +431,7 @@ namespace SignalGraph
                     var segments = Segments(path);
                     journal.Capture(dictionary);
                     var parent = Parent(dictionary, segments, false);
-                    if (!Paths.Step(parent, segments.Last(), out _))
+                    if (!PathEngine.Step(parent, segments.Last(), out _))
                         return;
                     Delete(parent, segments.Last());
                 },
@@ -430,6 +450,139 @@ namespace SignalGraph
                 dictionary,
                 () =>
                 {
+                    MoveCore(dictionary, sourcePath, destinationPath, journal);
+                },
+                journal
+            );
+        }
+
+        internal static Signal Apply(object source, string path, object value, string action,
+            bool noReplace, bool createParents, string destinationPath, SignalLevel missingSeverity, string[] tags)
+        {
+            Severity.Validate(missingSeverity);
+            if (action == "Remove" && missingSeverity == SignalLevel.Unspecified) missingSeverity = SignalLevel.Critical;
+            var op = Signal.Start("SignalPath." + action, source);
+            var journal = new Journal();
+            bool attempted = false;
+            List<string> segments;
+            try
+            {
+                segments = Segments(path);
+                foreach (var segment in segments) { PathEngine.ValidateSegment(segment); Member(segment); }
+                if (action == "Move")
+                    foreach (var segment in Segments(destinationPath)) { PathEngine.ValidateSegment(segment); Member(segment); }
+            }
+            catch (Exception error)
+            {
+                op.LogMessage(SignalLevel.Critical, "Invalid path '" + path + "': " + error.Message, tags, error);
+                return op.CompletePath(new PathOutcomeData(PathMutationStatus.InvalidPath, false));
+            }
+            try
+            {
+                if (action == "Move")
+                {
+                    ValidateFacadeTargets(source, segments);
+                    ValidateFacadeTargets(source, Segments(destinationPath));
+                    if (segments.SequenceEqual(Segments(destinationPath), StringComparer.OrdinalIgnoreCase))
+                    { op.Result = source; return op.CompletePath(new PathOutcomeData(PathMutationStatus.UnchangedSamePath, false)); }
+                    attempted = true;
+                    MoveCore(source, path, destinationPath, journal);
+                    op.Result = source;
+                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Moved, true));
+                }
+                journal.Capture(source);
+                object parent = source;
+                for (int i = 0; i < segments.Count - 1; i++)
+                {
+                    ValidateFacadeHost(parent);
+                    if (parent is IList && !int.TryParse(Member(segments[i]), out _))
+                        throw new FormatException("List name selection is not a mutation target.");
+                    bool present = PathEngine.Step(parent, segments[i], out var next);
+                    if (!present)
+                    {
+                        if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
+                        if (!createParents) throw new InvalidOperationException("Missing parent: " + segments[i]);
+                        next = parent is SignalGrid ? (object)Signal.Start(Member(segments[i]))
+                            : parent is Signal && Member(segments[i]).Equals("Pointer", StringComparison.OrdinalIgnoreCase)
+                                ? new Graph() : (object)ValueData.NewDictionary();
+                        if (parent is IList) throw new InvalidOperationException("Implicit list growth is unsupported.");
+                        attempted = true;
+                        Write(parent, segments[i], next);
+                    }
+                    if (next == null)
+                    {
+                        if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
+                        throw new InvalidOperationException("Null parent: " + segments[i]);
+                    }
+                    parent = next;
+                }
+                string target = segments.Last();
+                if (parent == null)
+                {
+                    if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
+                    throw new InvalidOperationException("Null mutation host.");
+                }
+                ValidateFacadeHost(parent);
+                if (parent is IList && !int.TryParse(Member(target), out _))
+                    throw new FormatException("List name selection is not a mutation target.");
+                bool exists = PathEngine.Step(parent, target, out var old);
+                if (action == "Remove")
+                {
+                    if (!exists) return MissingMutation(op, path, missingSeverity, tags);
+                    attempted = true; Delete(parent, target); op.Result = source;
+                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Removed, true));
+                }
+                if (action == "Append")
+                {
+                    attempted = true; Add(source, segments, value, "Append"); op.Result = source;
+                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Appended, true));
+                }
+                if (noReplace && exists)
+                {
+                    journal.Rollback();
+                    op.LogMessage(SignalLevel.Critical, "Path conflict: " + path, tags);
+                    return op.CompletePath(new PathOutcomeData(PathMutationStatus.Conflict, false));
+                }
+                if (parent is IList && !exists) throw new InvalidOperationException("Implicit list growth is unsupported.");
+                attempted = true; Write(parent, target, value); op.Result = source;
+                return op.CompletePath(new PathOutcomeData(exists ? PathMutationStatus.Replaced : PathMutationStatus.Added, true));
+            }
+            catch (Exception error)
+            {
+                bool residual = attempted;
+                try { journal.Rollback(); residual = attempted && journal.HasResidualChanges(); }
+                catch (Exception rollback) { error = new AggregateException(error, rollback); }
+                op.LogMessage(SignalLevel.Critical, "Path mutation failed '" + path + "': " + error.Message, tags, error);
+                return op.CompletePath(new PathOutcomeData(error is FormatException ? PathMutationStatus.InvalidPath : PathMutationStatus.AccessFailure, residual));
+            }
+        }
+
+        static Signal MissingMutation(Signal op, string path, SignalLevel severity, string[] tags)
+        {
+            if (severity != SignalLevel.Unspecified) op.LogMessage(severity, "Missing path: " + path, tags);
+            return op.CompletePath(new PathOutcomeData(PathMutationStatus.UnchangedMissing, false));
+        }
+
+        static void ValidateFacadeTargets(object root, List<string> segments)
+        {
+            object current = root;
+            foreach (var segment in segments)
+            {
+                ValidateFacadeHost(current);
+                if (current is IList && !int.TryParse(Member(segment), out _))
+                    throw new FormatException("List name selection is not a mutation target.");
+                if (!PathEngine.Step(current, segment, out current) || current == null) break;
+            }
+        }
+
+        static void ValidateFacadeHost(object host)
+        {
+            if (host is string || host != null && host.GetType().IsValueType)
+                throw new InvalidOperationException("Mutation host must be a mutable container.");
+        }
+
+        static void MoveCore(object dictionary, string sourcePath, string destinationPath, Journal journal)
+        {
                     var source = Segments(sourcePath);
                     var destination = Segments(destinationPath);
                     if (source.SequenceEqual(destination, StringComparer.OrdinalIgnoreCase))
@@ -447,7 +600,7 @@ namespace SignalGraph
                     ValidateMoveMembers(dictionary, destination);
                     journal.Capture(dictionary, true);
                     var parent = Parent(dictionary, source, false);
-                    if (!Paths.Step(parent, source.Last(), out var value))
+                    if (!PathEngine.Step(parent, source.Last(), out var value))
                         throw new InvalidOperationException("Missing source.");
                     // A second path can alias the source container, so comparing path
                     // text alone is insufficient for ancestor protection.
@@ -458,7 +611,7 @@ namespace SignalGraph
                             throw new InvalidOperationException(
                                 "Cannot move an ancestor into its descendant."
                             );
-                        if (!Paths.Step(destinationAncestor, segment, out destinationAncestor))
+                        if (!PathEngine.Step(destinationAncestor, segment, out destinationAncestor))
                             break;
                     }
                     if (ReferenceEquals(destinationAncestor, value))
@@ -468,9 +621,6 @@ namespace SignalGraph
                     // Remove first so destination indexes refer to the final list.
                     Delete(parent, source.Last());
                     Add(dictionary, destination, value, null);
-                },
-                journal
-            );
         }
 
         private static void ValidateMoveMembers(object root, List<string> segments)
@@ -496,7 +646,7 @@ namespace SignalGraph
                             "Transactional moves support only built-in Signal, entry and Graph members."
                         );
                 }
-                if (!Paths.Step(current, segment, out current))
+                if (!PathEngine.Step(current, segment, out current))
                     break;
             }
         }

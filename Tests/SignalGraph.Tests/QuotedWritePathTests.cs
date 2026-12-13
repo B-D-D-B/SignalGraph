@@ -14,7 +14,7 @@ public class QuotedWritePathTests
     {
         foreach (var item in Fixture["cases"]!)
         {
-            var root = Paths.NewDictionary();
+            var root = ValueData.NewDictionary();
             var value = ((JValue)item["value"]!).Value;
             var path = (string)item["path"]!;
             Assert.True(Mutations.AddPathToDictionary(root, path, value).Success(), path);
@@ -28,7 +28,7 @@ public class QuotedWritePathTests
             }
             Assert.Equal(value, current);
             // C# also supports literals beyond the current PS resolver grammar.
-            var read = Paths.ResolvePathFromDictionary(root, path, null);
+            var read = SignalPath.Resolve(source: root, path: path, defaultValue: null, missingSeverity: SignalLevel.Critical);
             Assert.True(read.Success(), path);
             Assert.Equal(value, read.Result);
         }
@@ -39,7 +39,7 @@ public class QuotedWritePathTests
     {
         foreach (var path in Fixture["invalid"]!.Values<string>())
         {
-            var root = Paths.NewDictionary();
+            var root = ValueData.NewDictionary();
             Assert.True(Mutations.AddPathToDictionary(root, path!, 1).Failure(), path);
             Assert.Empty(root);
             var signal = Signal.Start("invalid");
@@ -69,8 +69,8 @@ public class QuotedWritePathTests
             Assert.True(Mutations.AddPathToDictionary(signal, "*.#.\"" + key + "\"", value).Success());
             Assert.Same(value, graph.Grid[key].Result);
         }
-        var dict = Paths.NewDictionary();
-        var original = Paths.NewDictionary();
+        var dict = ValueData.NewDictionary();
+        var original = ValueData.NewDictionary();
         original["old"] = 1;
         dict["A.B"] = original;
         Assert.True(Mutations.AddPathToDictionary(dict, "\"A.B\"", new { New = 2 }, "Append").Success());

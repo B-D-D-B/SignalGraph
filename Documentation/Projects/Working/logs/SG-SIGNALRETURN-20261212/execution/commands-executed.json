@@ -1,0 +1,124 @@
+{
+  "cwd": "D:/GitHub/SiliconDreamArtists/SignalGraph",
+  "purpose": "Actual execution vectors; no provider/live service operations",
+  "steps": [
+    {
+      "command": "dotnet",
+      "argv": [
+        "build",
+        "Src/CSharp/SignalGraph.csproj",
+        "-c",
+        "Release",
+        "-p:GeneratePackageOnBuild=false"
+      ],
+      "exit": 0,
+      "evidence": "first-build.log"
+    },
+    {
+      "command": "dotnet",
+      "argv": [
+        "test",
+        "Tests/SignalGraph.Tests/SignalGraph.Tests.csproj",
+        "-c",
+        "Release",
+        "--filter",
+        "FullyQualifiedName~CanonicalSignalReturnTests|FullyQualifiedName~NativeValuePathTests|FullyQualifiedName~QuotedWritePathTests|FullyQualifiedName~IDictionaryMutationTests|FullyQualifiedName~SignalLevelTests",
+        "--logger",
+        "trx;LogFileName=producer-affected-initial.trx",
+        "--results-directory",
+        "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution"
+      ],
+      "exit": 1,
+      "evidence": "tests-initial.log",
+      "note": "Compilation exposed mechanical consumers; inherited GeneratePackageOnBuild produced old-version nonaccepted build-output packages in bin. Subsequent tests explicitly disable packaging."
+    },
+    {
+      "command": "dotnet",
+      "argv": [
+        "test",
+        "Tests/SignalGraph.Tests/SignalGraph.Tests.csproj",
+        "-c",
+        "Release",
+        "-p:GeneratePackageOnBuild=false",
+        "--filter",
+        "FullyQualifiedName~CanonicalSignalReturnTests|FullyQualifiedName~NativeValuePathTests|FullyQualifiedName~QuotedWritePathTests|FullyQualifiedName~IDictionaryMutationTests|FullyQualifiedName~SignalLevelTests",
+        "--logger",
+        "trx;LogFileName=producer-affected-r1.trx",
+        "--results-directory",
+        "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution"
+      ],
+      "exit": 1,
+      "evidence": "tests-r1.log",
+      "result": "89/1/90"
+    },
+    {
+      "command": "dotnet",
+      "argv": [
+        "test",
+        "Tests/SignalGraph.Tests/SignalGraph.Tests.csproj",
+        "-c",
+        "Release",
+        "-p:GeneratePackageOnBuild=false",
+        "--filter",
+        "FullyQualifiedName~CanonicalSignalReturnTests|FullyQualifiedName~NativeValuePathTests|FullyQualifiedName~QuotedWritePathTests|FullyQualifiedName~IDictionaryMutationTests|FullyQualifiedName~SignalLevelTests",
+        "--logger",
+        "trx;LogFileName=producer-affected-r2.trx",
+        "--results-directory",
+        "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution"
+      ],
+      "exit": 0,
+      "evidence": "tests-r2.log",
+      "result": "96/0/96"
+    },
+    {
+      "command": "dotnet",
+      "argv": [
+        "pack",
+        "Src/CSharp/SignalGraph.csproj",
+        "-c",
+        "Release",
+        "-p:GeneratePackageOnBuild=false",
+        "-p:PackageVersion=3.0.1-signalreturn.20261212.1",
+        "-o",
+        "artifacts/SG-SIGNALRETURN-20261212/producer/final-packages"
+      ],
+      "exit": 0,
+      "evidence": "pack.log"
+    },
+    {
+      "label": "final-native",
+      "actualPowerShellCommand": "dotnet test Tests/SignalGraph.Tests/SignalGraph.Tests.csproj -c Release -p:GeneratePackageOnBuild=false --filter 'FullyQualifiedName~CanonicalSignalReturnTests|FullyQualifiedName~NativeValuePathTests|FullyQualifiedName~QuotedWritePathTests|FullyQualifiedName~IDictionaryMutationTests|FullyQualifiedName~SignalLevelTests' --logger 'trx;LogFileName=producer-affected-final.trx' --results-directory Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/tests-final.log; $code=$LASTEXITCODE; Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/tests-final.log -Tail 8; exit $code",
+      "exit": 0
+    },
+    {
+      "label": "binder",
+      "actualPowerShellCommand": "pwsh -NoProfile -File Tests/tools/Test-IDictionaryNativePowerShell.ps1 -AssemblyPath artifacts/SG-SIGNALRETURN-20261212/producer/extracted/lib/netstandard2.0/SignalGraph.dll -ExpectedHash BA627559C9CEA64DFF9344F6AF1DBBFF025730433EC980C6611ABDF8310F7BF9 -OutputRoot Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/powershell *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/powershell.log; $code=$LASTEXITCODE; Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/powershell.log -Tail 8; exit $code",
+      "exit": 0
+    },
+    {
+      "label": "package-consumer",
+      "actualPowerShellCommand": "$ErrorActionPreference='Stop'; $root='Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/package-consumer'; & pwsh -NoProfile -File Tests/tools/Test-Package.ps1 -PackageDirectory artifacts/SG-SIGNALRETURN-20261212/producer/final-packages -PackageVersion 3.0.1-signalreturn.20261212.1 -WorkRoot $root -PrepareOnly *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/package-prepare.log; if($LASTEXITCODE){throw 'Prepare failed'}; & dotnet restore \"$root/Smoke.csproj\" --configfile \"$root/NuGet.Config\" --packages \"$root/packages\" -p:NuGetAudit=false *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/package-restore.log; if($LASTEXITCODE){throw 'Restore failed'}; & dotnet run --project \"$root/Smoke.csproj\" -c Release --no-restore -p:UseSharedCompilation=false -- --expected-new-hash BA627559C9CEA64DFF9344F6AF1DBBFF025730433EC980C6611ABDF8310F7BF9 --output \"$root/result.json\" *> Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/package-run.log; $code=$LASTEXITCODE; Get-Content Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/package-run.log -Tail 9; exit $code",
+      "exit": 0
+    },
+    {
+      "command": "git",
+      "argv": [
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "evidence": "diff-check.log"
+    }
+  ],
+  "failures": [
+    {
+      "evidence": "first-api-reflection-dependency-failure.json",
+      "reason": "Direct reflection did not preload restored Logging9 dependency; corrected by loading exact existing netstandard2.0 Logging9 assembly before inspection; first-compiled-api.json is successful receipt."
+    },
+    {
+      "evidence": "producer-affected-r1.trx",
+      "reason": "Old test conditional supplied ? false : default inferred bool false rather than no-default null; changed to object false versus null and reran affected set."
+    }
+  ],
+  "noIndependentGate": "Worker never awards READY/PASS."
+}

@@ -11,8 +11,8 @@ namespace SignalGraph
 {
 public static class ValueData
 {
+    public static System.Collections.Specialized.OrderedDictionary NewDictionary() => new System.Collections.Specialized.OrderedDictionary(StringComparer.OrdinalIgnoreCase);
     public static string Text(object value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
-    public static string String(object root, string path, string fallback = "") => Text(Paths.Read(root, path, fallback) ?? fallback);
     public static object[] Items(object value)
     {
         return value is IEnumerable e && !(value is string) && !(value is IDictionary) ? e.Cast<object>().ToArray() : value == null ? Array.Empty<object>() : new[]
@@ -36,7 +36,7 @@ public static class ValueData
             return node.OuterXml;
         if (value is IDictionary)
         {
-            var d = Paths.NewDictionary();
+            var d = ValueData.NewDictionary();
             foreach (var p in Members(value))
                 d[p.Key] = JsonValue(p.Value);
             return d;
@@ -56,7 +56,7 @@ public static class ValueData
     }
     static object Object(JObject obj)
     {
-        var d = Paths.NewDictionary();
+        var d = ValueData.NewDictionary();
         foreach (var p in obj.Properties())
             d[p.Name] = FromToken(p.Value);
         return d;
@@ -91,7 +91,7 @@ public static class ValueData
 
     public static object Dictionary(params object[] pairs)
     {
-        var d = Paths.NewDictionary();
+        var d = ValueData.NewDictionary();
         for (int i = 0; i < pairs.Length; i += 2)
             d[Text(pairs[i])] = pairs[i + 1];
         return d;

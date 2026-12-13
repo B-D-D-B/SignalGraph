@@ -1,0 +1,14 @@
+[
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-PATH-API-20261209\\candidate\\SignalGraph.3.0.1-signalpath.20261209.3.dll",
+    "Hash": "194EA24A9A85A03AB3902B6226489F0869549C77165FCA5F8051DF7FF4550096"
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Tests\\SignalGraph.Tests\\bin\\Release\\net8.0\\SignalGraph.dll",
+    "Hash": "194EA24A9A85A03AB3902B6226489F0869549C77165FCA5F8051DF7FF4550096"
+  },
+  {
+    "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-PATH-API-20261209\\package-consumer-r5\\bin\\Release\\net8.0\\SignalGraph.dll",
+    "Hash": "194EA24A9A85A03AB3902B6226489F0869549C77165FCA5F8051DF7FF4550096"
+  }
+]

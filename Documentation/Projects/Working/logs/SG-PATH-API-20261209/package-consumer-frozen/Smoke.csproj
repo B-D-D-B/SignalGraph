@@ -1,0 +1,1 @@
+<Project Sdk='Microsoft.NET.Sdk'><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup><PackageReference Include='SovereignTrust.SignalGraph' Version='3.0.1-signalpath.20261209.1'/></ItemGroup></Project>

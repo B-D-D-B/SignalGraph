@@ -1,0 +1,514 @@
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/tools/Test-IDictionaryNativePowerShell.ps1 b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1
+index 9fbbbcb..005948c 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/tools/Test-IDictionaryNativePowerShell.ps1
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1
+@@ -19,8 +19,11 @@ Check 'GenericAppend' {$target=Generic;$marker=[object]::new();$incoming=Generic
+ Check 'ActualFailureRollback' {$d=Generic;$marker=[object]::new();$d.Add('Keep',$marker);$bad=[SignalGraph.Mutations]::AddPathToDictionary($d,'new.parent',1,'Unsupported');Need ($bad.Failure()-and@($bad.Entries|Where-Object{$_.Exception-is[ArgumentException]-and$_.Message.Contains('AddStyle')}).Count-gt0) 'Expected style failure reached';Need ($d.get_Count()-eq1-and[object]::ReferenceEquals($d['Keep'],$marker)-and-not$d.ContainsKey('new')) 'Rollback retains original root/ref'}
+ Check 'ExplicitSignalPathFacade' {
+  $d=Generic
+- $quiet=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',[SignalGraph.PathDefault]::Supplied($false),[SignalGraph.SignalLevel]::NotSpecified,$null)
+- Need ($quiet.Status.ToString()-ceq'Defaulted'-and$quiet.Value-is[bool]-and-not$quiet.Value-and$quiet.Signal.Entries.Count-eq0) 'Quiet explicit default'
++ $required=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',[SignalGraph.PathDefault]::Supplied($false),[SignalGraph.SignalLevel]::NotSpecified,$null)
++ Need ($required.Status.ToString()-ceq'Defaulted'-and$required.Value-is[bool]-and-not$required.Value-and$required.Signal.Entries.Count-eq1-and$required.Signal.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Critical explicit sentinel default'
++ $owner=[SignalGraph.Signal]::Start('optional-control')
++ $optional=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',[SignalGraph.PathDefault]::Supplied($false),[SignalGraph.SignalLevel]::Information,$null)
++ Need (-not$optional.GetValue($owner)-and-not$owner.Failure()-and$owner.Entries.Count-eq1-and[object]::ReferenceEquals($optional.Signal.Entries[0],$owner.Entries[0])) 'Established optional-false owner continuation'
+  $set=[SignalGraph.SignalPath]::Set($d,'Config.Flag',$false,$false,$true,$null)
+  Need ($set.Status.ToString()-ceq'Added'-and$set.Changed) 'Set creates parents'
+  $conflict=[SignalGraph.SignalPath]::Set($d,'Config.Flag',1,$true,$true,$null)
+@@ -29,7 +32,8 @@ Check 'ExplicitSignalPathFacade' {
+  Need ([SignalGraph.SignalPath]::Append($d,'Config',$overlay,$null).Status.ToString()-ceq'Appended') 'Append binding'
+  Need ([SignalGraph.SignalPath]::Move($d,'Config.Other','Moved',$null).Status.ToString()-ceq'Moved') 'Move binding'
+  Need ([SignalGraph.SignalPath]::Remove($d,'Moved',[SignalGraph.SignalLevel]::NotSpecified,$null).Status.ToString()-ceq'Removed') 'Remove binding'
+- Need ([SignalGraph.SignalPath]::Remove($d,'Absent.Child',[SignalGraph.SignalLevel]::NotSpecified,$null).Status.ToString()-ceq'UnchangedMissing') 'Missing remove binding'
++ $missing=[SignalGraph.SignalPath]::Remove($d,'Absent.Child',[SignalGraph.SignalLevel]::NotSpecified,$null)
++ Need ($missing.Status.ToString()-ceq'UnchangedMissing'-and-not$missing.Changed-and$missing.Signal.Entries.Count-eq1-and$missing.Signal.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Missing remove binding and policy'
+ }
+ Check 'ReplacementFamilyIdentity' {$a=[SignalGraph.Signal].Assembly;Need ((Get-FileHash -LiteralPath $a.Location).Hash-ceq$ExpectedHash-and$a.GetName().Version.ToString()-ceq'3.0.0.0') 'Actual replacement/family';Need (@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-ceq'SignalGraph'}).Count-eq1) 'Single SignalGraph family'}
+ $assemblies=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-in@('SignalGraph','Newtonsoft.Json','Microsoft.Extensions.Logging.Abstractions')}|ForEach-Object{@{Identity=$_.FullName;Path=$_.Location;Sha256=$(if($_.Location){(Get-FileHash -LiteralPath $_.Location).Hash}else{$null});ALC=[Runtime.Loader.AssemblyLoadContext]::GetLoadContext($_).Name}})
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalPath.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs
+index e12e37e..f068807 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalPath.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs
+@@ -122,6 +122,7 @@ namespace SignalGraph
+             string[] signalTags = null)
+         {
+             Severity.Validate(missingSeverity);
++            if (missingSeverity == SignalLevel.NotSpecified) missingSeverity = SignalLevel.Critical;
+             var signal = Signal.Start("SignalPath.Resolve", source);
+             List<PathEngine.ParsedCandidate> candidates;
+             try { candidates = PathEngine.ParseResolution(path); }
+@@ -148,8 +149,7 @@ namespace SignalGraph
+                 return new PathResolution(PathResolutionStatus.Found, result.Value, signal, missingFilterArrays);
+             }
+             if (defaultValue.IsSupplied) signal.Result = defaultValue.Value;
+-            if (missingSeverity != SignalLevel.NotSpecified)
+-                signal.LogMessage(missingSeverity, "No supplied path resolved: " + path, signalTags);
++            signal.LogMessage(missingSeverity, "No supplied path resolved: " + path, signalTags);
+             return new PathResolution(defaultValue.IsSupplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing,
+                 defaultValue.IsSupplied ? defaultValue.Value : null, signal, missingFilterArrays);
+         }
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalGraph.csproj b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj
+index 15af30b..7314470 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalGraph.csproj
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj
+@@ -8,7 +8,7 @@
+ 		<Authors>Silicon Dream Artists</Authors>
+ 		<Company>BDDB LLC</Company>
+ 		<Copyright>Copyright (c) Silicon Dream Artists. Current copyright holder: BDDB LLC.</Copyright>
+-		<Version>3.0.1-signallevel.20261209.1</Version>
++		<Version>3.0.1-missingpolicy.20261209.1</Version>
+ 		<AssemblyVersion>3.0.0.0</AssemblyVersion>
+ 		<FileVersion>3.0.1.0</FileVersion>
+ 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Readme.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md
+index 10a9dba..306d5da 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Readme.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md
+@@ -11,7 +11,7 @@ SignalGraph carries execution results, structured entries and graph references i
+ Run from the directory containing the consuming .csproj for this local candidate:
+ 
+ ```shell
+-dotnet add package SovereignTrust.SignalGraph --version 3.0.1-signallevel.20261209.1 --source "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/final-packages"
++dotnet add package SovereignTrust.SignalGraph --version 3.0.1-missingpolicy.20261209.1 --source "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/final-packages"
+ ```
+ 
+ ```csharp
+@@ -51,7 +51,7 @@ Signal LogCritical(string message, string[] tags, Exception exception)
+ 
+ All return the same Signal. Get a newly created entry from Entries[Entries.Count - 1]. There is deliberately no message/Exception two-argument overload. ErrorRecord callers pass error.Exception in the third critical/fourth LogMessage position. LogVerbose and LogRetry log Information with the corresponding tag. LogDiagram never escalates. LogRecovery and LogMute reduce Critical to Warning; merges apply entries in order without recalculating historical maxima. Muted merge verification returns false for a critical operation even after the local downgrade. Entries retain their original owner when merged; include/exclude filters work.
+ 
+-Level is a concrete SignalLevel: Unspecified, Information, Warning or Critical. Setters, constructors, logging and UpdateLevel reject NotSpecified and undefined values before state mutation. Path severity options accept NotSpecified for quiet absence. JSON uses the four textual names and validates them case-insensitively through the explicit wire mapping. Failure() means Critical equality; Success() is its inverse. Legacy numeric enums, Nature, threshold checks, Named/StartSignal/LogParity and feedback-entry types are removed. Source LevelId is omitted because it was a stale constant. SignalEntry.LevelValue exposes legacy severity rank 0/1/2/3.
++Level is a concrete SignalLevel: Unspecified, Information, Warning or Critical. Setters, constructors, logging and UpdateLevel reject NotSpecified and undefined values before state mutation. Path severity options accept NotSpecified as Critical by default; explicit lower-level diagnostics require an owning Signal. JSON uses the four textual names and validates them case-insensitively through the explicit wire mapping. Failure() means Critical equality; Success() is its inverse. Legacy numeric enums, Nature, threshold checks, Named/StartSignal/LogParity and feedback-entry types are removed. Source LevelId is omitted because it was a stale constant. SignalEntry.LevelValue exposes legacy severity rank 0/1/2/3.
+ 
+ SignalEntry exposes Level, Tags, Message, CreatedDate, ModifiedDate, LastModifiedDate, CreatedBy, LastModifiedBy, IsReadOnly, Meta, owner Signal and Exception. Its source constructor `(Signal owner, SignalLevel level, string message, string[] tags, Exception exception, object meta)` also has explicit 3/4/5 argument forms. Construction normalizes leading emoji/newlines, adds Meta.Type, nonempty tag metadata and safe exception diagnostics. Empty/null tag arrays do not add Meta.Tags. EmojiTag is a pure computed getter; SignalType Conductor/Conduction/ConductionPhase adornments are supported. SignalEntryComparer compares timestamp/message/level; ISignalEntry matches the new fields. Entries/GetEntries use List<SignalEntry>.
+ 
+@@ -87,18 +87,18 @@ pwsh -NoProfile -File Tests/tools/Test-Package.ps1
+ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ ```
+ 
+-PowerShell smoke loads the rebuilt assembly in a fresh process and calls canonical overloads directly, without PSLog wrappers. The current candidate package smoke restores 3.0.1-signallevel.20261209.1 into an isolated cache. Actual PowerShell source fixtures are produced separately by Tests/tools/New-PowerShellFixture.ps1; entry owner references are nulled first to make the source DTO acyclic. Earlier numeric C# wire expectations are intentionally superseded.
++PowerShell smoke loads the rebuilt assembly in a fresh process and calls canonical overloads directly, without PSLog wrappers. The historical enum candidate package smoke restored 3.0.1-signallevel.20261209.1 into an isolated cache. Actual PowerShell source fixtures are produced separately by Tests/tools/New-PowerShellFixture.ps1; entry owner references are nulled first to make the source DTO acyclic. Earlier numeric C# wire expectations are intentionally superseded.
+ 
+ Null Tags assignments normalize to empty lists for Signals and entries; Signal.Entries does likewise. Ordinary DTO Entries may be omitted or null to mean no entries. Any other present value must be an array of valid entry objects; malformed feedback is rejected rather than discarded.
+ 
+ ## Explicit paths — breaking candidate, 2026-12-09
+ 
+-The current enum consumer candidate is SovereignTrust.SignalGraph 3.0.1-signallevel.20261209.1. Rebuild consumers against its exact package/extracted assembly pins in the [delivery correction](../../MIGRATION_3.0.md#enum-delivery-correction--immutable-package-readme-erratum-2026-12-09); this is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++The current missing-policy consumer candidate is SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1. Rebuild consumers against its new isolated package/extracted assembly paths in the missing-policy delivery below. The historical enum candidate 3.0.1-signallevel.20261209.1 used the old pins in the [delivery correction](../../MIGRATION_3.0.md#historical-enum-delivery-correction--immutable-package-readme-erratum-2026-12-09); those pins remain historical. This is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+ ```csharp
+ var owner = Signal.Start("Operation");
+ var lookup = SignalPath.Resolve(source: next, path: "Config.PreventReclone",
+-    defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.NotSpecified);
++    defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Information);
+ var preventReclone = ValueData.Truth(lookup.GetValue(owner: owner));
+ // GetValue merges original entry references without another logger event,
+ // and throws PathOperationException after merge on Critical/error.
+@@ -124,9 +124,9 @@ SignalPath.Move(source: next, sourcePath: "Old", destinationPath: "New").EnsureS
+ 
+ Resolve returns PathResolution with Status, Value and Signal. Status is Found, Missing, Defaulted, InvalidPath or AccessFailure. Omitted default returns Missing; PathDefault.Supplied(null) returns Defaulted on absence. A present terminal null, false, zero, empty string or empty collection is Found and stops ordered comma alternatives. Empty path selects source identity, including null. A null intermediate is Missing. Unmatched filters and XML selections are Missing; nonempty filters return lists. Literal keys require quotes, including literal brackets; doubled quotes escape quotes. Symbols retain %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. XML tails support slash XPath and dotted selection; DTD/external resolution remains prohibited.
+ 
+-Quiet expected absence uses missingSeverity: SignalLevel.NotSpecified. Select SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning or SignalLevel.Critical to surface absence; all candidates missing produces one entry/event, even with a supplied default. Earlier misses followed by Found produce none. Invalid severity rejects before access. The entire syntax is validated before traversal: defaults and earlier matches cannot mask malformed alternatives. Actual access/getter/XML failures terminate alternatives immediately with AccessFailure, null Value and one Critical diagnostic. Defaults never hide these errors. Signal.Result mirrors Value; Signal.HasResult, truthiness and Signal.Failure do not distinguish presence from null.
++Omitted or explicit missingSeverity: SignalLevel.NotSpecified means Critical. Explicit SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning and SignalLevel.Critical retain their selected meanings; all candidates missing produces one entry/event, even with a supplied default. Earlier misses followed by Found produce none. Invalid severity rejects before access. The entire syntax is validated before traversal: defaults and earlier matches cannot mask malformed alternatives. Actual access/getter/XML failures terminate alternatives immediately with AccessFailure, null Value and one Critical diagnostic. Defaults never hide these errors. Signal.Result mirrors Value; Signal.HasResult, truthiness and Signal.Failure do not distinguish presence from null.
+ 
+-Set upserts by default (noReplace omitted/false): Added or Replaced. noReplace: true inserts only and returns Conflict/Critical without overwrite when a terminal exists, including null/false/zero/empty. createParents creates absent dictionary/typed parents; it never overwrites a present null/scalar parent or grows a list. Initialize a null Signal.Pointer explicitly with CreateGraph before descending through it. Remove returns Removed or quiet UnchangedMissing, deletes present-null members and shifts mutable list indexes. Missing/null intermediate parents are missing removals. Facade mutation targets are single members/dot indexes: alternatives, filters, list name selection and XML tails reject before writing.
++Set upserts by default (noReplace omitted/false): Added or Replaced. noReplace: true inserts only and returns Conflict/Critical without overwrite when a terminal exists, including null/false/zero/empty. createParents creates absent dictionary/typed parents; it never overwrites a present null/scalar parent or grows a list. Initialize a null Signal.Pointer explicitly with CreateGraph before descending through it. Remove returns Removed or UnchangedMissing (Changed=false, Critical by default), deletes present-null members and shifts mutable list indexes. Missing/null intermediate parents are missing removals. Facade mutation targets are single members/dot indexes: alternatives, filters, list name selection and XML tails reject before writing.
+ 
+ PathMutation exposes Status, Changed and Signal. Append shallow-merges a supported existing nonnull object/dictionary; incoming properties win. Move preserves live identity, rejects ancestor/aliased-descendant moves, uses destination indexes after removal, and returns UnchangedSamePath for identical paths. Both reuse the existing mutation core/journal. Supported dictionaries/lists/Signal/SignalEntry/Graph hosts roll back on failure; failed rollback reports AccessFailure/Critical and Changed when writes remain. Ordinary POCO setters cannot promise rollback; visible residual changes are reported. Unsupported/custom hidden setter side effects remain outside transaction guarantees. Merge/return each operation Signal and stop on Conflict/InvalidPath/AccessFailure or residual failure before dependent work.
+ 
+@@ -152,7 +152,7 @@ if (lookup.Status == PathResolutionStatus.InvalidPath ||
+ owner.Result = lookup.Value; // A later Found value can coexist with domain Critical.
+ ```
+ 
+-For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve keeps its quiet missing policy. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
++For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve defaults ordinary missing/defaulted results to Critical; explicit lower selections retain diagnostics through an owner. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
+ 
+ ### Literal bracket keys — required configuration migration (2026-12-09)
+ 
+@@ -179,10 +179,20 @@ For the known Discord Form key files[0], PathMembers.TryGet(source: form, key: "
+ 
+ ## Typed signal levels
+ 
+-SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Use named `missingSeverity: SignalLevel.NotSpecified` (or omit it) for quiet expected absence. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
++SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Omitted or explicit `missingSeverity: SignalLevel.NotSpecified` selects Critical for ordinary missing/defaulted resolution and missing removal. A supplied default preserves value/status but never lowers the diagnostic. Select an explicit concrete lower level only for an established policy, and retain its diagnostic with `GetValue(owner)` or `EnsureSuccess(owner)`; no-owner accessors still throw for every diagnostic. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+ This is a breaking source and binary API change: rebuild all consumers against the new assembly even though AssemblyVersion remains 3.0.0.0. There are no string compatibility overloads. At wire/config boundaries use `Severity.ParseWireName(text)` and `Severity.ToWireName(level)`; only the four old textual names are supported, case-insensitively on read, without trimming or numeric coercion. DTO and graph JSON continue to write those names. `NotSpecified` is never a retained or wire level; concrete APIs reject it. Undefined enum values reject before access, mutation or logging. The quoted numeric-literal path policy above remains unchanged.
+ 
+-## Immutable package Readme erratum
++## Historical enum package Readme erratum
++
++The historical signallevel .1 archive retains its original Readme.md bytes, including the stale instruction to rebuild against signalpath .3. The linked historical delivery correction superseded that instruction for the old enum delivery without rewriting its archive. Current consumers use the new missing-policy candidate below. References above to current .3 grammar/forms describe preserved historical path behavior and do not select the consumer binary.
++
++## Missing-policy delivery — 2026-12-09
++
++Current candidate: **SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1**. Its package is `artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg`; its immutable extracted assembly is `artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll` (paths relative to the repository root). The owner handoff in Documentation/Projects/Working/SG-PATH-API-20261209-Working.md binds exact package/DLL/PDB identities and local/aggregate gate state. Install from the consuming project directory using the absolute local package source in the detailed Readme.
++
++This candidate supersedes the historical signallevel .1 quiet missing policy, while preserving its typed API, enum values, ranks and four textual wire names. It supersedes the old artifact-selection guidance and external erratum for current delivery; historical signalpath .3 and signallevel .1 packages and their embedded documentation remain immutable. This new package embeds corrected current documentation.
++
++Resolve Missing/Defaulted and Remove UnchangedMissing each retain one Critical entry/event by default, including supplied defaults. Explicit Information/Warning/Unspecified remain selected diagnostics, with owner accessors retaining them exactly once before continuation; Critical throws after merging. GetValueOrThrow/EnsureSuccessOrThrow throw for any diagnostic. Found null/false/zero/empty, full preparse, visited access failures, r5 context, quoted literals and rollback remain unchanged. Successful Set/Append/Move produce no new logs. Legacy severity-free Mutations.RemovePathFromDictionary retains its terminal quiet/no-op behavior.
+ 
+-The .1 archive retains its original Readme.md bytes, including the stale instruction to rebuild against .3. This corrected current document and the linked delivery correction supersede that instruction for enum consumers; no archive was rewritten or repacked. References above to current .3 grammar/forms describe the preserved historical path policy, which the .1 enum candidate retains; they do not select the consumer binary.
++GraphUtilities NamePath supplied-Name default explicitly selects Information and retains it through the existing operation, following the original PowerShell default branch. Required graph reads and ambiguous all-plan-absent discovery remain Critical. No blanket optionality is inferred from a value default.
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Mutations.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs
+index 62fcfd2..cc842ea 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Mutations.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs
+@@ -460,6 +460,7 @@ namespace SignalGraph
+             bool noReplace, bool createParents, string destinationPath, SignalLevel missingSeverity, string[] tags)
+         {
+             Severity.Validate(missingSeverity);
++            if (missingSeverity == SignalLevel.NotSpecified) missingSeverity = SignalLevel.Critical;
+             var op = Signal.Start("SignalPath." + action, source);
+             var journal = new Journal();
+             bool attempted = false;
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/GraphUtilities.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs
+index 82ff4dd..d49a043 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/GraphUtilities.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs
+@@ -173,7 +173,8 @@ namespace SignalGraph
+             try
+             {
+                 var source = Required(itemSignal, sourcePath);
+-                string namePath = Text(plan, "NamePath");
++                string namePath = Convert.ToString(SignalPath.Resolve(source: plan, path: "NamePath",
++                    defaultValue: PathDefault.Supplied("Name"), missingSeverity: SignalLevel.Information).GetValue(owner: op));
+                 var built = BuildArray(
+                     source,
+                     string.IsNullOrWhiteSpace(namePath) ? "Name" : namePath,
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/SignalLevelTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalLevelTests.cs
+index b511825..e25936c 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/SignalLevelTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalLevelTests.cs
+@@ -151,7 +151,7 @@ public class SignalLevelTests
+     }
+ 
+     [Fact]
+-    public void QuietOptionsAndUnspecifiedPreserveEmissionAndIdentity()
++    public void DefaultCriticalAndUnspecifiedPreserveEmissionAndIdentity()
+     {
+         var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
+         try
+@@ -159,13 +159,18 @@ public class SignalLevelTests
+             var source = ValueData.Dictionary("Null", null, "Value", 1);
+             foreach (bool supplied in new[] { false, true })
+             {
++                sink.Events.Clear();
+                 var result = SignalPath.Resolve(source: source, path: "Missing", defaultValue: supplied ? PathDefault.Supplied(false) : default, missingSeverity: SignalLevel.NotSpecified);
+                 Assert.Equal(supplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing, result.Status);
+-                Assert.Equal(supplied ? false : null, result.Value); Assert.Empty(result.Signal.Entries);
++                Assert.Equal(supplied ? false : null, result.Value);
++                Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
++                Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events));
+             }
++            sink.Events.Clear();
+             Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: source, path: "Null", missingSeverity: SignalLevel.NotSpecified).Status);
+-            Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: source, path: "Missing", missingSeverity: SignalLevel.NotSpecified).Status);
+             Assert.Empty(sink.Events);
++            Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: source, path: "Missing", missingSeverity: SignalLevel.NotSpecified).Status);
++            Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events));
+             foreach (var level in Enum.GetValues<SignalLevel>().Skip(1))
+             {
+                 sink.Events.Clear(); var missing = SignalPath.Remove(source: source, path: "Missing", missingSeverity: level);
+@@ -182,6 +187,94 @@ public class SignalLevelTests
+         }
+         finally { Signal.Logger = previous; }
+     }
++    [Theory]
++    [InlineData(false, false)] [InlineData(false, true)]
++    [InlineData(true, false)] [InlineData(true, true)]
++    public void MissingPolicySentinelAndOmissionAreCriticalOnce(bool explicitSentinel, bool supplied)
++    {
++        var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
++        try
++        {
++            var source = ValueData.NewDictionary(); var fallback = supplied ? PathDefault.Supplied(false) : default;
++            var result = explicitSentinel
++                ? SignalPath.Resolve(source: source, path: "Absent,Other", defaultValue: fallback, missingSeverity: SignalLevel.NotSpecified)
++                : SignalPath.Resolve(source: source, path: "Absent,Other", defaultValue: fallback);
++            Assert.Equal(supplied ? PathResolutionStatus.Defaulted : PathResolutionStatus.Missing, result.Status);
++            Assert.Equal(supplied ? false : null, result.Value); Assert.Equal(result.Value, result.Signal.Result);
++            var entry = Assert.Single(result.Signal.Entries); Assert.Equal(SignalLevel.Critical, entry.Level);
++            Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events));
++            var owner = Signal.Start("owner"); var carrier = Assert.Throws<PathOperationException>(() => result.GetValue(owner: owner));
++            Assert.Same(result.Signal, carrier.Signal); Assert.True(owner.Failure()); Assert.Same(entry, Assert.Single(owner.Entries));
++            Assert.True(PathOperationException.TryMerge(error: new Exception("wrapped", carrier), owner: owner));
++            Assert.Same(entry, Assert.Single(owner.Entries)); Assert.Single(sink.Events);
++            Assert.Same(result.Signal, Assert.Throws<PathOperationException>(() => result.GetValueOrThrow()).Signal);
++            sink.Events.Clear(); owner = Signal.Start("remove-owner");
++            var removed = explicitSentinel
++                ? SignalPath.Remove(source: source, path: "Absent.Child", missingSeverity: SignalLevel.NotSpecified)
++                : SignalPath.Remove(source: source, path: "Absent.Child");
++            Assert.Equal(PathMutationStatus.UnchangedMissing, removed.Status); Assert.False(removed.Changed);
++            entry = Assert.Single(removed.Signal.Entries); Assert.Equal(SignalLevel.Critical, entry.Level);
++            carrier = Assert.Throws<PathOperationException>(() => removed.EnsureSuccess(owner: owner));
++            Assert.Same(removed.Signal, carrier.Signal); Assert.True(owner.Failure());
++            carrier.MergeInto(owner: owner); Assert.Same(entry, Assert.Single(owner.Entries));
++            Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events)); Assert.Empty(source);
++        }
++        finally { Signal.Logger = previous; }
++    }
++
++    [Theory]
++    [InlineData(SignalLevel.Unspecified)] [InlineData(SignalLevel.Information)] [InlineData(SignalLevel.Warning)]
++    public void ExplicitNoncriticalRemovalRetainsDiagnosticAndContinues(SignalLevel level)
++    {
++        var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
++        try
++        {
++            var result = SignalPath.Remove(source: ValueData.NewDictionary(), path: "Absent", missingSeverity: level);
++            var owner = Signal.Start("owner"); Assert.Same(result, result.EnsureSuccess(owner: owner));
++            Assert.False(owner.Failure()); Assert.False(result.Changed);
++            Assert.Equal(level, Assert.Single(owner.Entries).Level);
++            var carrier = Assert.Throws<PathOperationException>(() => result.EnsureSuccessOrThrow());
++            carrier.MergeInto(owner: owner); Assert.Single(owner.Entries); Assert.Single(sink.Events);
++        }
++        finally { Signal.Logger = previous; }
++    }
++
++    [Fact]
++    public void SuccessfulMutationsAndLegacyMissingRemovalDoNotEmit()
++    {
++        var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
++        try
++        {
++            var root = ValueData.Dictionary("Map", ValueData.NewDictionary());
++            Assert.True(SignalPath.Set(source: root, path: "A", value: 1).Changed);
++            Assert.True(SignalPath.Append(source: root, path: "Map", value: ValueData.Dictionary("B", 2)).Changed);
++            Assert.True(SignalPath.Move(source: root, sourcePath: "A", destinationPath: "C").Changed);
++            var removed = Mutations.RemovePathFromDictionary(root, "Absent");
++            Assert.False(removed.Failure()); Assert.Empty(removed.Entries); Assert.Empty(sink.Events);
++        }
++        finally { Signal.Logger = previous; }
++    }
++
++    [Fact]
++    public void GraphNamePathDefaultIsOwnedInformationAndUnclassifiedPlanIsCritical()
++    {
++        var previous = Signal.Logger; var sink = new Sink(); Signal.Logger = sink;
++        try
++        {
++            var item = Signal.Start("item"); item.Result = new[] { ValueData.Dictionary("Name", "node") };
++            var built = GraphUtilities.ResolveGraphForJsonArray(Signal.Start("conduction"), ValueData.NewDictionary(), item, "@");
++            Assert.False(built.Failure()); Assert.IsType<Graph>(built.Result);
++            Assert.Equal(SignalLevel.Information, Assert.Single(built.Entries).Level);
++            // NamePath diagnostic plus the existing Graph.Complete informational event.
++            Assert.Equal(new[] { LogLevel.Information, LogLevel.Information }, sink.Events);
++            sink.Events.Clear();
++            var missing = GraphUtilities.ResolvePathGraphForJsonArray(Signal.Start("no-plan"));
++            Assert.True(missing.Failure()); Assert.Equal(SignalLevel.Critical, Assert.Single(missing.Entries).Level);
++            Assert.Equal(LogLevel.Critical, Assert.Single(sink.Events));
++        }
++        finally { Signal.Logger = previous; }
++    }
++
+     [Theory]
+     [InlineData(LogLevel.Trace, SignalLevel.Information, true)]
+     [InlineData(LogLevel.Debug, SignalLevel.Information, true)]
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/NativeValuePathTests.cs b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+index 218b75d..b9a6c4d 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/NativeValuePathTests.cs
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+@@ -88,20 +88,23 @@ public class NativeValuePathTests
+             var defaulted = SignalPath.Resolve(source: ValueData.Dictionary("Flag", false), path: "Rows[Id='x'].Flag",
+                 defaultValue: PathDefault.Supplied(fallback));
+             Assert.Equal(PathResolutionStatus.Defaulted, defaulted.Status); Assert.Equal(fallback, defaulted.Value);
+-            Assert.Single(defaulted.MissingFilterArrays); Assert.Empty(defaulted.Signal.Entries);
++            Assert.Single(defaulted.MissingFilterArrays);
++            Assert.Equal(SignalLevel.Critical, Assert.Single(defaulted.Signal.Entries).Level);
+         }
+         foreach (var rows in new object?[] { null, Array.Empty<object>(), new[] { ValueData.Dictionary("Id", "other") } })
+         {
+             var result = SignalPath.Resolve(source: ValueData.Dictionary("Rows", rows), path: "Rows[Id='x'].Flag",
+                 defaultValue: PathDefault.Supplied(false));
+             Assert.Equal(PathResolutionStatus.Defaulted, result.Status); Assert.Equal(false, result.Value);
+-            Assert.Empty(result.MissingFilterArrays); Assert.Empty(result.Signal.Entries);
++            Assert.Empty(result.MissingFilterArrays);
++            Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
+         }
+         foreach (var path in new[] { "Absent.Rows[Id='x']", "Null.Rows[Id='x']", "Rows[0]", "\"Rows[Id='x']\"", "Ordinary" })
+         {
+             var result = SignalPath.Resolve(source: ValueData.Dictionary("Null", null), path: path);
+             Assert.Equal(PathResolutionStatus.Missing, result.Status);
+-            Assert.Empty(result.MissingFilterArrays); Assert.Empty(result.Signal.Entries);
++            Assert.Empty(result.MissingFilterArrays);
++            Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
+         }
+     }
+ 
+@@ -239,9 +242,12 @@ public class NativeValuePathTests
+         try
+         {
+             var next = ValueData.NewDictionary();
+-            var quiet = SignalPath.Resolve(source: next, path: "Config.PreventReclone", defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.NotSpecified);
+-            Assert.Equal(PathResolutionStatus.Defaulted, quiet.Status); Assert.Equal(false, quiet.GetValueOrThrow());
+-            Assert.Empty(quiet.Signal.Entries); Assert.Empty(logger.Events);
++            // The accepted optional-false fixture retains its diagnostic through the operation owner.
++            var ownerOptional = Signal.Start("optional-control");
++            var optional = SignalPath.Resolve(source: next, path: "Config.PreventReclone", defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Information);
++            Assert.Equal(PathResolutionStatus.Defaulted, optional.Status); Assert.Equal(false, optional.GetValue(owner: ownerOptional));
++            Assert.Same(Assert.Single(optional.Signal.Entries), Assert.Single(ownerOptional.Entries)); Assert.Single(logger.Events);
++            logger.Events.Clear();
+             Assert.Equal(0, SignalPath.Resolve(source: ValueData.Dictionary("Zero", 0), path: "Missing,Zero", missingSeverity: SignalLevel.Critical).GetValueOrThrow());
+             Assert.Empty(logger.Events);
+             foreach (var level in new[] { SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning, SignalLevel.Critical })
+@@ -262,10 +268,10 @@ public class NativeValuePathTests
+                 Assert.Same(entry, Assert.Single(owner.Entries)); Assert.Single(logger.Events);
+             }
+             Assert.False(PathOperationException.TryMerge(error: new Exception("ordinary"), owner: Signal.Start("owner")));
+-            Assert.Null(SignalPath.Resolve(source: next, path: "Absent").GetValueOrThrow());
++            Assert.Throws<PathOperationException>(() => SignalPath.Resolve(source: next, path: "Absent").GetValueOrThrow());
+             var criticalMuted = SignalPath.Resolve(source: next, path: "Absent", missingSeverity: SignalLevel.Critical, signalTags: new[] { "Mute" });
+             Assert.Throws<PathOperationException>(() => criticalMuted.GetValue(owner: Signal.Start("muted")));
+-            Assert.Throws<ArgumentNullException>(() => quiet.GetValue(owner: null!));
++            Assert.Throws<ArgumentNullException>(() => optional.GetValue(owner: null!));
+         }
+         finally { Signal.Logger = old; }
+     }
+@@ -377,15 +383,15 @@ public class NativeValuePathTests
+     }
+ 
+     [Fact]
+-    public void MissingAndNullRemovalParentsStayQuietAtEveryDepth()
++    public void MissingAndNullRemovalParentsAreCriticalWithoutChangingAtEveryDepth()
+     {
+         var root = ValueData.Dictionary("Null", null);
+         foreach (var path in new[] { "Absent.Child", "Absent.Child.Leaf", "Null.Child", "Null.Child.Leaf" })
+         {
+             var result = SignalPath.Remove(source: root, path: path);
+             Assert.Equal(PathMutationStatus.UnchangedMissing, result.Status);
+-            Assert.False(result.Changed); Assert.Empty(result.Signal.Entries);
+-            Assert.Same(result, result.EnsureSuccessOrThrow());
++            Assert.False(result.Changed); Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
++            Assert.Throws<PathOperationException>(() => result.EnsureSuccessOrThrow());
+         }
+     }
+ 
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/README.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/README.md
+index c785f82..ee79274 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/README.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/README.md
+@@ -11,7 +11,7 @@ signal.SetResult(new[] { "one", "two" });
+ signal.LogInformation("Imported", new[] { "Content" });
+ if (signal.Failure()) { /* handle failure */ }
+ var lookup = SignalPath.Resolve(source: signal, path: "Config.PreventReclone",
+-    defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.NotSpecified);
++    defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Information);
+ var preventReclone = ValueData.Truth(lookup.GetValue(owner: signal));
+ ```
+ 
+@@ -31,12 +31,22 @@ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ 
+ Graph.Complete remains unchanged. Graph serialization is a documented native version-2 extension; ordinary DTOs use textual severity and current entry fields. Source repairs for paths, filters, transactional rollback, identity and cycles remain in place. No package publication is performed by these validation commands.
+ 
+-Current enum consumer candidate: **3.0.1-signallevel.20261209.1** (2026-12-09), with the typed SignalLevel API and breaking SignalPath API. The earlier **3.0.1-signalpath.20261209.3** is historical path-policy evidence and cannot compile the enum API. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
++Current missing-policy consumer candidate: **3.0.1-missingpolicy.20261209.1** (2026-12-09), with the typed SignalLevel API and breaking SignalPath API. The earlier **3.0.1-signallevel.20261209.1** is historical enum-policy evidence; **3.0.1-signalpath.20261209.3** is historical path-policy evidence and cannot compile the enum API. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
+ 
+ ## Typed signal levels
+ 
+-SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Use named `missingSeverity: SignalLevel.NotSpecified` (or omit it) for quiet expected absence. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
++SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Omitted or explicit `missingSeverity: SignalLevel.NotSpecified` selects Critical for ordinary missing/defaulted resolution and missing removal. A supplied default preserves value/status but never lowers the diagnostic. Select an explicit concrete lower level only for an established policy, and retain its diagnostic with `GetValue(owner)` or `EnsureSuccess(owner)`; no-owner accessors still throw for every diagnostic. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+ This is a breaking source and binary API change: rebuild all consumers against the new assembly even though AssemblyVersion remains 3.0.0.0. There are no string compatibility overloads. At wire/config boundaries use `Severity.ParseWireName(text)` and `Severity.ToWireName(level)`; only the four old textual names are supported, case-insensitively on read, without trimming or numeric coercion. DTO and graph JSON continue to write those names. `NotSpecified` is never a retained or wire level; concrete APIs reject it. Undefined enum values reject before access, mutation or logging. The quoted numeric-literal path policy above remains unchanged.
+ 
+-The [delivery correction and exact artifact pins](MIGRATION_3.0.md#enum-delivery-correction--immutable-package-readme-erratum-2026-12-09) supersede the stale .3 rebuild instruction embedded in the immutable .1 package Readme. Rebuild enum consumers against the pinned .1 package/extracted DLL; the archive bytes have not changed.
++The [historical enum delivery correction](MIGRATION_3.0.md#historical-enum-delivery-correction--immutable-package-readme-erratum-2026-12-09) records the old signallevel .1 package erratum. For current consumers, use the missing-policy candidate below; historical archive bytes have not changed. The example's Information selection follows the established optional-false PreventReclone contract and retains the diagnostic in its owner.
++
++## Missing-policy delivery — 2026-12-09
++
++Current candidate: **SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1**. Its package is `artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg`; its immutable extracted assembly is `artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll` (paths relative to the repository root). The owner handoff in Documentation/Projects/Working/SG-PATH-API-20261209-Working.md binds exact package/DLL/PDB identities and local/aggregate gate state. Install from the consuming project directory using the absolute local package source in the detailed Readme.
++
++This candidate supersedes the historical signallevel .1 quiet missing policy, while preserving its typed API, enum values, ranks and four textual wire names. It supersedes the old artifact-selection guidance and external erratum for current delivery; historical signalpath .3 and signallevel .1 packages and their embedded documentation remain immutable. This new package embeds corrected current documentation.
++
++Resolve Missing/Defaulted and Remove UnchangedMissing each retain one Critical entry/event by default, including supplied defaults. Explicit Information/Warning/Unspecified remain selected diagnostics, with owner accessors retaining them exactly once before continuation; Critical throws after merging. GetValueOrThrow/EnsureSuccessOrThrow throw for any diagnostic. Found null/false/zero/empty, full preparse, visited access failures, r5 context, quoted literals and rollback remain unchanged. Successful Set/Append/Move produce no new logs. Legacy severity-free Mutations.RemovePathFromDictionary retains its terminal quiet/no-op behavior.
++
++GraphUtilities NamePath supplied-Name default explicitly selects Information and retains it through the existing operation, following the original PowerShell default branch. Required graph reads and ambiguous all-plan-absent discovery remain Critical. No blanket optionality is inferred from a value default.
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/MIGRATION_3.0.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md
+index e6cc0e5..914052d 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/MIGRATION_3.0.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md
+@@ -209,12 +209,12 @@ Required executed checks: Release build, complete canonical/repair suite, Releas
+ 
+ ## Explicit paths — breaking candidate, 2026-12-09
+ 
+-The current enum consumer candidate is SovereignTrust.SignalGraph 3.0.1-signallevel.20261209.1. Rebuild consumers against its exact package/extracted assembly pins in the delivery correction below; this is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++The current missing-policy consumer candidate is SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1. Rebuild consumers against its new isolated package/extracted assembly paths in the missing-policy delivery below. The historical enum candidate 3.0.1-signallevel.20261209.1 used the old pins in the delivery correction below; those pins remain historical. This is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+ ```csharp
+ var owner = Signal.Start("Operation");
+ var lookup = SignalPath.Resolve(source: next, path: "Config.PreventReclone",
+-    defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.NotSpecified);
++    defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Information);
+ var preventReclone = ValueData.Truth(lookup.GetValue(owner: owner));
+ // GetValue merges original entry references without another logger event,
+ // and throws PathOperationException after merge on Critical/error.
+@@ -240,9 +240,9 @@ SignalPath.Move(source: next, sourcePath: "Old", destinationPath: "New").EnsureS
+ 
+ Resolve returns PathResolution with Status, Value and Signal. Status is Found, Missing, Defaulted, InvalidPath or AccessFailure. Omitted default returns Missing; PathDefault.Supplied(null) returns Defaulted on absence. A present terminal null, false, zero, empty string or empty collection is Found and stops ordered comma alternatives. Empty path selects source identity, including null. A null intermediate is Missing. Unmatched filters and XML selections are Missing; nonempty filters return lists. Literal keys require quotes, including literal brackets; doubled quotes escape quotes. Symbols retain %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. XML tails support slash XPath and dotted selection; DTD/external resolution remains prohibited.
+ 
+-Quiet expected absence uses missingSeverity: SignalLevel.NotSpecified. Select SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning or SignalLevel.Critical to surface absence; all candidates missing produces one entry/event, even with a supplied default. Earlier misses followed by Found produce none. Invalid severity rejects before access. The entire syntax is validated before traversal: defaults and earlier matches cannot mask malformed alternatives. Actual access/getter/XML failures terminate alternatives immediately with AccessFailure, null Value and one Critical diagnostic. Defaults never hide these errors. Signal.Result mirrors Value; Signal.HasResult, truthiness and Signal.Failure do not distinguish presence from null.
++Omitted or explicit missingSeverity: SignalLevel.NotSpecified means Critical. Explicit SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning and SignalLevel.Critical retain their selected meanings; all candidates missing produces one entry/event, even with a supplied default. Earlier misses followed by Found produce none. Invalid severity rejects before access. The entire syntax is validated before traversal: defaults and earlier matches cannot mask malformed alternatives. Actual access/getter/XML failures terminate alternatives immediately with AccessFailure, null Value and one Critical diagnostic. Defaults never hide these errors. Signal.Result mirrors Value; Signal.HasResult, truthiness and Signal.Failure do not distinguish presence from null.
+ 
+-Set upserts by default (noReplace omitted/false): Added or Replaced. noReplace: true inserts only and returns Conflict/Critical without overwrite when a terminal exists, including null/false/zero/empty. createParents creates absent dictionary/typed parents; it never overwrites a present null/scalar parent or grows a list. Initialize a null Signal.Pointer explicitly with CreateGraph before descending through it. Remove returns Removed or quiet UnchangedMissing, deletes present-null members and shifts mutable list indexes. Missing/null intermediate parents are missing removals. Facade mutation targets are single members/dot indexes: alternatives, filters, list name selection and XML tails reject before writing.
++Set upserts by default (noReplace omitted/false): Added or Replaced. noReplace: true inserts only and returns Conflict/Critical without overwrite when a terminal exists, including null/false/zero/empty. createParents creates absent dictionary/typed parents; it never overwrites a present null/scalar parent or grows a list. Initialize a null Signal.Pointer explicitly with CreateGraph before descending through it. Remove returns Removed or UnchangedMissing (Changed=false, Critical by default), deletes present-null members and shifts mutable list indexes. Missing/null intermediate parents are missing removals. Facade mutation targets are single members/dot indexes: alternatives, filters, list name selection and XML tails reject before writing.
+ 
+ PathMutation exposes Status, Changed and Signal. Append shallow-merges a supported existing nonnull object/dictionary; incoming properties win. Move preserves live identity, rejects ancestor/aliased-descendant moves, uses destination indexes after removal, and returns UnchangedSamePath for identical paths. Both reuse the existing mutation core/journal. Supported dictionaries/lists/Signal/SignalEntry/Graph hosts roll back on failure; failed rollback reports AccessFailure/Critical and Changed when writes remain. Ordinary POCO setters cannot promise rollback; visible residual changes are reported. Unsupported/custom hidden setter side effects remain outside transaction guarantees. Merge/return each operation Signal and stop on Conflict/InvalidPath/AccessFailure or residual failure before dependent work.
+ 
+@@ -270,7 +270,7 @@ if (lookup.Status == PathResolutionStatus.InvalidPath ||
+ owner.Result = lookup.Value; // A later Found value can coexist with domain Critical.
+ ```
+ 
+-For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve keeps its quiet missing policy. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
++For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve defaults ordinary missing/defaulted results to Critical; explicit lower selections retain diagnostics through an owner. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
+ 
+ ### Quoted numeric-bracket literals — required configuration migration (2026-12-09)
+ 
+@@ -308,15 +308,15 @@ Both select the original member without reparsing its value or substituting an a
+ 
+ ## Typed signal levels
+ 
+-SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Use named `missingSeverity: SignalLevel.NotSpecified` (or omit it) for quiet expected absence. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
++SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Omitted or explicit `missingSeverity: SignalLevel.NotSpecified` selects Critical for ordinary missing/defaulted resolution and missing removal. A supplied default preserves value/status but never lowers the diagnostic. Select an explicit concrete lower level only for an established policy, and retain its diagnostic with `GetValue(owner)` or `EnsureSuccess(owner)`; no-owner accessors still throw for every diagnostic. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+ This is a breaking source and binary API change: rebuild all consumers against the new assembly even though AssemblyVersion remains 3.0.0.0. There are no string compatibility overloads. At wire/config boundaries use `Severity.ParseWireName(text)` and `Severity.ToWireName(level)`; only the four old textual names are supported, case-insensitively on read, without trimming or numeric coercion. DTO and graph JSON continue to write those names. `NotSpecified` is never a retained or wire level; concrete APIs reject it. Undefined enum values reject before access, mutation or logging. The quoted numeric-literal path policy above remains unchanged.
+ 
+-## Enum delivery correction — immutable package Readme erratum, 2026-12-09
++## Historical enum delivery correction — immutable package Readme erratum, 2026-12-09
+ 
+ This delivered amendment supersedes the instruction in the immutable **3.0.1-signallevel.20261209.1** archive Readme.md that calls **3.0.1-signalpath.20261209.3** the local candidate and directs consumers to rebuild against .3. The archive Readme bytes remain unchanged; corrected current repository documentation and this external erratum travel with the .1 handoff. No repack or fresh candidate was created.
+ 
+-The current typed enum consumer artifact is **SovereignTrust.SignalGraph 3.0.1-signallevel.20261209.1**. Rebuild all affected consumers against this exact closure, even though AssemblyVersion stays 3.0.0.0.
++The historical typed enum consumer artifact was **SovereignTrust.SignalGraph 3.0.1-signallevel.20261209.1**. Its old delivery required rebuilding affected consumers against the closure below, even though AssemblyVersion stayed 3.0.0.0. Current consumers use the missing-policy delivery that follows.
+ 
+ | Artifact | Exact local path | SHA256 |
+ |---|---|---|
+@@ -325,4 +325,14 @@ The current typed enum consumer artifact is **SovereignTrust.SignalGraph 3.0.1-s
+ 
+ Package root: [final-packages/](artifacts/SG-LEVEL-20261209/producer/final-packages/). Exact assembly dependency root: [extracted/lib/netstandard2.0/](artifacts/SG-LEVEL-20261209/producer/extracted/lib/netstandard2.0/). Both are under this repository, D:/GitHub/SiliconDreamArtists/SignalGraph. Do not substitute mutable build output or the historical .3 DLL.
+ 
+-The .3 archive and its accepted path-policy evidence remain historical and byte-identical. References in the quoted-literal amendment to current .3 grammar/forms mean the path behavior preserved by this enum candidate; they do not override the .1 artifact selection here. Quoted bracket-literal configuration migration, NotSpecified quiet selection, concrete Unspecified diagnostics and the four old textual wire names remain unchanged. This correction establishes delivery guidance only; local independent and parent aggregate acceptance remain separately gated.
++The .3 archive and its accepted path-policy evidence remain historical and byte-identical. References in the quoted-literal amendment to current .3 grammar/forms mean the path behavior preserved by this enum candidate; they do not override the .1 artifact selection here. Quoted bracket-literal configuration migration, historical NotSpecified quiet selection (superseded below), concrete Unspecified diagnostics and the four old textual wire names remain unchanged. This correction establishes delivery guidance only; local independent and parent aggregate acceptance remain separately gated.
++
++## Missing-policy delivery — 2026-12-09
++
++Current candidate: **SovereignTrust.SignalGraph 3.0.1-missingpolicy.20261209.1**. Its package is `artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg`; its immutable extracted assembly is `artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll` (paths relative to the repository root). The owner handoff in Documentation/Projects/Working/SG-PATH-API-20261209-Working.md binds exact package/DLL/PDB identities and local/aggregate gate state. Install from the consuming project directory using the absolute local package source in the detailed Readme.
++
++This candidate supersedes the historical signallevel .1 quiet missing policy, while preserving its typed API, enum values, ranks and four textual wire names. It supersedes the old artifact-selection guidance and external erratum for current delivery; historical signalpath .3 and signallevel .1 packages and their embedded documentation remain immutable. This new package embeds corrected current documentation.
++
++Resolve Missing/Defaulted and Remove UnchangedMissing each retain one Critical entry/event by default, including supplied defaults. Explicit Information/Warning/Unspecified remain selected diagnostics, with owner accessors retaining them exactly once before continuation; Critical throws after merging. GetValueOrThrow/EnsureSuccessOrThrow throw for any diagnostic. Found null/false/zero/empty, full preparse, visited access failures, r5 context, quoted literals and rollback remain unchanged. Successful Set/Append/Move produce no new logs. Legacy severity-free Mutations.RemovePathFromDictionary retains its terminal quiet/no-op behavior.
++
++GraphUtilities NamePath supplied-Name default explicitly selects Information and retains it through the existing operation, following the original PowerShell default branch. Required graph reads and ambiguous all-plan-absent discovery remain Critical. No blanket optionality is inferred from a value default.
+diff --git a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/CONVERSION_MAPPING.md b/D:/GitHub/SiliconDreamArtists/SignalGraph/CONVERSION_MAPPING.md
+index 8498450..b84c3e2 100644
+--- a/D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/CONVERSION_MAPPING.md
++++ b/D:/GitHub/SiliconDreamArtists/SignalGraph/CONVERSION_MAPPING.md
+@@ -81,6 +81,8 @@ Null Tags assignments normalize to empty collections on Signal and SignalEntry;
+ 
+ ## Breaking path mapping, 2026-12-09
+ 
+-Current candidate 3.0.1-signalpath.20261209.3 removes the old Paths class. [Migration and named examples](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09) define Resolve/Set/Remove/Append/Move, result accessors and exact diagnostic ownership. NativeValuePathTests covers present-null/default distinctions, ordered alternatives, severity/logger counts, accessor carriers, strict mutation policies and residual setter writes. Existing IDictionaryMutationTests, MutationsRollbackIdentityAndLists, InvalidEntrySeverityRollsBackEarlierAppendWrites and quoted/move suites retain legacy Mutations regressions. Earlier conversion observations remain historical; they are not acceptance of this candidate.
++Current candidate 3.0.1-missingpolicy.20261209.1 retains the typed SignalLevel API and removes the old Paths class. Historical signalpath .3 and signallevel .1 evidence remains at its original scope. [Migration and named examples](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09) define Resolve/Set/Remove/Append/Move, result accessors and exact diagnostic ownership. NativeValuePathTests covers present-null/default distinctions, ordered alternatives, severity/logger counts, accessor carriers, strict mutation policies and residual setter writes. Existing IDictionaryMutationTests, MutationsRollbackIdentityAndLists, InvalidEntrySeverityRollsBackEarlierAppendWrites and quoted/move suites retain legacy Mutations regressions. Earlier conversion observations remain historical; they are not acceptance of this candidate.
+ 
+ The additive .3 path result includes immutable MissingFilterArrays (CandidatePath/Segment/ArrayKey) for actually visited absent filter-array members, including earlier alternatives before a later Found. NativeValuePathTests covers ordered contexts, absent versus null/empty/unmatched arrays, unchanged errors/defaults and immutable snapshots. Domain severity remains with the consuming operation; see the detailed migration usage.
++
++The missing-policy amendment normalizes omitted/NotSpecified to Critical only after validation at Resolve and Mutations.Apply. Ordinary Missing/Defaulted and UnchangedMissing each retain one Critical diagnostic/event, including defaults; explicit concrete selections and strict no-owner accessors remain intact. SignalLevelTests and the native PowerShell binding fixture cover default/selected policy, ownership and retained identity. Original PowerShell Resolve-GraphForJsonArray NamePath with Default=Name supplies the evidence for the explicit Information selection through the existing graph operation owner. Required graph lookups and ambiguous plan discovery stay Critical; the severity-free legacy Remove terminal quiet/no-op contract stays unchanged. [Current delivery](MIGRATION_3.0.md#missing-policy-delivery--2026-12-09) identifies the new candidate.

@@ -15,7 +15,7 @@ public class CanonicalTests
         var owner = Signal.Start("owner");
         var empty = new SignalEntry(
             owner,
-            "Information",
+            SignalLevel.Information,
             "message",
             Array.Empty<string>(),
             null,
@@ -45,14 +45,14 @@ public class CanonicalTests
     public void InvalidEntrySeverityRollsBackEarlierAppendWrites()
     {
         var owner = Signal.Start("owner").LogInformation("original");
-        var incoming = Paths.NewDictionary();
+        var incoming = ValueData.NewDictionary();
         incoming["Message"] = "changed";
         incoming["Level"] = "Retry";
         Assert.True(
             Mutations.AddPathToDictionary(owner, "Entries.0", incoming, "Append").Failure()
         );
         Assert.Equal("original", owner.Entries[0].Message);
-        Assert.Equal("Information", owner.Entries[0].Level);
+        Assert.Equal(SignalLevel.Information, owner.Entries[0].Level);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public class CanonicalTests
     {
         var signal = Signal.Start("name");
         Assert.Equal("name", signal.Name);
-        Assert.Equal("Information", signal.Level);
+        Assert.Equal(SignalLevel.Information, signal.Level);
         Assert.False(signal.HasResult());
         var parent = Signal.Start("parent");
         Assert.Same(parent, Signal.Start("child", parent).ReversePointer);
@@ -137,7 +137,7 @@ public class CanonicalTests
         Assert.Same(signal, signal.Entries[0].Signal);
         if (method is "LogVerbose" or "LogRetry")
         {
-            Assert.Equal("Information", signal.Level);
+            Assert.Equal(SignalLevel.Information, signal.Level);
             Assert.True(signal.Entries[0].ContainsTag(method.Substring(3)));
         }
     }
@@ -149,13 +149,13 @@ public class CanonicalTests
         owner.AddProperty("SignalType", "Conduction");
         var entry = new SignalEntry(
             owner,
-            "warning",
+            SignalLevel.Warning,
             "⭐hello\r\nworld",
             new[] { "Trace", "trace" },
             new Exception("broken"),
             null
         );
-        Assert.Equal("Warning", entry.Level);
+        Assert.Equal(SignalLevel.Warning, entry.Level);
         Assert.Equal(2, entry.LevelValue);
         Assert.Equal("hello\\r\\nworld", entry.Message);
         Assert.Same(owner, entry.Signal);
@@ -194,45 +194,28 @@ public class CanonicalTests
     [InlineData("Retry")]
     [InlineData("VerboseInformation")]
     [InlineData("unknown")]
-    public void InvalidSeverityNeverMutatesState(string? invalid)
+    public void InvalidWireSeverityNeverMutatesState(string? invalid)
     {
-        var signal = Signal.Start("safe");
-        var entry = new SignalEntry();
-        Assert.Throws<ArgumentException>(() => signal.Level = invalid!);
-        Assert.Equal("Information", signal.Level);
-        Assert.Throws<ArgumentException>(() => entry.Level = invalid!);
-        Assert.Throws<ArgumentException>(() => new SignalEntry(signal, invalid!, "entry"));
-        Assert.Throws<ArgumentException>(() => signal.UpdateLevel(invalid!, new[] { "Recovery" }));
-        Assert.Throws<ArgumentException>(() => signal.LogMessage(invalid!, "bad"));
-        Assert.Empty(signal.Entries);
-        var mutation = Mutations.AddPathToDictionary(signal, "Level", invalid);
-        Assert.True(mutation.Failure());
-        Assert.Equal("Information", signal.Level);
+        Assert.Throws<ArgumentException>(() => Severity.ParseWireName(invalid!));
         Assert.ThrowsAny<JsonException>(() =>
-            Signal.FromJson(new JObject { ["Level"] = invalid }.ToString())
-        );
-        Assert.Throws<ArgumentException>(() =>
-            Paths.ResolvePathFromDictionary(
-                new object(),
-                "missing",
-                signalLevel: invalid!,
-                signalTags: null
-            )
-        );
+            Signal.FromJson(new JObject { ["Level"] = invalid }.ToString()));
+        var signal = Signal.Start("safe");
+        Assert.True(Mutations.AddPathToDictionary(signal, "Level", invalid).Failure());
+        Assert.Equal(SignalLevel.Information, signal.Level);
     }
 
     [Fact]
     public void CanonicalizationRecoveryAndInterfaceArity()
     {
         ISignal signal = Signal.Start("canonical");
-        signal.Level = "warning";
-        Assert.Equal("Warning", signal.Level);
-        Assert.Same(signal, signal.LogMessage("critical", "failure", null, new Exception("x")));
+        signal.Level = SignalLevel.Warning;
+        Assert.Equal(SignalLevel.Warning, signal.Level);
+        Assert.Same(signal, signal.LogMessage(SignalLevel.Critical, "failure", null, new Exception("x")));
         Assert.True(signal.Failure());
         signal.LogDiagram("diagram");
         Assert.True(signal.Failure());
         signal.LogRecovery("recovered");
-        Assert.Equal("Warning", signal.Level);
+        Assert.Equal(SignalLevel.Warning, signal.Level);
         Assert.True(signal.Success());
         signal.MergeSignal(new[] { Signal.Start("failed").LogCritical("failed") });
         Assert.True(signal.Failure());
@@ -267,7 +250,7 @@ public class CanonicalTests
         var signal = Signal.Start("adapter");
         ILogger logger = signal;
         logger.Log(LogLevel.Debug, default, "debug", null, (s, e) => s);
-        Assert.Equal("Information", signal.Level);
+        Assert.Equal(SignalLevel.Information, signal.Level);
         Assert.True(signal.Entries[0].ContainsTag("Verbose"));
         logger.Log(LogLevel.Error, default, "error", new Exception("failure"), (s, e) => s);
         Assert.True(signal.Failure());
@@ -286,12 +269,12 @@ public class CanonicalTests
         Assert.Equal(4, (int)source["LevelId"]!);
         var signal = Signal.FromJson(json);
         Assert.Equal("source-dto", signal.Name);
-        Assert.Equal("Information", signal.Level);
+        Assert.Equal(SignalLevel.Information, signal.Level);
         Assert.Contains("Source", signal.Tags);
-        Assert.Equal(0L, Paths.ResolvePathFromDictionary(signal, "@.Zero").Result);
-        Assert.Equal(false, Paths.ResolvePathFromDictionary(signal, "@.False").Result);
-        Assert.Equal("", Paths.ResolvePathFromDictionary(signal, "@.Empty").Result);
-        Assert.Equal("source", Paths.ResolvePathFromDictionary(signal, "@.Child.Value").Result);
+        Assert.Equal(0L, SignalPath.Resolve(source: signal, path: "@.Zero", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(false, SignalPath.Resolve(source: signal, path: "@.False", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal("", SignalPath.Resolve(source: signal, path: "@.Empty", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal("source", SignalPath.Resolve(source: signal, path: "@.Child.Value", missingSeverity: SignalLevel.Critical).Result);
         Assert.Single(signal.Entries);
         Assert.Equal((string)source["Entries"]![0]!["Message"]!, signal.Entries[0].Message);
         var wire = JObject.Parse(signal.ToJson());
@@ -310,7 +293,7 @@ public class CanonicalTests
         signal.Jacket = Signal.Start("jacket");
         signal.Control = new[] { "control" };
         signal.Pointer = "pointer";
-        var payload = Paths.NewDictionary();
+        var payload = ValueData.NewDictionary();
         payload["Name"] = "payload";
         payload["Level"] = "Critical";
         payload["Entries"] = new object[0];
@@ -349,7 +332,7 @@ public class CanonicalTests
         Assert.Equal(JTokenType.String, node["level"]!.Type);
         var round = (Graph)Graph.FromJson(json).Result;
         Assert.Same(round, round.Grid["same"].Pointer);
-        Assert.Equal("Warning", round.Grid["same"].Level);
+        Assert.Equal(SignalLevel.Warning, round.Grid["same"].Level);
         Assert.Null(round.Grid["same"].Entries[0].Signal);
         envelope["version"] = 1;
         var failed = Graph.FromJson(envelope.ToString());

@@ -1,0 +1,235 @@
+{
+  "cases": [
+    {
+      "id": "double",
+      "path": "PathPart1.PathPart2.\"Path.Part3\"",
+      "keys": [
+        "PathPart1",
+        "PathPart2",
+        "Path.Part3"
+      ],
+      "value": 42,
+      "psResolve": true
+    },
+    {
+      "id": "single",
+      "path": "PathPart1.PathPart2.'Path.Part3'",
+      "keys": [
+        "PathPart1",
+        "PathPart2",
+        "Path.Part3"
+      ],
+      "value": 42,
+      "psResolve": true
+    },
+    {
+      "id": "parents",
+      "path": "\"A.B\".\"C.D\".Leaf",
+      "keys": [
+        "A.B",
+        "C.D",
+        "Leaf"
+      ],
+      "value": 0,
+      "psResolve": true
+    },
+    {
+      "id": "single-key",
+      "path": "'a.b'",
+      "keys": [
+        "a.b"
+      ],
+      "value": false,
+      "psResolve": true
+    },
+    {
+      "id": "spaces",
+      "path": "\" spaced.key \"",
+      "keys": [
+        " spaced.key "
+      ],
+      "value": "",
+      "psResolve": true
+    },
+    {
+      "id": "single-escape",
+      "path": "'O''Brien'",
+      "keys": [
+        "O'Brien"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "double-escape",
+      "path": "\"a\"\"b\"",
+      "keys": [
+        "a\"b"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "opposite-double",
+      "path": "'a\"\"b'",
+      "keys": [
+        "a\"\"b"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "opposite-single",
+      "path": "\"a''b\"",
+      "keys": [
+        "a''b"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "backslash",
+      "path": "\"C:\\folder.name\"",
+      "keys": [
+        "C:\\folder.name"
+      ],
+      "value": 42,
+      "psResolve": true
+    },
+    {
+      "id": "null",
+      "path": "\"a.b\"",
+      "keys": [
+        "a.b"
+      ],
+      "value": null,
+      "psResolve": true
+    },
+    {
+      "id": "literal-@",
+      "path": "\"@\"",
+      "keys": [
+        "@"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-*",
+      "path": "\"*\"",
+      "keys": [
+        "*"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-%",
+      "path": "\"%\"",
+      "keys": [
+        "%"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-$",
+      "path": "\"$\"",
+      "keys": [
+        "$"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-#",
+      "path": "\"#\"",
+      "keys": [
+        "#"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-!",
+      "path": "\"!\"",
+      "keys": [
+        "!"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-Result",
+      "path": "\"Result\"",
+      "keys": [
+        "Result"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-Pointer",
+      "path": "\"Pointer\"",
+      "keys": [
+        "Pointer"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-Grid",
+      "path": "\"Grid\"",
+      "keys": [
+        "Grid"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-Signal",
+      "path": "\"Signal\"",
+      "keys": [
+        "Signal"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-Jacket",
+      "path": "\"Jacket\"",
+      "keys": [
+        "Jacket"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-Name=other",
+      "path": "\"Name=other\"",
+      "keys": [
+        "Name=other"
+      ],
+      "value": 42,
+      "psResolve": false
+    },
+    {
+      "id": "literal-[index]",
+      "path": "\"[index]\"",
+      "keys": [
+        "[index]"
+      ],
+      "value": 42,
+      "psResolve": false
+    }
+  ],
+  "invalid": [
+    "created.\"unterminated",
+    "created.'unterminated",
+    "created.\"closed\"tail",
+    "created..leaf",
+    "created.",
+    "created.\"\"",
+    "created.''"
+  ]
+}

@@ -86,7 +86,7 @@ namespace SignalGraph
                         ["Id"] = s.Id,
                         ["CreatedDate"] = s.CreatedDate,
                         ["ModifiedDate"] = s.ModifiedDate,
-                        ["Level"] = Severity.Validate(s.Level),
+                        ["Level"] = Severity.ToWireName(s.Level),
                         ["Tags"] = JArray.FromObject(s.Tags),
                         ["Meta"] = payload(s.Meta, depth + 1),
                         ["Result"] = payload(s.Result, depth + 1),
@@ -109,7 +109,7 @@ namespace SignalGraph
             object metadata = e.Meta;
             if (e.Exception != null)
             {
-                var diagnostics = Paths.NewDictionary();
+                var diagnostics = ValueData.NewDictionary();
                 if (e.Meta is IDictionary dictionary)
                     foreach (DictionaryEntry pair in dictionary)
                         diagnostics[pair.Key] = pair.Value;
@@ -122,7 +122,7 @@ namespace SignalGraph
             }
             return new JObject
             {
-                ["Level"] = Severity.Validate(e.Level),
+                ["Level"] = Severity.ToWireName(e.Level),
                 ["Tags"] = JArray.FromObject(e.Tags),
                 ["Message"] = e.Message,
                 ["CreatedDate"] = e.CreatedDate,
@@ -170,7 +170,7 @@ namespace SignalGraph
                         && obj["value"] is JObject escaped
                     )
                         obj = escaped;
-                    var dictionary = Paths.NewDictionary();
+                    var dictionary = ValueData.NewDictionary();
                     foreach (var p in obj.Properties())
                         dictionary[p.Name] = payload(p.Value, depth + 1);
                     return dictionary;
@@ -190,7 +190,7 @@ namespace SignalGraph
                     if (obj["ModifiedDate"] != null)
                         s.ModifiedDate = Date(obj["ModifiedDate"]);
                     s.Tags = obj["Tags"]?.ToObject<List<string>>() ?? new List<string>();
-                    s.Meta = payload(obj["Meta"], depth + 1) ?? Paths.NewDictionary();
+                    s.Meta = payload(obj["Meta"], depth + 1) ?? ValueData.NewDictionary();
                     s.Result = payload(obj["Result"], depth + 1);
                     s.Jacket = payload(obj["Jacket"], depth + 1);
                     s.Pointer = payload(obj["Pointer"], depth + 1);
@@ -227,13 +227,13 @@ namespace SignalGraph
             }
         }
 
-        internal static string ReadLevel(JToken token)
+        internal static SignalLevel ReadLevel(JToken token)
         {
             if (token == null || token.Type != JTokenType.String)
                 throw new JsonSerializationException("Severity must be a supported textual name.");
             try
             {
-                return Severity.Validate((string)token);
+                return Severity.ParseWireName((string)token);
             }
             catch (ArgumentException ex)
             {
@@ -255,7 +255,7 @@ namespace SignalGraph
                 Level = ReadLevel(obj["Level"]),
                 Message = (string)obj["Message"],
                 Tags = obj["Tags"]?.ToObject<List<string>>() ?? new List<string>(),
-                Meta = payload(obj["Meta"]) ?? Paths.NewDictionary(),
+                Meta = payload(obj["Meta"]) ?? ValueData.NewDictionary(),
                 CreatedBy = (string)obj["CreatedBy"],
                 LastModifiedBy = (string)obj["LastModifiedBy"],
                 IsReadOnly = (bool?)obj["IsReadOnly"] ?? false,

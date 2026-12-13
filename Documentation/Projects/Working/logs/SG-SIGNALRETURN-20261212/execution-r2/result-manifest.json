@@ -1,0 +1,190 @@
+{
+  "function": "ST-SIGNALRETURN-01 SignalGraph producer",
+  "correction": "SG-SIGNALRETURN-R1",
+  "cycle": "Same shared READY and correction/result cycle",
+  "worker": "/root/signal_return_plan_worker",
+  "requestedConfiguration": "gpt-6.1-sol/medium explicit guarantee",
+  "hostTelemetry": "unavailable",
+  "track": "Advanced",
+  "readyProposalSHA256": "900688EF5B9CFD27204536B198DCD18B4C1E9255A40583EF30DC2CD32BE46309",
+  "priorResultManifest": {
+    "path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Documentation\\Projects\\Working\\logs\\SG-SIGNALRETURN-20261212\\execution/result-manifest.json",
+    "preserved": true,
+    "sha256": "DF214473648B43C2DEA06CDE8BDAA5D8F367BF741E49F9743FA5D7A4DA68005D"
+  },
+  "reviewerFinding": "High domain blank identifier must fail on actual graph owner before parent/target reads",
+  "correctionScope": "Two-line graph guard; three invalid-id regression cases and one valid control; version/current delivery note .2 identity only",
+  "sourceInputs": 43,
+  "changedSinceW0": 6,
+  "reusedUnchangedFrozenInputs": 37,
+  "artifacts": [
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages/SovereignTrust.SignalGraph.3.0.1-signalreturn.20261212.2.nupkg",
+      "sha256": "DA0E2544942CC0A9C1CAEC2E0A669074E60DB2B48A3C53364A56046A249D1C4C"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer-r2/final-packages/SovereignTrust.SignalGraph.3.0.1-signalreturn.20261212.2.snupkg",
+      "sha256": "CFCB98C9CF96A7117784F3B763AFEA77C4D9442F6101098F08607D90E231DE7B"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer-r2/extracted/lib/netstandard2.0/SignalGraph.dll",
+      "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer-r2/extracted-symbols/lib/netstandard2.0/SignalGraph.pdb",
+      "sha256": "51CF8D494FBA35B20926B5B70A1AD0A82F2FFD5C273D3E51E94070E7CC711114"
+    }
+  ],
+  "testedDLLs": [
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/netstandard2.0/SignalGraph.dll",
+      "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/bin/Release/net8.0/SignalGraph.dll",
+      "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer-r2/extracted/lib/netstandard2.0/SignalGraph.dll",
+      "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-consumer/bin/Release/net8.0/SignalGraph.dll",
+      "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+    }
+  ],
+  "results": {
+    "aggregate": {
+      "fail": 0,
+      "pass": 110,
+      "total": 110
+    },
+    "nativePowerShell": {
+      "fail": 0,
+      "pass": 7,
+      "total": 7
+    },
+    "diffCheckExit": 0,
+    "packageConsumer": {
+      "fail": 0,
+      "pass": 3,
+      "total": 3
+    },
+    "targeted": {
+      "fail": 0,
+      "pass": 4,
+      "includedInSelected": true,
+      "total": 4
+    },
+    "build": {
+      "exit": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "selectedNative": {
+      "fail": 0,
+      "pass": 100,
+      "total": 100
+    },
+    "packagedReadmeEqualsSource": true,
+    "packExit": 0
+  },
+  "priorArtifactsAndSourcefreezePreserved": true,
+  "evidence": [
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimage-manifest.json",
+      "sha256": "65F20D84533AA6051C94FBF1BE80B29A02BDFDD9FBF2D8767BC948A5FBF5F7B5"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/source-test-doc-manifest.json",
+      "sha256": "73AC5FA8956A30E53D84F91D595170ED63379A7A2541B84A5059B5E63C25EB1C"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/correction-delta.diff",
+      "sha256": "060E165B219341139AB9BE8A2A87C92C2F60F9C7C20DCC3F265EFDDA3300E2D1"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/commands-executed.json",
+      "sha256": "6137B6D011A34902CDFB44C94E43D61910EC54FB6DE5D014C3710665B7213FA4"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/vectors-before-run.json",
+      "sha256": "3B0D56626CFBFE7BF840274EEFCDCC833F288AD103F76F0A21D2BE9BF8991473"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/delivery-vectors-before-run.json",
+      "sha256": "5C49362567763A1C02DE191BCAC952EA1A80B1C45D5F5FF45F8C136A941BF57B"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/candidate-artifact-identities.json",
+      "sha256": "02C213F57C1A21222B0FE19E979C69F1CAAEAD4B8CB80063E3CE0955D1F82EC6"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/tested-dll-identities.json",
+      "sha256": "B2E5F13E1DA28AA78B9EB50CE09EFC952A8DF62EF9A70E96C36BA852CCF4D814"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/owner-before-remediation.md",
+      "sha256": "5BA358780BA56864922DED230DC16CA21C05FC7B4C849AC9441EB7FD3CA626D6"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/first-build.log",
+      "sha256": "DC20B28764A7DFF011422BFDA151D3C4AF40C28C2887D22404A7B87BB907DA9D"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/injection-tests.log",
+      "sha256": "557540F70F6A2EF4CD75E85D17043289C0DACE88B1BF9B907EDDB79E5728D7E4"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/injection-affected.trx",
+      "sha256": "CDBFA4DFDB8BE94543FCBBD3645A804076CF68AAE6B712EE696D369B0F63D889"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/tests-final.log",
+      "sha256": "8D9FFB10D39AE3C172F1598FAF46F576274301B066152A8A3FF065DE06845C39"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/producer-affected-final.trx",
+      "sha256": "1689418947F86EC8DE72A4415745A5D57A11AF6C381C54B07E8B4DDAD3528F30"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/pack.log",
+      "sha256": "38BB5260B4FBA13671ED10B92E5FBE708CCD32EAC1E1AF56BD0A1906112BD9E7"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell.log",
+      "sha256": "9D5F86C1AA3C6D6483E86FA528D9E2E76F4F3F94D70B07B52D3A82F78D59ABCA"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/powershell/result.json",
+      "sha256": "851DBD4737E36BD03F91F7B97A26DF1A0803674C8F336075E9A5A3DBE2A6BF61"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-prepare.log",
+      "sha256": "43810AABF57F7033A5037B9A033EA07150AEC4951430407982CFB9FD0FF00A70"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-restore.log",
+      "sha256": "9E9F73823901F5126E3C1FC24F1463EA4CE6C8E53E68523879ADEE387CE3455A"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-run.log",
+      "sha256": "E86D4BE9164A28C3A162CB81290E594B3AF46A32F09762E4A0D566144575855C"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-consumer/result.json",
+      "sha256": "E76EF190259CC149D282773F0596A2E362CD37F053444C5055E6128EBD2210CD"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/diff-check.log",
+      "sha256": "2A9DCF842BA7F3A89CB92D04AA227537768FAE4F384262BF4D1A30CB598E5E82"
+    }
+  ],
+  "limitations": [
+    "SG-SIGNALRETURN-R1 closure pending same distinct independent reviewer; no worker PASS",
+    "No sibling writes/builds/provider/commit/push/publish/deploy/restart",
+    "Downstream .2 consumer closure and shared aggregate remain separately gated",
+    "Previous adverse receipts/probe preserved; no new execution failure in this corrective set"
+  ],
+  "lifecycle": "Frozen aggregate correction/result for distinct local R1-R8 followup"
+}

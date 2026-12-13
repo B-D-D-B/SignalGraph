@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblySearchPaths Condition="'$(SDAFusionDeveloperBuild)' != 'true'">{HintPathFromItem};{TargetFrameworkDirectory};{RawFileName}</AssemblySearchPaths><NativeValuesDependencyRoot Condition="'$(NativeValuesDependencyRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../SovereignTrust.Adapters/Dependencies/NativeValues/3.0.1-nativevalues.1'))</NativeValuesDependencyRoot><TargetFramework>net10.0</TargetFramework><AssemblyName>SDAFusion.Adapters</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>disable</ImplicitUsings><Nullable>disable</Nullable><UseSharedCompilation>false</UseSharedCompilation><Deterministic>true</Deterministic><PathMap>$(MSBuildProjectDirectory)=/_/SDAFusion.Adapters/Src/CSharp</PathMap></PropertyGroup>
+  <ItemGroup>
+    <NativeAdapterExport Include="Token_SDA"><Kind>Token</Kind><Adapter>SDA</Adapter><ClrType>SDAFusion.Adapters.Token.TokenSdaAdapter</ClrType></NativeAdapterExport>
+    <NativeAdapterExport Include="Utility_Media"><Kind>Utility</Kind><Adapter>Media</Adapter><ClrType>SDAFusion.Adapters.Media.MediaAdapter</ClrType></NativeAdapterExport>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="SovereignTrust.Foundation"><HintPath>$(NativeValuesDependencyRoot)/SovereignTrust.Foundation.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="SignalGraph"><HintPath>$(NativeValuesDependencyRoot)/SignalGraph.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(NativeValuesDependencyRoot)/Newtonsoft.Json.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(NativeValuesDependencyRoot)/Microsoft.Extensions.Logging.Abstractions.dll</HintPath><Private>true</Private></Reference>
+    <Compile Include="Media/MediaAdapter.cs"/><Compile Include="Media/MediaProcessInvocation.cs"/><Compile Include="Media/MediaValues.cs"/><Compile Include="Media/MediaOperations.cs"/><Compile Include="Media/MediaImageStage.cs"/><Compile Include="Media/MediaInspect.cs"/><Compile Include="Media/MediaVision.cs"/><Compile Include="Media/MediaGeneratedImage.cs"/><Compile Include="Media/MediaImageOwnership.cs"/>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Domain/DomainInvocation.cs"/>
+    <Compile Include="Domain/DomainValues.cs"/>
+    <Compile Include="Axiom/AxiomArtistsAdapter.cs"/>
+    <Compile Include="Axiom/AxiomArtistsValues.cs"/>
+    <Compile Include="Axiom/AxiomArtistsCreation.cs"/>
+    <Compile Include="Axiom/AxiomArtistsImages.cs"/>
+    <Compile Include="Token/TokenSdaAdapter.cs"/>
+    <Compile Include="Token/TokenSdaDispatch.cs"/>
+    <Compile Include="Token/TokenSdaContext.cs"/>
+    <Compile Include="Token/TokenSdaEnrollment.cs"/>
+    <Compile Include="Token/TokenSdaIdentifiers.cs"/>
+    <Compile Include="Token/TokenSdaLineage.cs"/>
+    <Compile Include="Token/TokenSdaEmoji.cs"/>
+    <Compile Include="Token/EmojiCombinatorics.cs"/>
+    <Reference Include="System.Drawing.Common"><HintPath>lib/System.Drawing/10.0.0/System.Drawing.Common.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="Microsoft.Win32.SystemEvents"><HintPath>lib/System.Drawing/10.0.0/Microsoft.Win32.SystemEvents.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Private.Windows.Core"><HintPath>lib/System.Drawing/10.0.0/System.Private.Windows.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="System.Private.Windows.GdiPlus"><HintPath>lib/System.Drawing/10.0.0/System.Private.Windows.GdiPlus.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+</Project>

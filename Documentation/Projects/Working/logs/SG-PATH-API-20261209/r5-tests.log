@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored D:\GitHub\SiliconDreamArtists\SignalGraph\Src\CSharp\SignalGraph.csproj (in 424 ms).
+  Restored D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalGraph.Tests.csproj (in 454 ms).
+  SignalGraph -> D:\GitHub\SiliconDreamArtists\SignalGraph\Src\CSharp\bin\Release\netstandard2.0\SignalGraph.dll
+  SignalGraph.Tests -> D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\bin\Release\net8.0\SignalGraph.Tests.dll
+Test run for D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\bin\Release\net8.0\SignalGraph.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:   169, Skipped:     0, Total:   169, Duration: 165 ms - SignalGraph.Tests.dll (net8.0)

@@ -21,7 +21,7 @@ public class ContractTests
 
     static OrderedDictionary D(params object?[] pairs)
     {
-        var d = Paths.NewDictionary();
+        var d = ValueData.NewDictionary();
         for (int i = 0; i < pairs.Length; i += 2)
             d[(string)pairs[i]!] = pairs[i + 1];
         return d;
@@ -113,12 +113,12 @@ public class ContractTests
         s.LogCritical("critical");
         Assert.True(s.Failure());
         s.LogRecovery("recover");
-        Assert.Equal("Warning", s.Level);
+        Assert.Equal(SignalLevel.Warning, s.Level);
         s.LogCritical("again");
         s.LogMute("mute");
-        Assert.Equal("Warning", s.Level);
-        s.LogMessage("Critical", "diagram", new[] { "Diagram" });
-        Assert.Equal("Warning", s.Level);
+        Assert.Equal(SignalLevel.Warning, s.Level);
+        s.LogMessage(SignalLevel.Critical, "diagram", new[] { "Diagram" });
+        Assert.Equal(SignalLevel.Warning, s.Level);
         s.LogDiagram("d");
         var entry = s.Entries[0];
         entry.AddTag("Keep");
@@ -146,7 +146,7 @@ public class ContractTests
         var failure = S();
         failure.LogCritical("bad");
         Assert.False(target.MergeSignalAndVerifySuccess(new[] { failure }, true));
-        Assert.Equal("Warning", target.Level);
+        Assert.Equal(SignalLevel.Warning, target.Level);
         Assert.False(S().MergeSignalAndVerifySuccess(new[] { failure }, true, "muted"));
         Assert.True(S().MergeSignalAndVerifyFailure(failure));
         Assert.True(S().MergeSignalAndVerifySuccess(new[] { S() }));
@@ -165,13 +165,13 @@ public class ContractTests
         Assert.True(graph.RegisterSignal("Alpha", first).Success());
         Assert.Same(first, graph.Grid["alpha"]);
         Assert.Equal(1, graph.Resolve("ALPHA").Result);
-        Assert.Equal("Warning", graph.RegisterResultAsSignal("ALPHA", 2).Level);
+        Assert.Equal(SignalLevel.Warning, graph.RegisterResultAsSignal("ALPHA", 2).Level);
         graph.RegisterSignal("Beta", S());
         Assert.Equal(new object[] { "Alpha", "Beta" }, graph.GetKeys());
         Assert.True(graph.Resolve("missing").Success());
         graph.UnRegisterSignal("alpha");
         Assert.False(graph.Grid.Contains("Alpha"));
-        Assert.Equal("Warning", graph.UnRegisterSignal("missing").Level);
+        Assert.Equal(SignalLevel.Warning, graph.UnRegisterSignal("missing").Level);
         Assert.True(graph.Complete().Success());
         var s = S();
         var created = s.CreateGraph();
@@ -259,21 +259,16 @@ public class ContractTests
             "Signal",
             7
         );
-        Assert.Equal(9, Paths.ResolvePathFromDictionary(d, "'a.b,c^d'.'@'").Result);
-        Assert.Equal(7, Paths.ResolvePathFromDictionary(d, "$").Result);
-        Assert.Equal(0, Paths.ResolvePathFromDictionary(d, "null,missing,zero").Result);
-        Assert.Equal(false, Paths.ResolvePathFromDictionary(d, "false").Result);
-        Assert.Equal("", Paths.ResolvePathFromDictionary(d, "empty").Result);
-        Assert.True(Paths.ResolvePathFromDictionary(d, "null").Failure());
-        Assert.True(Paths.ResolvePathFromDictionary(d, "missing").Failure());
-        Assert.True(Paths.ResolvePathFromDictionary(d, "missing", (object)null!).Success());
-        var warning = Paths.ResolvePathFromDictionary(
-            d,
-            "missing",
-            signalLevel: "Warning",
-            signalTags: new[] { "test" }
-        );
-        Assert.Equal("Warning", warning.Level);
+        Assert.Equal(9, SignalPath.Resolve(source: d, path: "'a.b,c^d'.'@'", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(7, SignalPath.Resolve(source: d, path: "$", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Null(SignalPath.Resolve(source: d, path: "null,missing,zero", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(false, SignalPath.Resolve(source: d, path: "false", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal("", SignalPath.Resolve(source: d, path: "empty", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: d, path: "null", missingSeverity: SignalLevel.Critical).PathOutcome!.ResolutionStatus);
+        Assert.True(SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Critical).Failure());
+        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: d, path: "missing", defaultValue: (object)null!).PathOutcome!.ResolutionStatus);
+        var warning = SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Warning, signalTags: new[] { "test" });
+        Assert.Equal(SignalLevel.Warning, warning.Level);
         Assert.True(warning.Entries[0].ContainsTag("test"));
         var s = S(d);
         s.Jacket = d;
@@ -281,22 +276,22 @@ public class ContractTests
         s.ReversePointer = d;
         var g = s.CreateGraph();
         g.RegisterSignal("x", S(5));
-        Assert.Same(s, Paths.ResolvePathFromDictionary(s, "$").Result);
-        Assert.Same(g.Signal, Paths.ResolvePathFromDictionary(g, "$").Result);
-        Assert.Same(d, Paths.ResolvePathFromDictionary(s, "%").Result);
-        Assert.Same(d, Paths.ResolvePathFromDictionary(s, "~").Result);
-        Assert.Same(d, Paths.ResolvePathFromDictionary(s, "!").Result);
-        Assert.Equal(5, Paths.ResolvePathFromDictionary(s, "*.#.x.@").Result);
-        Assert.IsType<Signal>(Paths.ResolvePathFromDictionary(s, "*.#.x").Result);
-        Assert.True(Paths.ResolvePathFromDictionary(d, "'bad").Failure());
-        Assert.True(Paths.ResolvePathFromDictionary(d, "a..b").Failure());
-        Assert.True(Paths.ResolvePathFromDictionary(d, ":").Failure());
-        Assert.True(Paths.ResolvePathFromDictionary(d, "x[bad]").Failure());
-        Assert.Equal(0, Paths.ResolveInnerPathFromDictionary(d, "zero").Result);
-        Assert.Null(Paths.ResolveInnerPathFromDictionary(d, "missing", null).Result);
-        Assert.Equal(0, Paths.GetResolvedValueFromPathSignal(d, "zero").Result);
-        Assert.Equal("$.*.#.A.*.#.B.@.$.*.#.C", Paths.ResolvePathHydration("A.B.C").Result);
-        Assert.Equal("A.@.$.*.#.B", Paths.ResolvePathHydration("A.B", false).Result);
+        Assert.Same(s, SignalPath.Resolve(source: s, path: "$", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Same(g.Signal, SignalPath.Resolve(source: g, path: "$", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Same(d, SignalPath.Resolve(source: s, path: "%", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Same(d, SignalPath.Resolve(source: s, path: "~", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Same(d, SignalPath.Resolve(source: s, path: "!", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(5, SignalPath.Resolve(source: s, path: "*.#.x.@", missingSeverity: SignalLevel.Critical).Result);
+        Assert.IsType<Signal>(SignalPath.Resolve(source: s, path: "*.#.x", missingSeverity: SignalLevel.Critical).Result);
+        Assert.True(SignalPath.Resolve(source: d, path: "'bad", missingSeverity: SignalLevel.Critical).Failure());
+        Assert.True(SignalPath.Resolve(source: d, path: "a..b", missingSeverity: SignalLevel.Critical).Failure());
+        Assert.True(SignalPath.Resolve(source: d, path: ":", missingSeverity: SignalLevel.Critical).Failure());
+        Assert.True(SignalPath.Resolve(source: d, path: "x[bad]", missingSeverity: SignalLevel.Critical).Failure());
+        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Null(SignalPath.Resolve(source: d, path: "missing", defaultValue: null, missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal("$.*.#.A.*.#.B.@.$.*.#.C", HydrationPath.Expand(compactPath: "A.B.C").Result);
+        Assert.Equal("A.@.$.*.#.B", HydrationPath.Expand(compactPath: "A.B", signalFirst: false).Result);
     }
 
     [Fact]
@@ -309,48 +304,41 @@ public class ContractTests
             new Row { Name = "ALPINE", Value = 3 },
         };
         var d = D("rows", list);
-        Assert.Equal(1, Paths.ResolvePathFromDictionary(d, "rows.0.Value").Result);
-        Assert.Equal(2, Paths.ResolvePathFromDictionary(d, "rows[1].Value").Result);
-        Assert.Equal(2, Paths.ResolvePathFromDictionary(d, "rows.Beta.Value").Result);
-        Assert.Equal(2, Paths.ResolvePathFromDictionary(d, "rows.Name=beta.Value").Result);
+        Assert.Equal(1, SignalPath.Resolve(source: d, path: "rows.0.Value", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows[1].Value", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Beta.Value", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Name=beta.Value", missingSeverity: SignalLevel.Critical).Result);
         Assert.Single(
             Assert.IsType<List<object>>(
-                Paths.ResolvePathFromDictionary(d, "rows[Name='alpha'][Value!='2']").Result
+                SignalPath.Resolve(source: d, path: "rows[Name='alpha'][Value!='2']", missingSeverity: SignalLevel.Critical).Result
             )
         );
         Assert.Equal(
             2,
             Assert
                 .IsType<List<object>>(
-                    Paths.ResolvePathFromDictionary(d, "rows[Name~=i'al*']").Result
+                    SignalPath.Resolve(source: d, path: "rows[Name~=i'al*']", missingSeverity: SignalLevel.Critical).Result
                 )
                 .Count
         );
-        Assert.Empty(
-            Assert.IsType<List<object>>(
-                Paths.ResolvePathFromDictionary(d, "rows[Name~='al*']").Result
-            )
-        );
-        var parsed = Paths.InvokeParseFilterSegment("rows[Name~=i'al*']");
+        Assert.Equal(PathResolutionStatus.Missing,
+            SignalPath.Resolve(source: d, path: "rows[Name~='al*']", missingSeverity: SignalLevel.Critical).PathOutcome!.ResolutionStatus);
+        var parsed = PathSyntax.ParseFilterSegment("rows[Name~=i'al*']");
         Assert.True(parsed.IsFilter);
         Assert.Equal("~=i", parsed.Filters[0].Op);
-        Assert.False(Paths.InvokeParseFilterSegment("rows").IsFilter);
-        Assert.True(Paths.ResolvePathFromDictionary(d, "rows.-1").Failure());
-        Assert.True(Paths.ResolvePathFromDictionary(d, "rows[99]").Failure());
+        Assert.False(PathSyntax.ParseFilterSegment("rows").IsFilter);
+        Assert.True(SignalPath.Resolve(source: d, path: "rows.-1", missingSeverity: SignalLevel.Critical).Failure());
+        Assert.True(SignalPath.Resolve(source: d, path: "rows[99]", missingSeverity: SignalLevel.Critical).Failure());
         var xml = D("xml", "<r><v>a</v><v>b</v></r>");
         Assert.Equal(
             new object[] { "a", "b" },
-            Assert.IsType<List<object>>(Paths.ResolvePathFromDictionary(xml, "xml^/r/v").Result)
+            Assert.IsType<List<object>>(SignalPath.Resolve(source: xml, path: "xml^/r/v", missingSeverity: SignalLevel.Critical).Result)
         );
-        Assert.Equal("a", Paths.ResolvePathFromDictionary(xml, "xml^/r/v[1]").Result);
-        Assert.True(Paths.ResolvePathFromDictionary(xml, "xml^/r/missing").Failure());
-        Assert.Null(Paths.ResolvePathFromDictionary(xml, "xml^/r/missing", null).Result);
+        Assert.Equal("a", SignalPath.Resolve(source: xml, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical).Result);
+        Assert.True(SignalPath.Resolve(source: xml, path: "xml^/r/missing", missingSeverity: SignalLevel.Critical).Failure());
+        Assert.Null(SignalPath.Resolve(source: xml, path: "xml^/r/missing", defaultValue: null, missingSeverity: SignalLevel.Critical).Result);
         Assert.True(
-            Paths
-                .ResolvePathFromDictionary(
-                    D("xml", "<!DOCTYPE r SYSTEM 'file:///bad'><r/>"),
-                    "xml^/r"
-                )
+            SignalPath.Resolve(source: D("xml", "<!DOCTYPE r SYSTEM 'file:///bad'><r/>"), path: "xml^/r", missingSeverity: SignalLevel.Critical)
                 .Failure()
         );
     }
@@ -360,11 +348,11 @@ public class ContractTests
     {
         var d = D();
         Assert.True(Mutations.AddPathToDictionary(d, "a.b", 3).Success());
-        Assert.Equal(3, Paths.ResolvePathFromDictionary(d, "a.b").Result);
+        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Result);
         Assert.True(Mutations.AddPathToDictionary(d, "a", D("c", 4), "Append").Success());
-        Assert.Equal(4, Paths.ResolvePathFromDictionary(d, "a.c").Result);
+        Assert.Equal(4, SignalPath.Resolve(source: d, path: "a.c", missingSeverity: SignalLevel.Critical).Result);
         Assert.True(Mutations.AddPathToDictionary(d, "a.b", D("x", 1), "Append").Failure());
-        Assert.Equal(3, Paths.ResolvePathFromDictionary(d, "a.b").Result);
+        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Result);
         Assert.True(Mutations.AddPathToDictionary(d, "rollback.a.[bad]", 1).Failure());
         Assert.False(d.Contains("rollback"));
         var original = D("value", 1);
@@ -384,7 +372,7 @@ public class ContractTests
         Assert.True(Mutations.MovePathInDictionary(d, "list.0", "list.2").Success());
         Assert.Equal(new[] { "b", "c", "a" }, (List<object>)d["list"]!);
         Assert.True(Mutations.RemovePathFromDictionary(d, "a.b").Success());
-        Assert.True(Paths.ResolvePathFromDictionary(d, "a.b").Failure());
+        Assert.True(SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Failure());
         Assert.True(Mutations.RemovePathFromDictionary(d, "missing").Success());
         var s = S();
         var node = S(1);
@@ -393,7 +381,7 @@ public class ContractTests
         Assert.True(Mutations.AddPathToDictionary(s, "*.#.raw", 4).Success());
         Assert.Equal(4, ((Graph)s.Pointer).Grid["raw"].Result);
         Assert.True(Mutations.AddPathToDictionary(s, "*.#.auto.@.x", 7).Success());
-        Assert.Equal(7, Paths.ResolvePathFromDictionary(s, "*.#.auto.@.x").Result);
+        Assert.Equal(7, SignalPath.Resolve(source: s, path: "*.#.auto.@.x", missingSeverity: SignalLevel.Critical).Result);
         Assert.True(Mutations.RemovePathFromDictionary(s, "*.#.raw").Success());
         var row = new Row();
         Assert.True(Mutations.AddPathToDictionary(row, "Value", 8).Success());
@@ -411,7 +399,7 @@ public class ContractTests
         var built = GraphUtilities.ResolveGraphForJsonArray(S(), D(), item);
         var graph = Assert.IsType<Graph>(built.Result);
         Assert.Single(graph.GetKeys());
-        Assert.Equal("Warning", built.Level);
+        Assert.Equal(SignalLevel.Warning, built.Level);
         Assert.Same(rows[1], ((Signal)graph.Grid["a"].Jacket).Result);
         var explicitBuild = GraphUtilities.ResolveGraphForJsonArray(
             S(),

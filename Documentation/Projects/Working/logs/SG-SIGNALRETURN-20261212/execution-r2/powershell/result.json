@@ -1,0 +1,58 @@
+{
+  "Assemblies": [
+    {
+      "Path": "C:\\Program Files\\PowerShell\\7\\Newtonsoft.Json.dll",
+      "Identity": "Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed",
+      "ALC": "Default",
+      "Sha256": "33EECAF5DF28462483CD683AFFBFA49D3FF0E421A2D7A6C8E9ACCAC00512AE67"
+    },
+    {
+      "Path": "C:\\Users\\sfost\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\9.0.4\\lib\\netstandard2.0\\Microsoft.Extensions.Logging.Abstractions.dll",
+      "Identity": "Microsoft.Extensions.Logging.Abstractions, Version=9.0.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60",
+      "ALC": "Default",
+      "Sha256": "C93F27BF9759253CA87F39316FD0BD33E38ADFA8770F1806896C13063E874786"
+    },
+    {
+      "Path": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\artifacts\\SG-SIGNALRETURN-20261212\\producer-r2\\extracted\\lib\\netstandard2.0\\SignalGraph.dll",
+      "Identity": "SignalGraph, Version=3.0.0.0, Culture=neutral, PublicKeyToken=null",
+      "ALC": "Default",
+      "Sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+    }
+  ],
+  "Fail": 0,
+  "Total": 7,
+  "DependencyRoute": "PowerShell host Json13.0.4 versus explicit Logging9.0.4; separate from packageJson13.0.3 route",
+  "Pass": 7,
+  "Checks": [
+    {
+      "Pass": true,
+      "Id": "ExistingNativeCallingSmoke"
+    },
+    {
+      "Pass": true,
+      "Id": "GenericRootValue"
+    },
+    {
+      "Pass": true,
+      "Id": "GenericJacketAndSessionReferences"
+    },
+    {
+      "Pass": true,
+      "Id": "GenericAppend"
+    },
+    {
+      "Pass": true,
+      "Id": "ActualFailureRollback"
+    },
+    {
+      "Pass": true,
+      "Id": "ExplicitSignalPathFacade"
+    },
+    {
+      "Pass": true,
+      "Id": "ReplacementFamilyIdentity"
+    }
+  ],
+  "ProviderCalls": 0,
+  "SourcePowerShellModuleImported": false
+}

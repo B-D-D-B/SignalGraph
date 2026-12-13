@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblySearchPaths>{HintPathFromItem};{TargetFrameworkDirectory};{RawFileName}</AssemblySearchPaths>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Hosting/NativePackageCatalog.cs" Link="Packaging/NativePackageCatalog.cs" />
+    <Reference Include="SovereignTrust.Foundation"><HintPath>$(NativePackageRoot)/SovereignTrust.Foundation.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SovereignTrust.Adapters.Shared"><HintPath>$(NativePackageRoot)/SovereignTrust.Adapters.Shared.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SignalGraph"><HintPath>$(NativePackageRoot)/SignalGraph.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(NativePackageRoot)/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(NativePackageRoot)/Microsoft.Extensions.Logging.Abstractions.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="RequireSelectedNativePackage" BeforeTargets="ResolveAssemblyReferences" Condition="'$(SDAFusionDeveloperBuild)' != 'true' or '$(DesignTimeBuild)' != 'true' or '$(_SDAFusionWarmDesignTime)' == 'true'">
+    <Error Condition="'$(NativePackageRoot)' == '' Or !Exists('$(NativePackageRoot)/adapter-package.json')"
+           Text="Native compilation requires an exact released NativePackageRoot with adapter-package.json." />
+  </Target>
+  <Target Name="VerifySelectedNativeReferences" AfterTargets="ResolveAssemblyReferences" Condition="'$(SDAFusionDeveloperBuild)' != 'true' or '$(DesignTimeBuild)' != 'true' or '$(_SDAFusionWarmDesignTime)' == 'true'">
+    <ItemGroup>
+      <_SelectedNativeReference Include="@(ReferencePath)"
+          Condition="'%(ReferencePath.Filename)' == 'SovereignTrust.Foundation' Or '%(ReferencePath.Filename)' == 'SovereignTrust.Adapters.Shared' Or '%(ReferencePath.Filename)' == 'SignalGraph' Or '%(ReferencePath.Filename)' == 'Newtonsoft.Json' Or '%(ReferencePath.Filename)' == 'Microsoft.Extensions.Logging.Abstractions'">
+        <ExpectedPath>$([System.IO.Path]::GetFullPath('$(NativePackageRoot)/%(ReferencePath.Filename)%(ReferencePath.Extension)'))</ExpectedPath>
+      </_SelectedNativeReference>
+    </ItemGroup>
+    <Error Condition="'@(_SelectedNativeReference->Count())' != '5'"
+           Text="Exactly five selected canonical native compile references are required." />
+    <Error Condition="'%(_SelectedNativeReference.FullPath)' != '%(_SelectedNativeReference.ExpectedPath)'"
+           Text="Native compile reference escaped the selected package: %(_SelectedNativeReference.FullPath)" />
+  </Target>
+</Project>

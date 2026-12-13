@@ -48,7 +48,7 @@ namespace SignalGraph
             );
             foreach (var row in inputObject)
             {
-                if (!Paths.TryMember(row, keyProperty, out var rawKey))
+                if (!PathMembers.TryGet(source: row, key: keyProperty, value: out var rawKey))
                     throw new ArgumentException("Missing key property: " + keyProperty);
                 string key = Convert.ToString(rawKey);
                 if (string.IsNullOrWhiteSpace(key))
@@ -56,7 +56,7 @@ namespace SignalGraph
                 var value =
                     valueSelector != null ? valueSelector(row)
                     : valueProperty != null
-                        ? (Paths.TryMember(row, valueProperty, out var property) ? property : null)
+                        ? (PathMembers.TryGet(source: row, key: valueProperty, value: out var property) ? property : null)
                     : row;
                 if (!dictionary.ContainsKey(key))
                     dictionary.Add(key, value);
@@ -91,7 +91,7 @@ namespace SignalGraph
         }
 
         static object Property(object host, string key) =>
-            Paths.TryMember(host, key, out var value) ? value : null;
+            PathMembers.TryGet(source: host, key: key, value: out var value) ? value : null;
 
         static string Text(object host, string key) => Convert.ToString(Property(host, key));
 
@@ -115,12 +115,9 @@ namespace SignalGraph
             : value == null ? Enumerable.Empty<object>()
             : new[] { value };
 
-        static object Required(object root, string path)
+        static Signal Required(object root, string path)
         {
-            var op = Paths.ResolvePathFromDictionary(root, path);
-            if (op.Failure())
-                throw new InvalidOperationException("Could not resolve: " + path);
-            return op.Result;
+            return SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical);
         }
 
         static Signal BuildArray(
@@ -134,16 +131,18 @@ namespace SignalGraph
             var graph = (Graph)Graph.Start("Graph:" + graphName, op).Result;
             foreach (var item in Items(source))
             {
-                var id = Convert.ToString(
-                    Required(item, string.IsNullOrWhiteSpace(idPath) ? "Name" : idPath)
-                );
+                var resolved = Required(item, string.IsNullOrWhiteSpace(idPath) ? "Name" : idPath);
+                op.MergeSignal(resolved);
+                if (resolved.Failure()) return op;
+                var id = Convert.ToString(resolved.Result);
                 if (string.IsNullOrWhiteSpace(id))
-                    throw new InvalidOperationException("Missing identifier.");
+                    return op.LogCritical("Missing identifier.");
                 var jacket = Signal.Start("Node:" + id + ":Jacket", item);
                 jacket.Result = item;
                 var node = Signal.Start("Node:" + id, item);
                 node.Jacket = jacket;
                 op.MergeSignal(graph.RegisterSignal(id, node));
+                if (op.Failure()) return op;
             }
             graph.Complete();
             op.Result = graph;
@@ -176,14 +175,21 @@ namespace SignalGraph
             try
             {
                 var source = Required(itemSignal, sourcePath);
-                string namePath = Text(plan, "NamePath");
+                op.MergeSignal(source);
+                if (source.Failure()) return op;
+                var resolvedName = SignalPath.Resolve(source: plan, path: "NamePath",
+                    defaultValue: "Name", missingSeverity: SignalLevel.Information);
+                op.MergeSignal(resolvedName);
+                if (resolvedName.Failure()) return op;
+                string namePath = Convert.ToString(resolvedName.Result);
                 var built = BuildArray(
-                    source,
+                    source.Result,
                     string.IsNullOrWhiteSpace(namePath) ? "Name" : namePath,
                     graphName,
                     op
                 );
                 op.MergeSignal(built);
+                if (built.Failure()) return op;
                 op.Result = built.Result;
             }
             catch (Exception ex)
@@ -199,18 +205,23 @@ namespace SignalGraph
             try
             {
                 var plan = Required(conductionSignal, "%.%.%.@.Plan,%.@.Plan,%.%.@.Plan");
-                var sourceKey = Text(plan, "SourcesWirePath");
+                op.MergeSignal(plan);
+                if (plan.Failure()) return op;
+                var sourceKey = Text(plan.Result, "SourcesWirePath");
                 var source = Required(
                     conductionSignal,
-                    Template(plan, "SourcesWirePathTemplate", sourceKey)
+                    Template(plan.Result, "SourcesWirePathTemplate", sourceKey)
                 );
+                op.MergeSignal(source);
+                if (source.Failure()) return op;
                 var built = BuildArray(
-                    source,
-                    Text(plan, "SourcesIdentifierWirePath"),
+                    source.Result,
+                    Text(plan.Result, "SourcesIdentifierWirePath"),
                     sourceKey,
                     op
                 );
                 op.MergeSignal(built);
+                if (built.Failure()) return op;
                 op.Result = built.Result;
             }
             catch (Exception ex)
@@ -229,13 +240,19 @@ namespace SignalGraph
             object dynamic
         )
         {
-            return Operation("ResolveGraphPlanInjectionContext", () =>
+            var op = Signal.Start("ResolveGraphPlanInjectionContext", signal);
+            try
             {
                 var context = new InjectionContext();
                 string sourcePath = Text(plan, "SourceWirePath");
-                context.SourceItem = string.IsNullOrWhiteSpace(sourcePath)
-                    ? dynamic
-                    : Required(dynamic, Template(plan, "SourceWirePathTemplate", sourcePath));
+                context.SourceItem = dynamic;
+                if (!string.IsNullOrWhiteSpace(sourcePath))
+                {
+                    var source = Required(dynamic, Template(plan, "SourceWirePathTemplate", sourcePath));
+                    op.MergeSignal(source);
+                    if (source.Failure()) return op;
+                    context.SourceItem = source.Result;
+                }
                 var targetPath = Text(plan, "TargetWirePath");
                 var identifierPath = Text(plan, "TargetIdentifierWirePath");
                 if (
@@ -243,23 +260,29 @@ namespace SignalGraph
                     && !string.IsNullOrWhiteSpace(identifierPath)
                 )
                 {
-                    string id = Convert.ToString(Required(dynamic, identifierPath));
+                    var identifier = Required(dynamic, identifierPath);
+                    op.MergeSignal(identifier);
+                    if (identifier.Failure()) return op;
+                    string id = Convert.ToString(identifier.Result);
+                    if (string.IsNullOrWhiteSpace(id))
+                        return op.LogCritical("Missing identifier.");
                     string parentPath = Text(parentPlan, "TargetWirePath");
                     string basePath =
                         (string.IsNullOrWhiteSpace(parentPath) ? "" : parentPath + ".")
                         + "*.#."
-                        + Paths.Quote(id);
-                    var target = Paths.ResolvePathFromDictionary(parentItem, basePath);
-                    if (target.Failure())
-                        target = Paths.ResolvePathFromDictionary(parentItem, "%." + basePath);
-                    if (target.Failure())
-                        throw new InvalidOperationException("Target could not be resolved.");
+                        + PathSyntax.Quote(id);
+                    var target = SignalPath.Resolve(source: parentItem, path: basePath + ",%." + basePath,
+                        missingSeverity: SignalLevel.Critical);
+                    op.MergeSignal(target);
+                    if (target.Failure()) return op;
                     context.TargetSignal = target.Result;
                     context.FullTargetPath = basePath + "." + targetPath;
                     context.GraphPointer = (target.Result as Signal)?.Pointer as Graph;
                 }
-                return context;
-            });
+                op.Result = context;
+            }
+            catch (Exception ex) { op.LogCritical(ex.Message, null, ex); }
+            return op;
         }
 
         public static Signal NewSignalPointerFork(

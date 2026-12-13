@@ -50,12 +50,12 @@ static class Probe
             if (inputs.TryGetValue("--expected-new-hash", out var expected)) Need(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(sg.Location))) == expected, "Actual NuGet-resolved replacement hash");
             Need(sg.GetName().Version?.ToString() == "3.0.0.0", "One ABI family");
             var canonical = Signal.Start("canonical"); Need(ReferenceEquals(canonical, canonical.LogInformation("works", null)), "logger identity");
-            var root = Signal.Start("root"); Good(Mutations.AddPathToDictionary(root, "*.#.child.@.value", 42)); Need(Equals(Paths.ResolvePathFromDictionary(root, "*.#.child.@.value").Result, 42), "path");
+            var root = Signal.Start("root"); Good(Mutations.AddPathToDictionary(root, "*.#.child.@.value", 42)); Need(Equals(SignalPath.Resolve(source: root, path: "*.#.child.@.value").Result, 42), "path");
             Need(Signal.FromJson(root.ToGraphJson()).Pointer is Graph, "original graph roundtrip"); checks.Add(new { Id = "OriginalPackageSmoke", Pass = true });
             var filter = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase) { ["Name"] = "Owned" }; var session = Signal.Start("session"); session.CreateGraph(); session.SetResult(new Dictionary<string, object> { ["Id"] = "owned" });
             var sent = Signal.Start("sent"); sent.SetJacketResult(filter); Good(Mutations.AddPathToDictionary(sent, "*.#.Data", filter)); Good(Mutations.AddPathToDictionary(session, "*.#.Data", filter)); Good(Mutations.AddPathToDictionary(sent, "*.#.Session", session));
             var graph = (Graph)sent.GetPointer(); Need(ReferenceEquals(graph.Grid["Session"], session) && ReferenceEquals(((Signal)graph.Grid["Data"]).GetResult(), filter) && ReferenceEquals(((Signal)((Graph)session.GetPointer()).Grid["Data"]).GetResult(), filter), "generic W4 reference route"); checks.Add(new { Id = "GenericLiveReferences", Pass = true });
-            IDictionary quoted = new Dictionary<string, object>(); Good(Mutations.AddPathToDictionary(quoted, "\"Parent.Key\".\"Child.Key\"", false)); Need(Equals(Paths.ResolvePathFromDictionary(quoted, "\"Parent.Key\".\"Child.Key\"").Result, false), "inherited quoted false"); checks.Add(new { Id = "InheritedQuotedWrite", Pass = true });
+            IDictionary quoted = new Dictionary<string, object>(); Good(Mutations.AddPathToDictionary(quoted, "\"Parent.Key\".\"Child.Key\"", false)); Need(Equals(SignalPath.Resolve(source: quoted, path: "\"Parent.Key\".\"Child.Key\"").Result, false), "inherited quoted false"); checks.Add(new { Id = "InheritedQuotedWrite", Pass = true });
             int abiRows = 0;
             if (inputs.TryGetValue("--historical85339", out var baseline))
             {

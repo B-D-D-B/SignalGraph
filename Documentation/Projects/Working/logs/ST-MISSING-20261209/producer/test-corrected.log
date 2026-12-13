@@ -1,0 +1,18 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SignalGraph -> D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\ST-MISSING-20261209\producer\build\bin\SignalGraph\release\SignalGraph.dll
+  SignalGraph.Tests -> D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\ST-MISSING-20261209\producer\build\bin\SignalGraph.Tests\release\SignalGraph.Tests.dll
+Test run for D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\ST-MISSING-20261209\producer\build\bin\SignalGraph.Tests\release\SignalGraph.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:00.43]     SignalGraph.Tests.SignalLevelTests.GraphNamePathDefaultIsOwnedInformationAndUnclassifiedPlanIsCritical [FAIL]
+  Failed SignalGraph.Tests.SignalLevelTests.GraphNamePathDefaultIsOwnedInformationAndUnclassifiedPlanIsCritical [1 ms]
+  Error Message:
+   Assert.Single() Failure: The collection contained 2 items
+Collection: [Information, Information]
+  Stack Trace:
+     at SignalGraph.Tests.SignalLevelTests.GraphNamePathDefaultIsOwnedInformationAndUnclassifiedPlanIsCritical() in D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalLevelTests.cs:line 268
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Results File: D:\GitHub\SiliconDreamArtists\SignalGraph\Documentation\Projects\Working\logs\ST-MISSING-20261209\producer\test-results\producer-corrected.trx
+
+Failed!  - Failed:     1, Passed:   212, Skipped:     0, Total:   213, Duration: 188 ms - SignalGraph.Tests.dll (net8.0)

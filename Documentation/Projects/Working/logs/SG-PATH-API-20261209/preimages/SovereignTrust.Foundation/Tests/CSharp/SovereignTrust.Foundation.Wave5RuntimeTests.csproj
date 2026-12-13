@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <Wave4AcceptedRoot>$(MSBuildThisFileDirectory)../../Documentation/Projects/Working/logs/CS-WAVE4-SERIAL-01-20261120/accepted-dependency-transfer01</Wave4AcceptedRoot>
+    <Wave5ReferenceRoot Condition="'$(Wave5Candidate)' == ''">$(Wave4AcceptedRoot)/build08-output</Wave5ReferenceRoot>
+    <Wave5ReferenceRoot Condition="'$(Wave5Candidate)' != ''">$(Wave5Candidate)</Wave5ReferenceRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="SovereignTrust.Foundation"><HintPath>$(Wave5ReferenceRoot)/SovereignTrust.Foundation.dll</HintPath></Reference>
+    <Reference Include="SignalGraph"><HintPath>$(Wave5ReferenceRoot)/SignalGraph.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(Wave5ReferenceRoot)/Newtonsoft.Json.dll</HintPath></Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(Wave5ReferenceRoot)/Microsoft.Extensions.Logging.Abstractions.dll</HintPath></Reference>
+    <Compile Include="../../Src/CSharp/Foundation/Utilities/Graph/SignalSnapshotCodec.cs" Condition="'$(Wave5Candidate)' == ''" />
+    <Compile Include="Wave5.Runtime.cs" />
+  </ItemGroup>
+</Project>

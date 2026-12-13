@@ -1,0 +1,2 @@
+Repository: D:\GitHub\SiliconDreamArtists\SDAFusion.Adapters
+HEAD: 36afab111ba8f9fe9fc1bbc9c843106d9b8605b9

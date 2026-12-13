@@ -1,0 +1,11 @@
+[
+  "pack",
+  "Src/CSharp/SignalGraph.csproj",
+  "-c",
+  "Release",
+  "--no-build",
+  "--artifacts-path",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/build",
+  "-o",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/final-packages"
+]

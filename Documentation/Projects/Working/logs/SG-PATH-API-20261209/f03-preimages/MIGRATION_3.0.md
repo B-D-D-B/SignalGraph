@@ -1,0 +1,253 @@
+# SignalGraph 3.0.0 migration handoff
+
+Target: Foundation session `ahp-session:/26dc0988-da2a-4551-b2dc-04b7f006bb47`.
+
+This is an intentional breaking migration to current PowerShell conventions, covering both Foundation's C# callers and PowerShell scripts. SignalGraph does not edit Foundation scripts as part of this task. Root delivers this exact handoff after Astra implementation approval; notification receipt is recorded in POWERSHELL_CONVENTIONS_PLAN.md. Delivery does not imply Foundation has migrated.
+
+## Artifact and assembly pin
+
+Package: **SovereignTrust.SignalGraph 3.0.0**, target **netstandard2.0**, namespace **SignalGraph**. Local rebuilt assembly: `C:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/netstandard2.0/SignalGraph.dll`. Local package: `C:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/SovereignTrust.SignalGraph.3.0.0.nupkg`. This task does not publish it.
+
+Update package/version/assembly-path pins together. Start a **fresh PowerShell process** after replacing the assembly; a process already holding 2.x cannot reliably replace the loaded CLR identity. Do not mix old type-data registrations with the new assembly. Reflection/public-surface tests verify old names and numeric enums are absent.
+
+## From → To
+
+| From | To |
+|---|---|
+| `Signal.Named(name, reversePointer)`; `Signal.StartSignal(...)` | `Signal.Start(name)` or `Signal.Start(name, reversePointer)` |
+| `Signal.Start(value)` inferred typed result | `var s = Signal.Start(name); s.SetResult(value);` or explicit `new Signal<T>()` / `new Signal<T>(value)` |
+| `new Signal<T>(createDefaultResult:true)` | `new Signal<T>()`, then explicitly SetResult; no auto creation |
+| `PSLogInformation(message,tags)` | `LogInformation(message)` / `LogInformation(message,string[] tags)`; returns same Signal |
+| `PSLogWarning(message,tags)` | `LogWarning(message)` / `LogWarning(message,string[] tags)`; returns same Signal |
+| `PSLogCritical(message,tags,error)` | `LogCritical(message,string[] tags,Exception exception)`; ErrorRecord caller passes error.Exception |
+| `LogCritical(message,exception)` old C# | `LogCritical(message,null,exception)` |
+| `LogInformation/Warning(message,exception)` old C# | `LogMessage("Information"/"Warning",message,null,exception)` |
+| `PSLogVerbose/PSLogRetry` | `LogVerbose/LogRetry(message)`; Information plus Verbose/Retry tag; returns same Signal |
+| `PSLogMessage` / `LogParity` | `LogMessage(level,message[,string[] tags[,Exception exception]])` |
+| `entry = signal.LogInformation(...)` | `signal.LogInformation(...); entry = signal.Entries[signal.Entries.Count - 1];` |
+| `.Failure` / `.Success` properties | `.Failure()` / `.Success()` methods |
+| CheckForLevelFailure/Success | Failure()/Success(), exact Critical equality; no configurable numeric threshold |
+| MergeSignalAndCheckForFail | MergeSignalAndVerifyFailure(Signal[]) |
+| SignalFeedbackEntry | SignalEntry |
+| ISignalFeedbackEntry | ISignalEntry |
+| SignalFeedbackEntryComparer | SignalEntryComparer; equality CreatedDate/Message/Level |
+| `List<SignalFeedbackEntry>` / old Entries contracts | `List<SignalEntry>` / canonical ISignal, ISignal<T>, ISignalEntry |
+| SignalFeedbackLevel and numeric comparisons/wire levels | textual Unspecified/Information/Warning/Critical; case-insensitive inputs canonicalize |
+| Retry/VerboseInformation/SensitiveInformation severity | Information with Retry/Verbose/SensitiveInformation **tags** |
+| SignalFeedbackNature / Nature | suitable textual Tags; no Nature field |
+| MessageFull/Version | removed; use Message/Meta for application-specific data |
+| SetFeedbackLevel/max-history recalculation | UpdateLevel(string newLevel[,string[] tags]); ordered Recovery/Mute semantics |
+| old numeric ordinary JSON | current-field textual acyclic DTO described below |
+| graph envelope version 1 | graph envelope version 2; v1 explicitly rejected, migrate through a 3.0.0 producer |
+| Graph.Complete() | **unchanged**; never rename to Finalize |
+
+## Exact canonical signatures
+
+### Complete ancillary removal/change inventory against the 2.x baseline
+
+The main table above is not sufficient for a downstream compile migration. The following additional public members are intentionally removed or changed; the matching ISignal members are removed/changed with them.
+
+| Removed/changed baseline member | Concrete replacement |
+|---|---|
+| Signal.LevelName | `signal.Level` (already the canonical name) |
+| Signal.EntryMessages | `signal.Entries.Select(e => e.Message)`; add explicit presentation formatting if required |
+| Signal.CriticalEntries | `signal.Entries.Where(e => e.Level == "Critical")` |
+| Signal.CriticalEntryMessages | `signal.Entries.Where(e => e.Level == "Critical").Select(e => e.Message)` |
+| Signal.CriticalSummary | `string.Join(",", signal.Entries.Where(e => e.Level == "Critical").Select(e => e.Message))` |
+| Signal.GetFeedbackEntries(minimumSeverityToGet) | Prefer explicit named selection, e.g. warnings+criticals: `signal.Entries.Where(e => e.Level == "Warning" || e.Level == "Critical").Select(e => $"<{e.Level}>{e.Message}")`; if an application truly needs ordering, define its own helper for the four supported names |
+| Signal.GetExceptionMessage(Exception) | `ex == null ? string.Empty : " - " + ex.Message`; serialized exceptions now use entry.Meta diagnostic fields |
+| Signal.CreateFeedbackEntry(severity,message,exception) | `signal.LogMessage(level,message,null,exception)` to create/retain a canonical entry; forwarding-only callers should call their host ILogger directly |
+| Signal.SetFeedbackLevel() | Removed; do not recompute max(history), because doing so undoes Recovery/Mute. Use ordered Log*/MergeSignal or UpdateLevel |
+| Signal.SetFeedbackLevel(SignalFeedbackLevel) | `signal.UpdateLevel("Warning")` etc. This method returns void; inspect signal.Level afterward |
+| Signal.CheckForLevelFailure(bool,SignalFeedbackLevel), CheckForLevelSuccess(bool,SignalFeedbackLevel) | Failure()/Success() or explicit host policy over the four textual names; configurable legacy numeric thresholds have no core equivalent |
+| Signal(params Signal[] priorSignals) | `var s = Signal.Start(name); s.MergeSignal(priorSignals);` |
+| Signal.Start(Signal importExecutionResults=null), including Start() | `var s = Signal.Start(name); s.MergeSignal(importExecutionResults);` |
+| Signal.Start(SignalFeedbackLevel,string,Exception,params Signal[]) | `var s = Signal.Start(name); s.MergeSignal(priorSignals); s.LogMessage(level,message,null,exception);` |
+| Signal.Start<T>(T,params Signal[]) | `var s = new Signal<T>(value); s.Name = name; s.MergeSignal(priorSignals);` |
+| Signal.Start<T>(T,SignalFeedbackLevel,string,params Signal[]) | explicit typed construction, merge, then `s.LogMessage(level,message)` |
+| Signal.Start<T>(T,SignalFeedbackLevel,Exception,string,params Signal[]) | explicit typed construction, merge, then `s.LogMessage(level,message,null,exception)` |
+| Signal<T>(bool createDefaultResult,params Signal[]) | `new Signal<T>()`, optionally explicit SetResult and MergeSignal |
+| Signal<T>(T defaultResult,params Signal[]) | `new Signal<T>(value)` followed by MergeSignal; the single-value constructor remains |
+| Signal<T>.HasValue / ISignal<T>.HasValue | `signal.HasResult()`; absent value types remain absent rather than boxing default(T) as present |
+| Signal.BeginScope<TState>, IsEnabled(LogLevel), Log<TState> public methods | Explicit adapter surface: `((Microsoft.Extensions.Logging.ILogger)signal).BeginScope(...)`, `.IsEnabled(...)`, `.Log(...)`; these are no longer canonical ISignal members |
+| LogVerbose(string,Exception), LogRetry(string,Exception) | `LogMessage("Information",message,new[]{"Verbose"/"Retry"},exception)`; one-argument shortcut remains |
+| LogMessage(SignalFeedbackLevel,string,Exception) | `LogMessage(string level,string message,string[] tags,Exception exception)` |
+| LogInformation/Warning/Critical(string,Exception) returning SignalFeedbackEntry | New signatures in the main table; exception moves to LogMessage fourth/Critical third; return now Signal |
+| UpdateLevel(SignalFeedbackLevel,IEnumerable<string>) | `UpdateLevel(string,string[])`; canonicalizes before mutation |
+| Emoji.For(SignalFeedbackLevel) | `Emoji.For(string level)` |
+| SignalFeedbackEntry() | `SignalEntry()`; source default constructor, or preferably source owner/level/message constructors |
+| SignalFeedbackEntry(SignalFeedbackLevel,string,Exception) | `new SignalEntry(owner,level,message,null,exception,null)` |
+| SignalFeedbackEntry(SignalFeedbackLevel,string,SignalFeedbackNature,Exception) | `new SignalEntry(owner,level,message,tags,exception,null)` with host-chosen Nature→tag mapping |
+| SignalFeedbackEntry.Level enum | SignalEntry.Level string |
+| SignalFeedbackEntry.MessageFull / Nature / Version | Removed; keep application-specific equivalents in Meta if needed |
+| ISignalFeedbackEntry / SignalFeedbackEntryComparer | ISignalEntry / SignalEntryComparer; compare current fields instead of Nature |
+| SignalFeedbackLevel.Unspecified/SensitiveInformation/VerboseInformation/Information/Warning/Retry/Critical | Four textual names; SensitiveInformation/Verbose/Retry move to tags, no numeric ordinal comparison |
+| SignalFeedbackNature enum (entire type) | Host-selected textual tags; do not retain numeric enum casts |
+| SignalFeedbackEntry.CreatedDate as DateTime? | SignalEntry.CreatedDate is non-null DateTime, initialized at construction; adapt nullable assumptions |
+| SignalFeedbackNature.Unspecified/Code/Operations/Security/Content | Corresponding optional textual tags; numeric values are not a wire contract |
+
+SignalFeedbackEntry's remaining fields and helper methods are renamed onto SignalEntry: Message, Exception, timestamps, author fields, IsReadOnly, Tags, Meta, Signal, ContainsTag, AddTag, AddProperty, ProcessException, MetaContent, EmojiTag, LevelValue and RemoveLeadingEmoji. Their current entry shape/constructor semantics replace old feedback behavior. Other source Signal accessors remain, with explicit 0/1 argument overloads added where PowerShell binding needs them. Graph's methods/Complete, path utilities, row/fork collision enums and graph construction APIs remain, except path failure severity is now textual and its four-argument overload requires both severity and tags to avoid null-default ambiguity.
+
+PowerShell summary replacement, including Foundation's current CriticalSummary reads:
+
+```powershell
+$criticalSummary = ($signal.Entries | Where-Object Level -eq 'Critical' | ForEach-Object Message) -join ','
+$messages = @($signal.Entries | ForEach-Object Message)
+```
+
+An application helper can wrap those expressions if many call sites need them; they are not restored as a deprecated core facade.
+
+```csharp
+// Factories are on the class, not ISignal.
+static Signal Start(string name)
+static Signal Start(string name, object reversePointer)
+
+// Every logger returns the same Signal instance.
+Signal LogMessage(string level, string message)
+Signal LogMessage(string level, string message, string[] tags)
+Signal LogMessage(string level, string message, string[] tags, Exception exception)
+Signal LogInformation(string message)
+Signal LogInformation(string message, string[] tags)
+Signal LogWarning(string message)
+Signal LogWarning(string message, string[] tags)
+Signal LogCritical(string message)
+Signal LogCritical(string message, string[] tags)
+Signal LogCritical(string message, string[] tags, Exception exception)
+Signal LogVerbose(string message)
+Signal LogRetry(string message)
+Signal LogDiagram(string message)
+Signal LogRecovery(string message)
+Signal LogMute(string message)
+
+bool Failure()
+bool Success()
+Signal MergeSignal(params Signal[] signals)
+Signal MergeSignal(Signal[] signals, string includeFilter, string excludeFilter)
+bool MergeSignalAndVerifyFailure(params Signal[] signals)
+bool MergeSignalAndVerifySuccess(Signal[] signals)
+bool MergeSignalAndVerifySuccess(Signal[] signals, bool muteCritical)
+bool MergeSignalAndVerifySuccess(Signal[] signals, bool muteCritical, string muteMessage)
+void UpdateLevel(string newLevel)
+void UpdateLevel(string newLevel, string[] tags)
+void SetResult(object value)
+void SetResult(object value, bool unwrap)
+object GetResult()
+object GetResult(bool unwrap)
+bool HasResult()
+List<SignalEntry> GetEntries()
+
+SignalEntry()
+SignalEntry(Signal owner, string level, string message)
+SignalEntry(Signal owner, string level, string message, string[] tags)
+SignalEntry(Signal owner, string level, string message, string[] tags, Exception exception)
+SignalEntry(Signal owner, string level, string message, string[] tags, Exception exception, object meta)
+
+string Signal.ToJson()
+static Signal Signal.FromJson(string json)
+string Signal.ToGraphJson()
+string Graph.ToJson(bool ignoreInternalObjects = false)
+static Signal Graph.FromJson(string json, bool ignoreInternalObjects = false)
+Signal Graph.Complete()
+```
+
+Signal.Level and SignalEntry.Level are `string`; supported names are validated in one place. Initial Level is Information; null/numeric/unknown names reject before mutation. Optional explicit Signal<T> has no automatic Result. Its getter may return default(T) while HasResult() is false. Explicit zero/false gives true; null gives false. Typed/base/interface views share the same converted instance.
+
+Use GetResultSignal/GetPointerSignal/GetReversePointerSignal/GetJacketSignal as before; the pointer/reverse wrappers store Pointer/ReversePointer, jacket wrapper stores Result. SetResult preserves nested Signals by default; SetPointer unwraps. Null/self merges, filtered merges, entry ownership, cycles and transactional path repairs remain intentional supported behavior.
+
+## Foundation shim audit (read-only observations)
+
+Read-only inspected `C:/GitHub/SiliconDreamArtists/SovereignTrust.Foundation/Src/PowerShell.CSharp/Bootstrap/STNativeSignalCompatibility.ps1`:
+
+- Its `Update-TypeData -TypeName SignalGraph.Signal` ScriptMethod registrations for **PSLogInformation/Warning/Critical/Verbose/Retry** and **PSLogMessage** currently forward to LogParity. Remove those registrations and migrate callers to native canonical overloads. Do not recreate a facade that hides incorrect argument ordering.
+- Its Start-Signal wrapper calls `Signal.Named`; change to `Signal.Start(name,reversePointer)`.
+- Its `$nativeLevel` and PSLogMessage branches translate Verbose to **VerboseInformation**. Remove that translation; use LogVerbose or Information with Verbose tag. Retry also becomes Information+Retry tag, not Level=Retry. Remove any enum casts/numeric severity translation; Level is string everywhere.
+- Its diagnostics currently use `$operation.Failure`; change invocation to `$operation.Failure()` (and all Success uses). Search C# downstream for property use as well.
+- Keep useful **PSCustomObject** traversal/mutation boundary adaptation if needed; this core library still intentionally has no PowerShell dependency. Preserve explicit Grid traversal (`*.#`) and supplied-default distinction when updating wrapper bindings.
+- C# callers using Named/LogParity, old entry interfaces or numeric enums must migrate alongside scripts. Audit assembly loading/pins and type-data initialization order in the same change. Native methods are now directly callable; wrappers must not shadow them.
+- Additional read-only source observation: `Src/PowerShell/SignalCoreCombinedIgnore.psm1` contains a numeric severity map and ValidateSet including VerboseInformation; `Src/PowerShell/Wrappers/Adapters/Condenser/Invoke-ConductionCondenser.ps1` assigns VerboseInformation telemetry level. Reconcile such native-boundary values to Information+Verbose tags rather than blindly replacing source-only text everywhere.
+
+Do not blind-global-replace names. Update signature binding, return-value consumption, exception positions, severity/tag interpretation, assembly identity and wire schema together. Foundation remains responsible for its edits and validation.
+
+## Runnable examples
+
+C#:
+
+```csharp
+using SignalGraph;
+var signal = Signal.Start("Import");
+signal.SetResult(new[] { "one", "two" });
+signal.LogInformation("Imported", new[] { "Content" });
+try { throw new InvalidOperationException("example"); }
+catch (Exception ex) { signal.LogCritical("Import failed", null, ex); }
+if (signal.Failure()) signal.LogRecovery("Recovered");
+var lastEntry = signal.Entries[signal.Entries.Count - 1];
+```
+
+PowerShell (fresh process; load logging abstraction dependency and rebuilt assembly as demonstrated in Test-NativePowerShell.ps1):
+
+```powershell
+$s = [SignalGraph.Signal]::Start('Import')
+$s.SetResult(@('one','two'))
+$null = $s.LogInformation('Imported', [string[]]@('Content'))
+try { throw 'example' }
+catch { $null = $s.LogCritical('Import failed', $null, $_.Exception) }
+if ($s.Failure()) { $null = $s.LogRecovery('Recovered') }
+$lastEntry = $s.Entries[$s.Entries.Count - 1]
+```
+
+## Breaking wire behavior and deliberate extensions
+
+Ordinary DTO fields: Signal Name/Id/CreatedDate/ModifiedDate/Level/Tags/Meta/Result/Jacket/Pointer/Control/Entries; entry Level/Tags/Message/CreatedDate/ModifiedDate/LastModifiedDate/CreatedBy/LastModifiedBy/IsReadOnly/Meta. ReversePointer and entry owner omitted. Exceptions retain message/stack diagnostics in Meta without unsafe CLR activation. Source redundant LevelId is ignored and omitted on write. Actual source-produced plain Result/Meta field shapes are tested.
+
+Nested native Signals use explicit `$signalGraphDto=signal,value=DTO` wrappers, and dictionaries containing that reserved key are escaped. This is a deliberate disambiguation extension: unmarked user dictionaries with Name/Level/Entries remain dictionaries. Graph-valued slots, cycles and excessive DTO nesting reject with ToGraphJson guidance.
+
+Graph JSON is an explicit **version 2 native extension**, with textual levels/new entries and shared node IDs, ordered registrations and cycles. Version 1 rejects clearly; ordinary payload CLR types/identity are not preserved, reverse pointers/entry owners omitted. Keep native graph-roundtrip tests separate from the broken/missing PowerShell Graph helper baseline; do not report native graph serialization as source parity.
+
+## Verification and handoff status
+
+Required executed checks: Release build, complete canonical/repair suite, Release pack, isolated package-consumer restore/build/run, fresh-process native PowerShell calls with exact CLR arities/null and empty tags/exceptions/same-Signal results, diff checks and Astra implementation review. Exact final counts and review/notification receipt are recorded in POWERSHELL_CONVENTIONS_PLAN.md. No package publishing or Foundation modification is part of this handoff.
+
+## Explicit paths — breaking candidate, 2026-12-09
+
+The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.1. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+
+```csharp
+var owner = Signal.Start("Operation");
+var lookup = SignalPath.Resolve(source: next, path: "Config.PreventReclone",
+    defaultValue: PathDefault.Supplied(false), missingSeverity: null);
+var preventReclone = ValueData.Truth(lookup.GetValue(owner: owner));
+// GetValue merges original entry references without another logger event,
+// and throws PathOperationException after merge on Critical/error.
+var warning = SignalPath.Resolve(source: next, path: "Count",
+    defaultValue: PathDefault.Supplied(0), missingSeverity: "Warning",
+    signalTags: new[] { "Config" });
+var count = warning.GetValue(owner: owner);
+var informational = SignalPath.Resolve(source: next, path: "OptionalInfo", missingSeverity: "Information");
+var infoValue = informational.GetValue(owner: owner);
+var required = SignalPath.Resolve(source: next, path: "Plan", missingSeverity: "Critical");
+var plan = required.GetValue(owner: owner);
+var explicitNull = SignalPath.Resolve(source: next, path: "Optional",
+    defaultValue: PathDefault.Supplied(null));
+SignalPath.Set(source: next, path: "Identity", value: identity,
+    noReplace: true).EnsureSuccess(owner: owner);
+SignalPath.Set(source: next, path: "Count", value: count,
+    noReplace: false, createParents: true).EnsureSuccess(owner: owner);
+SignalPath.Remove(source: next, path: "Obsolete",
+    missingSeverity: null).EnsureSuccess(owner: owner);
+SignalPath.Append(source: next, path: "Config", value: overlay).EnsureSuccess(owner: owner);
+SignalPath.Move(source: next, sourcePath: "Old", destinationPath: "New").EnsureSuccess(owner: owner);
+```
+
+Resolve returns PathResolution with Status, Value and Signal. Status is Found, Missing, Defaulted, InvalidPath or AccessFailure. Omitted default returns Missing; PathDefault.Supplied(null) returns Defaulted on absence. A present terminal null, false, zero, empty string or empty collection is Found and stops ordered comma alternatives. Empty path selects source identity, including null. A null intermediate is Missing. Unmatched filters and XML selections are Missing; nonempty filters return lists. Literal keys require quotes, including literal brackets; doubled quotes escape quotes. Symbols retain %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. XML tails support slash XPath and dotted selection; DTD/external resolution remains prohibited.
+
+Quiet expected absence uses missingSeverity: null. Select "Information", "Warning" or "Critical" to surface absence; all candidates missing produces one entry/event, even with a supplied default. Earlier misses followed by Found produce none. Invalid severity rejects before access. The entire syntax is validated before traversal: defaults and earlier matches cannot mask malformed alternatives. Actual access/getter/XML failures terminate alternatives immediately with AccessFailure, null Value and one Critical diagnostic. Defaults never hide these errors. Signal.Result mirrors Value; Signal.HasResult, truthiness and Signal.Failure do not distinguish presence from null.
+
+Set upserts by default (noReplace omitted/false): Added or Replaced. noReplace: true inserts only and returns Conflict/Critical without overwrite when a terminal exists, including null/false/zero/empty. createParents creates absent dictionary/typed parents; it never overwrites a present null/scalar parent or grows a list. Initialize a null Signal.Pointer explicitly with CreateGraph before descending through it. Remove returns Removed or quiet UnchangedMissing, deletes present-null members and shifts mutable list indexes. Missing/null intermediate parents are missing removals. Facade mutation targets are single members/dot indexes: alternatives, filters, list name selection and XML tails reject before writing.
+
+PathMutation exposes Status, Changed and Signal. Append shallow-merges a supported existing nonnull object/dictionary; incoming properties win. Move preserves live identity, rejects ancestor/aliased-descendant moves, uses destination indexes after removal, and returns UnchangedSamePath for identical paths. Both reuse the existing mutation core/journal. Supported dictionaries/lists/Signal/SignalEntry/Graph hosts roll back on failure; failed rollback reports AccessFailure/Critical and Changed when writes remain. Ordinary POCO setters cannot promise rollback; visible residual changes are reported. Unsupported/custom hidden setter side effects remain outside transaction guarantees. Merge/return each operation Signal and stop on Conflict/InvalidPath/AccessFailure or residual failure before dependent work.
+
+GetValue(owner: owner) and EnsureSuccess(owner: owner) merge diagnostics once and throw on Critical/errors. Information/Warning absence can return a value when its owner receives the diagnostics. Existing object/void callbacks without an owner explicitly use GetValueOrThrow()/EnsureSuccessOrThrow(); these throw whenever diagnostics would otherwise be lost, including Information/Warning. Quiet optional absence remains usable. PathOperationException carries the exact operation Signal/status/original exception. At an owning catch, call PathOperationException.TryMerge(error: error, owner: owner) and follow the failure return path without generic re-logging; rethrow intact when no owner exists. Ordinary unrelated exceptions retain their usual handling. Do not add a hidden owner or discard diagnostic Signals.
+
+Replacement helpers: PathMembers.TryGet(source: host, key: "a.b", value: out value) and PathMembers.Set(source: host, key: "a.b", value: value) access an exact member, without parsing paths. ValueData.NewDictionary() creates a case-insensitive ordered dictionary; scalar ValueData.Text replaces the removed path-reading ValueData.String helper after an explicit Resolve. PathSyntax.Split/Quote/Symbol/ParseFilterSegment expose grammar services, and HydrationPath.Expand(compactPath: "A.B", signalFirst: true) retains compact expansion. Existing Mutations.AddPathToDictionary/RemovePathFromDictionary/MovePathInDictionary retain their signatures and legacy policies (including null-parent creation, list-at-count growth and AddStyle.Append); the stricter facade Set policy does not replace them. Adapt former Paths.Write delegates with an explicit named SignalPath.Set lambda and EnsureSuccess(owner: ...) or EnsureSuccessOrThrow().
+
+Old-to-new mapping: Read/TryRead/Required/ResolvePathFromDictionary/ResolveInnerPathFromDictionary/GetResolvedValueFromPathSignal → SignalPath.Resolve with explicit Status/Signal handling; Write → SignalPath.Set; TryMember/WriteMember → PathMembers.TryGet/Set; NewDictionary → ValueData.NewDictionary; Split/Quote/Symbol/InvokeParseFilterSegment → PathSyntax; ResolvePathHydration → HydrationPath.Expand. Rebuild all affected dependency consumers against the candidate; no old ABI compatibility is promised. Historical 3.0 conversion evidence above remains historical.

@@ -1,0 +1,48 @@
+{
+  "Function": "SG-LEVEL-PRODUCER-01",
+  "Finding": "SG-LEVEL-PRODUCER-F01",
+  "Phase": "Bounded docs/delivery correction; independent affected R1-R8 pending",
+  "PriorResultManifest": "../result-manifest.json",
+  "Correction": "Current docs select signallevel .1 and deliver explicit external erratum superseding immutable archive Readme stale .3 instruction; .3 preserved as historical path-policy evidence.",
+  "Inputs": [
+    "README.md",
+    "Src/CSharp/Readme.md",
+    "MIGRATION_3.0.md"
+  ],
+  "Files": [
+    {
+      "Path": "docs-manifest.json",
+      "Sha256": "FEA79DF77C764690772E1BA8C6CF2FF05834FED55A7169B2FE00BE59F119A8B4"
+    },
+    {
+      "Path": "correction.diff",
+      "Sha256": "EC5C5A8E77FFF37051E214A21783B68AC3BEE8983567B72156F1CCC80EF3A549"
+    },
+    {
+      "Path": "self-checks.json",
+      "Sha256": "9AE4860462B390F195F882D66B410B31FD5F4109D9FC989C23BF5264245DCB86"
+    },
+    {
+      "Path": "unchanged-identities-before.json",
+      "Sha256": "A59D77CF56CBE0DFABF02C7F8CDDD7356FD3A553B0F8664D07890445EFC100AF"
+    },
+    {
+      "Path": "unchanged-identities-final.json",
+      "Sha256": "C816F990A16530BB840D24DA75495BBD2705955044F23C8D00810AA17CDF57BE"
+    },
+    {
+      "Path": "diff-check.txt",
+      "Sha256": "F3894A566561A55F34BDBD9544E06E42BC42164FE3882B989CE51B201107BD07"
+    },
+    {
+      "Path": "diff-check.exit",
+      "Sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    }
+  ],
+  "Candidate": "3.0.1-signallevel.20261209.1 unchanged",
+  "NewBuilds": 0,
+  "NewTests": 0,
+  "NewPacks": 0,
+  "ReusedRuntimeChecks": "204 native + 3 package + 7 PowerShell; matched reviewed software/artifact inputs unchanged",
+  "Limitations": "No independent acceptance or downstream/aggregate acceptance claimed; embedded package Readme retains stale historical instruction and must travel with external erratum."
+}

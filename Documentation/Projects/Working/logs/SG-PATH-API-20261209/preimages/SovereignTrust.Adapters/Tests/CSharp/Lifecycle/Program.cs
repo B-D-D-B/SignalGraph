@@ -1,0 +1,52 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Security.Cryptography;
+using SignalGraph;
+using SovereignTrust.Adapters.Lifecycle;
+using SovereignTrust.Foundation.Classes.Conduction;
+using SovereignTrust.Foundation.Classes.Adapters.Condenser;
+using V = SignalGraph.ValueData;
+partial class Program
+{
+ static readonly List<object> Checks=new();static string output;static int failed;
+ static Dictionary<string,object> D(params object[] pairs){var d=new Dictionary<string,object>(StringComparer.Ordinal);for(int i=0;i<pairs.Length;i+=2)d.Add((string)pairs[i],pairs[i+1]);return d;}
+ static void Need(bool v,string m){if(!v)throw new Exception(m);}
+ static void Check(string id,Action test){try{test();Checks.Add(new{Id=id,Pass=true});}catch(Exception e){failed++;Checks.Add(new{Id=id,Pass=false,Error=e.ToString()});}File.WriteAllText(Path.Combine(output,"checks.json"),JsonSerializer.Serialize(Checks));}
+ static int Main(string[] args){output=args[2];Directory.CreateDirectory(output);if(args[0]=="Values")Values();else if(args[0]=="Session")Session();else if(args[0]=="Next")NextAffected();else Conduction();var a=typeof(SessionSTAdapter).Assembly;File.WriteAllText(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new{Family=args[0],Pass=Checks.Count-failed,Fail=failed,Total=Checks.Count,Checks,Origin=a.Location,Sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(a.Location))),ProviderCalls=0,Origins=AppDomain.CurrentDomain.GetAssemblies().Where(loaded=>loaded.GetName().Name.StartsWith("SovereignTrust.Adapters.")||new[]{"SovereignTrust.Foundation","SignalGraph","Newtonsoft.Json","Microsoft.Extensions.Logging.Abstractions"}.Contains(loaded.GetName().Name)).Select(loaded=>new{Name=loaded.FullName,Path=loaded.Location,Sha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(loaded.Location))),ALC=System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(loaded).Name}).ToArray()}));Console.WriteLine($"{args[0]} {Checks.Count-failed}/{failed}/{Checks.Count}");return failed==0?0:1;}
+ static void NextAffected(){
+  Check("NoSMA.EngineDependency",()=>Need(!AppDomain.CurrentDomain.GetAssemblies().Any(a=>a.GetName().Name=="System.Management.Automation"),"No SMA loaded by direct .NET helper case"));
+  var control=Signal.Start("Next.Control");control.SetControl(control);var core=new ConduitCondenser(new Conductor());var a=new ConductionSTAdapter(null,(slot,activity,c,p,i)=>core.Invoke(slot,activity,c,p,i));
+  var phases=new object[]{D("Name","zeta","Order",2,"DependsOn",""),D("Name","Alpha","Order",1,"DependsOn",""),D("Name","Beta","Order","invalid","DependsOn","First, Second"),D("Name","Wild","Order",1,"DependsOn","*"),D("Name","Numeric","Order",1,"DependsOn",42)};
+  var input=Signal.Start("Grid.Input");input.SetJacketResult(D("Phases",phases));var grid=core.Invoke("Conduit","Graph",control,D("Name","Grid","Path","%.@.Phases"),input);var values=Signal.Start("Phases");values.SetResult(phases);
+  foreach(var pair in new[]{("","Alpha|Numeric|Wild|zeta"),("first","Wild|Beta"),("Second","Wild|Beta"),("None","Wild")})Check("Next.Typed:"+pair.Item1,()=>{Need(!grid.Failure(),"Actual Core graph");var result=a.NextPhaseSet(pair.Item1,values,grid);var names=V.Items(result.GetResult()).Select(v=>V.Text(Paths.Read(v,"%.@.Name")));Need(!result.Failure()&&result.HasResult()&&string.Join("|",names)==pair.Item2,"Source-qualified typed dependency ordering");});
+ }
+ static void Session(){
+  Check("Adoption.LiteralBracketAndArrayBoundary",()=>{var saved=Signal.Start("Literal");var config=D("Rows[1]",saved,"Rows[-1]",null);var a=new SessionSTAdapter();a.Construct(config);var result=a.Invoke("","",null,D("Path","%.@.Rows[1]"),null);Need(!result.Failure()&&ReferenceEquals(result.GetResult(),saved),"Literal key returns exact saved signal");Need(Paths.TryRead(a.Signal,"%.@.Rows[-1]",out var value)&&value==null,"Literal present-null remains present");config["Rows"]=new object[]{saved};Need(ReferenceEquals(Paths.Read(a.Signal,"%.@.Rows[0]"),saved),"Actual array precedence");Need(!Paths.TryRead(a.Signal,"%.@.Rows[-1]",out _)&&!Paths.TryRead(a.Signal,"%.@.Rows[1]",out _),"Actual array bounds override literal member");});
+  Check("Construct.Null",()=>{var a=new SessionSTAdapter();var r=a.Construct(null);Need(r.Failure()&&!r.HasResult(),"Null construct");});
+  Check("Construct.Reference",()=>{var a=new SessionSTAdapter();var cfg=D();var r=a.Construct(cfg);Need(!r.Failure()&&!r.HasResult()&&ReferenceEquals(a.Signal.GetJacketResult(),cfg),"Exact construct dictionary");});
+  Check("Existing.NullItem.Identity",()=>{var saved=Signal.Start("Saved");var a=new SessionSTAdapter();a.Construct(D("Saved",saved));var r=a.Invoke("","Ignored",null,D("Path","%.@.Saved"),null);Need(!r.Failure()&&r.HasResult()&&ReferenceEquals(r.GetResult(),saved),"Existing identity with null item");});
+  Check("Absent.Repeat.Identity",()=>{var cfg=D();var a=new SessionSTAdapter();a.Construct(cfg);var i=Signal.Start("Item");var j=Signal.Start("Jacket");i.SetJacket(j);var r=a.Invoke("","",null,D("Path","%.@.Saved"),i);Need(!r.Failure()&&ReferenceEquals(r.GetResult(),j)&&ReferenceEquals(cfg["Saved"],j),"Stores exact jacket");i.SetJacket(Signal.Start("Other"));Need(ReferenceEquals(a.Invoke("","Anything",null,D("Path","%.@.Saved"),i).GetResult(),j),"Repeat keeps old jacket");});
+  Check("Absent.NullItem",()=>{var a=new SessionSTAdapter();a.Construct(D());var r=a.Invoke("","",null,D("Path","%.@.Missing"),null);Need(r.Failure()&&!r.HasResult(),"Missing item");});
+  Check("Absent.NullJacket",()=>{var cfg=D();var a=new SessionSTAdapter();a.Construct(cfg);var r=a.Invoke("","",null,D("Path","%.@.Missing"),Signal.Start("NullJacket"));Need(!r.Failure()&&!r.HasResult()&&cfg.ContainsKey("Missing")&&cfg["Missing"]==null,"Null jacket stores null/noresult");});
+  foreach(var path in new[]{null,"["})Check("BadPath:"+path,()=>{var a=new SessionSTAdapter();a.Construct(D());var r=a.Invoke("","",null,D("Path",path),Signal.Start("I"));Need(r.Failure()&&!r.HasResult(),"Bad path failure");});
+  Check("Public.Signal",()=>{var a=new SessionSTAdapter();a.Construct(D());var saved=new object();var replacement=Signal.Start("Replacement");replacement.SetJacketResult(D("Saved",saved));a.Signal=replacement;Need(ReferenceEquals(a.Invoke("","",null,D("Path","%.@.Saved"),null).GetResult(),saved),"Live replacement");});
+  Check("Isolation",()=>{var one=new SessionSTAdapter();var two=new SessionSTAdapter();var a=D();var b=D();one.Construct(a);two.Construct(b);var i=Signal.Start("I");i.SetJacket(new object());one.Invoke("","",null,D("Path","%.@.Saved"),i);Need(!b.ContainsKey("Saved"),"Independent instances");});
+ }
+ static void Conduction(){
+  var control=Signal.Start("Control");control.SetControl(control);var calls=new List<string>();var telemetry=new List<(Signal signal,string state)>();var core=new ConduitCondenser(new Conductor());
+  ConductionSTAdapter New()=>new(null,(adapter,activity,c,p,i)=>{telemetry.Add((i,Convert.ToString(i.GetProperty("State"))));return Signal.Start("RecordingFailure").LogMessage("Critical","ignored telemetry failure");},(slot,activity,c,p,i)=>{calls.Add(slot+":"+V.String(p,"Name"));if(slot=="Conduit")return core.Invoke(slot,activity,c,p,i);return Signal.Start("Memory.Success");});
+  Check("Construct.Null",()=>Need(New().Construct(null).Failure(),"Null fails"));
+  Check("Construct.Legacy.Identity",()=>{var cfg=D("Addresses",new object[]{"source","modules"});var a=New();var r=a.Construct(cfg);Need(!r.Failure()&&!r.HasResult()&&ReferenceEquals(a.Signal.GetJacketResult(),cfg),"Legacy reference/noresult");});
+  Check("Construct.V2",()=>{var a=New();var r=a.Construct(D("SchemaVersion",2,"Routes",new object[]{D("Key","source","Address","a"),D("Key","modules","Address","b")}));Need(!r.Failure()&&V.Items(Paths.Read(a.Signal.GetJacketResult(),"Addresses")).Length==2,"V2 addresses");});
+  Check("Construct.BadOrder",()=>Need(New().Construct(D("SchemaVersion",2,"Routes",new object[]{D("Key","modules","Address","b"),D("Key","source","Address","a")})).Failure(),"Order refuses"));
+  Check("Full.Order.Control.NoResult",()=>{calls.Clear();var a=New();a.Construct(D());var item=Signal.Start("I");var graph=item.CreateGraph();var p=D("Name","TwoPhase","ExcludeFromTelemetry",true,"Phases",new object[]{D("Name","First","Order",0,"DependsOn","","Steps",Array.Empty<object>()),D("Name","Second","Order",1,"DependsOn","First","Steps",Array.Empty<object>())});var r=a.Invoke("","Forwarded",control,p,item);Need(!r.Failure()&&!r.HasResult(),"Two phase no result");Need(calls.SequenceEqual(new[]{"Conduit:GridPhases","Memory:First","Memory:Second"}),"Exact phase calls");Need(ReferenceEquals(item.GetPointer(),graph),"Graph identity");});
+  Check("Repeat.OnceExtra",()=>{calls.Clear();var a=New();a.Construct(D());var i=Signal.Start("I");i.CreateGraph();var r=a.Invoke("","",control,D("Name","Repeat","ExcludeFromTelemetry",true,"Phases",new object[]{D("Name","RepeatPhase","RepeatCount",1,"RepeatDelayMS",0,"Steps",Array.Empty<object>())}),i);Need(!r.Failure()&&calls.Count(v=>v=="Memory:RepeatPhase")==2,"Two finite runs");});
+  Check("Telemetry.IgnoredReturn.LiveIdentity",()=>{telemetry.Clear();var a=New();a.Construct(D());var i=Signal.Start("I");i.CreateGraph();var r=a.Invoke("","",control,D("Name","Empty","ExcludeFromTelemetry",false,"Phases",Array.Empty<object>()),i);Need(!r.Failure()&&telemetry.Count==2&&telemetry[0].state=="Started"&&telemetry[1].state=="Completed"&&ReferenceEquals(telemetry[0].signal,telemetry[1].signal),"Same telemetry Signal/ignored failure");});
+  Check("Null.Control",()=>{var a=New();a.Construct(D());var r=a.Invoke("","",null,D("Name","Null"),null);Need(r.Failure()&&!r.HasResult(),"Pretry null caught by facade");});
+  Check("Next.Empty",()=>{var a=New();var result=a.NextPhaseSet("",Signal.Start("Null"),null);Need(!result.Failure()&&result.HasResult()&&V.Items(result.GetResult()).Length==0,"Null phases result empty array");});
+  Check("Failure.DoubleGenerate",()=>{int count=0;var a=new ConductionSTAdapter(null,(slot,activity,c,p,i)=>{count++;return Signal.Start("Fail").LogMessage("Critical","expected");});var phase=Signal.Start("P");phase.SetJacketResult(D("Name","P","Steps",Array.Empty<object>()));var r=a.RunPhase(control,phase,D("Name","Relay"));Need(r.Failure()&&count==2&&!r.HasResult(),"Source duplicate failed Generate then early noresult");});
+ }
+}

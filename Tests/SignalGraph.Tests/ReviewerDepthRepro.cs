@@ -22,7 +22,7 @@ public class ReviewerDepthRepro
                 value = new[] { value };
             else
             {
-                var dictionary = Paths.NewDictionary();
+                var dictionary = ValueData.NewDictionary();
                 dictionary["child"] = value;
                 value = dictionary;
             }
@@ -71,11 +71,11 @@ public class ReviewerDepthRepro
     [InlineData("items[Name~=i'o''b*']", "O'Brien")]
     public void EscapedFilter(string path, string name)
     {
-        var root = Paths.NewDictionary();
-        var row = Paths.NewDictionary();
+        var root = ValueData.NewDictionary();
+        var row = ValueData.NewDictionary();
         row["Name"] = name;
         root["items"] = new[] { row };
-        var result = Paths.ResolvePathFromDictionary(root, path);
+        var result = SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical);
         Assert.False(result.Failure());
         Assert.Single(Assert.IsAssignableFrom<IList>(result.Result));
     }

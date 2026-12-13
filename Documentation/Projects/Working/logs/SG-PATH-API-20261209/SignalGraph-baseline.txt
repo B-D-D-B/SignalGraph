@@ -1,0 +1,52 @@
+Repository: D:\GitHub\SiliconDreamArtists\SignalGraph
+HEAD: 4fca16e46980981a85879d0e1e4ad0b151e6758f
+ M Src/CSharp/Paths.cs
+ M Src/CSharp/Readme.md
+ M Src/CSharp/Signal.cs
+?? Documentation/
+diff --git a/Src/CSharp/Readme.md b/Src/CSharp/Readme.md
+index 5ec6e0b..39ae101 100644
+--- a/Src/CSharp/Readme.md
++++ b/Src/CSharp/Readme.md
+@@ -1,5 +1,11 @@
+ # SovereignTrust.SignalGraph 3.0.0
+ 
++The optional `ISignalEntryLogger : ILogger` capability receives the originating
++Signal and retained SignalEntry once, after append/severity update. Capability
++errors cannot change the retained result. Existing ILogger consumers keep their
++ordinary forwarding behavior. Hosts must sanitize before exporting metadata; the
++capability does not certify messages, names, tags or graphs as secret-free.
++
+ SignalGraph carries execution results, structured entries and graph references in a .NET Standard 2.0 library. The public API follows the current PowerShell Signal/SignalEntry conventions. It has no PowerShell runtime dependency. Version 3 intentionally removes the old C# compatibility API.
+ 
+ ```shell
+diff --git a/Src/CSharp/Signal.cs b/Src/CSharp/Signal.cs
+index 673a852..a596e08 100644
+--- a/Src/CSharp/Signal.cs
++++ b/Src/CSharp/Signal.cs
+@@ -5,6 +5,12 @@ using Microsoft.Extensions.Logging;
+ 
+ namespace SignalGraph
+ {
++    // Optional structured emission preserves origin without changing retained entry ownership.
++    public interface ISignalEntryLogger : ILogger
++    {
++        void LogEntry(Signal signal, SignalEntry entry);
++    }
++
+     public static class Severity
+     {
+         public static string Validate(string level)
+@@ -82,7 +88,11 @@ namespace SignalGraph
+             var entry = new SignalEntry(this, level, message, tags, exception, null);
+             Entries.Add(entry);
+             UpdateLevel(level, tags);
+-            if (Logger != null && !ReferenceEquals(Logger, this))
++            if (Logger is ISignalEntryLogger structured)
++            {
++                try { structured.LogEntry(this, entry); } catch { }
++            }
++            else if (Logger != null && !ReferenceEquals(Logger, this))
+                 Logger.Log(
+                     level == "Critical" ? LogLevel.Critical
+                         : level == "Warning" ? LogLevel.Warning

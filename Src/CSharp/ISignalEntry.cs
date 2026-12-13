@@ -5,7 +5,7 @@ namespace SignalGraph
 {
     public interface ISignalEntry
     {
-        string Level { get; set; }
+        SignalLevel Level { get; set; }
         string Message { get; set; }
         List<string> Tags { get; set; }
         object Meta { get; set; }

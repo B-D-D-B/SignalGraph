@@ -1,0 +1,15 @@
+{
+  "command": "dotnet build Src/CSharp/SignalGraph.csproj -c Release -p:GeneratePackageOnBuild=false",
+  "exit": 0,
+  "warnings": 0,
+  "errors": 0,
+  "dll": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\bin\\Release\\netstandard2.0\\SignalGraph.dll",
+  "sha256": "A9A4E2B8DC56EA2DD9FE7A282A69F0CE4D42BDF6B412AFDF62FF2CAED8486189",
+  "signatures": [],
+  "pathOutcomeType": null,
+  "pathOutcomeCanWrite": null,
+  "publicPathDefault": false,
+  "publicPathResolution": false,
+  "publicPathMutation": false,
+  "publicCarrier": false
+}

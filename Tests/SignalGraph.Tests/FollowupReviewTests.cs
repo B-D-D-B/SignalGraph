@@ -26,7 +26,7 @@ public class FollowupReviewTests
         owner.LogCritical("preserve", null, new Exception("preserve"));
         var entry = owner.Entries.Last();
         entry.IsReadOnly = true;
-        var root = Paths.NewDictionary();
+        var root = ValueData.NewDictionary();
         root["entry"] = entry;
         root["list"] = new List<object>();
         var property = typeof(SignalEntry).GetProperty(member)!;
@@ -53,7 +53,7 @@ public class FollowupReviewTests
     public void FailedMoveRestoresGraphPropertyReferences(string member)
     {
         var graph = new Graph { ReversePointer = Signal.Start("parent") };
-        var root = Paths.NewDictionary();
+        var root = ValueData.NewDictionary();
         root["graph"] = graph;
         root["list"] = new List<object>();
         var property = typeof(Graph).GetProperty(member)!;
@@ -75,7 +75,7 @@ public class FollowupReviewTests
     public void BuiltInMemberMovesRemainCaseInsensitive()
     {
         var signal = Signal.Start("original");
-        signal.Control = Paths.NewDictionary();
+        signal.Control = ValueData.NewDictionary();
         Assert.True(Mutations.MovePathInDictionary(signal, "name", "~.renamed").Success());
         Assert.Null(signal.Name);
         Assert.Equal("original", ((IDictionary)signal.Control)["renamed"]);
@@ -92,7 +92,7 @@ public class FollowupReviewTests
     public void FailedMoveRestoresEveryWritableSignalMember(string member)
     {
         var signal = Signal.Start("original");
-        signal.Level = "Warning";
+        signal.Level = SignalLevel.Warning;
         signal.Control = new List<object>();
         signal.AddTag("keep");
         signal.LogInformation("entry");
@@ -144,10 +144,10 @@ public class FollowupReviewTests
         var originalDate = entry.CreatedDate;
         var originalException = new Exception("preserve");
         entry.Exception = originalException;
-        var incoming = Paths.NewDictionary();
+        var incoming = ValueData.NewDictionary();
         incoming["Message"] = "changed";
         incoming["Tags"] = new List<string> { "changed" };
-        incoming["Meta"] = Paths.NewDictionary();
+        incoming["Meta"] = ValueData.NewDictionary();
         incoming["Signal"] = Signal.Start("other");
         incoming["CreatedDate"] = DateTime.UtcNow.AddDays(1);
         incoming["Exception"] = new Exception("changed");

@@ -1,0 +1,5 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SignalGraph -> D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\SG-LEVEL-20261209\producer\build\bin\SignalGraph\release\SignalGraph.dll
+D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalLevelTests.cs(137,88): error CS1003: Syntax error, ',' expected [D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalGraph.Tests.csproj]
+D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalLevelTests.cs(137,89): error CS1525: Invalid expression term ')' [D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalGraph.Tests.csproj]

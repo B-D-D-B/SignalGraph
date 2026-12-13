@@ -1,0 +1,19 @@
+{
+  "scope": "SG-PATH-01/02 quoted-literal docs-only proposal; no product edits",
+  "adaptersAgreementSha256": "BC371BDADC2E522EE080E1312B2D37F3B894565DE2C93B7EEBCF11C662C76497",
+  "unchangedCandidate": "3.0.1-signalpath.20261209.3",
+  "files": [
+    {
+      "path": "MIGRATION_3.0.md",
+      "inputSha256": "FCFA216BE93ABDC2AE24314F64FBDAC9E62C12D4325E6308E14559C914FC423A",
+      "proposedSha256": "D145CCF53A1F1B13FF0F6C442232177EDDCE7CD0FE3FA86080AC56235379547B",
+      "proposed": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-proposed/MIGRATION_3.0.md"
+    },
+    {
+      "path": "Src/CSharp/Readme.md",
+      "inputSha256": "4F5D678B1E049146072E9D3E562B4C0131F184612B8DE4D4E3431385AEA8654C",
+      "proposedSha256": "A9C3FC8A18779228326AA820E6F702D18A37A73E59860A06C32CA878A852C4A8",
+      "proposed": "Documentation/Projects/Working/logs/SG-PATH-API-20261209/quoted-literal-proposed/Src/CSharp/Readme.md"
+    }
+  ]
+}

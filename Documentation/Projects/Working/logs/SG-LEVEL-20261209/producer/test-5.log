@@ -1,0 +1,10 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SignalGraph -> D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\SG-LEVEL-20261209\producer\build\bin\SignalGraph\release\SignalGraph.dll
+  SignalGraph.Tests -> D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\SG-LEVEL-20261209\producer\build\bin\SignalGraph.Tests\release\SignalGraph.Tests.dll
+Test run for D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\SG-LEVEL-20261209\producer\build\bin\SignalGraph.Tests\release\SignalGraph.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+WARNING: Overwriting results file: D:\GitHub\SiliconDreamArtists\SignalGraph\Documentation\Projects\Working\logs\SG-LEVEL-20261209\producer\test-results\producer.trx
+Results File: D:\GitHub\SiliconDreamArtists\SignalGraph\Documentation\Projects\Working\logs\SG-LEVEL-20261209\producer\test-results\producer.trx
+
+Passed!  - Failed:     0, Passed:   197, Skipped:     0, Total:   197, Duration: 257 ms - SignalGraph.Tests.dll (net8.0)

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblySearchPaths Condition="&apos;$(SDAFusionDeveloperBuild)&apos; != &apos;true&apos;">{HintPathFromItem};{TargetFrameworkDirectory};{RawFileName}</AssemblySearchPaths><SDAFusionAdapterOutputDirectory Condition="'$(SDAFusionAdapterOutputDirectory)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../Src/CSharp/bin/Debug/net10.0'))</SDAFusionAdapterOutputDirectory><NativeValuesDependencyRoot Condition="'$(NativeValuesDependencyRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../SovereignTrust.Adapters/Dependencies/NativeValues/3.0.1-nativevalues.1'))</NativeValuesDependencyRoot><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>Domain.Tests</AssemblyName><EnableDefaultCompileItems>false</EnableDefaultCompileItems><ImplicitUsings>disable</ImplicitUsings><Nullable>disable</Nullable><UseSharedCompilation>false</UseSharedCompilation></PropertyGroup><ItemGroup><Reference Include="SDAFusion.Adapters"><HintPath>$(SDAFusionAdapterOutputDirectory)/SDAFusion.Adapters.dll</HintPath><Private>true</Private></Reference>
+<Reference Include="SovereignTrust.Foundation"><HintPath>$(NativeValuesDependencyRoot)/SovereignTrust.Foundation.dll</HintPath><Private>true</Private></Reference>
+<Reference Include="SignalGraph"><HintPath>$(NativeValuesDependencyRoot)/SignalGraph.dll</HintPath><Private>true</Private></Reference>
+<Reference Include="Newtonsoft.Json"><HintPath>$(NativeValuesDependencyRoot)/Newtonsoft.Json.dll</HintPath><Private>true</Private></Reference>
+<Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(NativeValuesDependencyRoot)/Microsoft.Extensions.Logging.Abstractions.dll</HintPath><Private>true</Private></Reference>
+<Compile Include="Program.cs"/>
+<Compile Include="DomainFixture.cs"/>
+<Compile Include="TokenCases.cs"/>
+<Compile Include="AxiomCases.cs"/></ItemGroup></Project>

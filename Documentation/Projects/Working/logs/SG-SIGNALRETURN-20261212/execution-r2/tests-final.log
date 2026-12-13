@@ -1,0 +1,5 @@
+Test run for D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\bin\Release\net8.0\SignalGraph.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+Results File: D:\GitHub\SiliconDreamArtists\SignalGraph\Documentation\Projects\Working\logs\SG-SIGNALRETURN-20261212\execution-r2\producer-affected-final.trx
+
+Passed!  - Failed:     0, Passed:   100, Skipped:     0, Total:   100, Duration: 516 ms - SignalGraph.Tests.dll (net8.0)

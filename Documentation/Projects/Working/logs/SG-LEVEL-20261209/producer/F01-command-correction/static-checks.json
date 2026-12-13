@@ -1,0 +1,12 @@
+{
+  "Requirement": "Remaining F01 command has consuming-project context and actual absolute enum package source",
+  "Context": "Directory containing consuming .csproj; no project path invented",
+  "PackageSourceExists": true,
+  "Version": "3.0.1-signallevel.20261209.1",
+  "OnlyReplacementChanged": true,
+  "CommandExecuted": false,
+  "NewBuilds": 0,
+  "NewTests": 0,
+  "NewPacks": 0,
+  "PriorEvidence": "F01-correction receipts and reviewed 204+3+7 runtime evidence reused; no changed software/artifact inputs"
+}

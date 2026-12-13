@@ -1,0 +1,102 @@
+diff --git a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-correction/preimages/README.md b/README.md
+index 6f9d711..6622b59 100644
+--- a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-correction/preimages/README.md
++++ b/README.md
+@@ -31,10 +31,12 @@ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ 
+ Graph.Complete remains unchanged. Graph serialization is a documented native version-2 extension; ordinary DTOs use textual severity and current entry fields. Source repairs for paths, filters, transactional rollback, identity and cycles remain in place. No package publication is performed by these validation commands.
+ 
+-Current local candidate: **3.0.1-signalpath.20261209.3** (2026-12-09), with the breaking SignalPath API and no old Paths facade. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
++Current enum consumer candidate: **3.0.1-signallevel.20261209.1** (2026-12-09), with the typed SignalLevel API and breaking SignalPath API. The earlier **3.0.1-signalpath.20261209.3** is historical path-policy evidence and cannot compile the enum API. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
+ 
+ ## Typed signal levels
+ 
+ SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Use named `missingSeverity: SignalLevel.NotSpecified` (or omit it) for quiet expected absence. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+ This is a breaking source and binary API change: rebuild all consumers against the new assembly even though AssemblyVersion remains 3.0.0.0. There are no string compatibility overloads. At wire/config boundaries use `Severity.ParseWireName(text)` and `Severity.ToWireName(level)`; only the four old textual names are supported, case-insensitively on read, without trimming or numeric coercion. DTO and graph JSON continue to write those names. `NotSpecified` is never a retained or wire level; concrete APIs reject it. Undefined enum values reject before access, mutation or logging. The quoted numeric-literal path policy above remains unchanged.
++
++The [delivery correction and exact artifact pins](MIGRATION_3.0.md#enum-delivery-correction--immutable-package-readme-erratum-2026-12-09) supersede the stale .3 rebuild instruction embedded in the immutable .1 package Readme. Rebuild enum consumers against the pinned .1 package/extracted DLL; the archive bytes have not changed.
+diff --git a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-correction/preimages/Src/CSharp/Readme.md b/Src/CSharp/Readme.md
+index 45840f5..19e91f6 100644
+--- a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-correction/preimages/Src/CSharp/Readme.md
++++ b/Src/CSharp/Readme.md
+@@ -8,8 +8,10 @@ capability does not certify messages, names, tags or graphs as secret-free.
+ 
+ SignalGraph carries execution results, structured entries and graph references in a .NET Standard 2.0 library. The public API follows the current PowerShell Signal/SignalEntry conventions. It has no PowerShell runtime dependency. Version 3 intentionally removes the old C# compatibility API.
+ 
++Run from the repository root for this local candidate:
++
+ ```shell
+-dotnet add package SovereignTrust.SignalGraph --version 3.0.0
++dotnet add package SovereignTrust.SignalGraph --version 3.0.1-signallevel.20261209.1 --source artifacts/SG-LEVEL-20261209/producer/final-packages
+ ```
+ 
+ ```csharp
+@@ -85,13 +87,13 @@ pwsh -NoProfile -File Tests/tools/Test-Package.ps1
+ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ ```
+ 
+-PowerShell smoke loads the rebuilt assembly in a fresh process and calls canonical overloads directly, without PSLog wrappers. Package smoke restores 3.0.0 into an isolated cache. Actual PowerShell source fixtures are produced separately by Tests/tools/New-PowerShellFixture.ps1; entry owner references are nulled first to make the source DTO acyclic. Earlier numeric C# wire expectations are intentionally superseded.
++PowerShell smoke loads the rebuilt assembly in a fresh process and calls canonical overloads directly, without PSLog wrappers. The current candidate package smoke restores 3.0.1-signallevel.20261209.1 into an isolated cache. Actual PowerShell source fixtures are produced separately by Tests/tools/New-PowerShellFixture.ps1; entry owner references are nulled first to make the source DTO acyclic. Earlier numeric C# wire expectations are intentionally superseded.
+ 
+ Null Tags assignments normalize to empty lists for Signals and entries; Signal.Entries does likewise. Ordinary DTO Entries may be omitted or null to mean no entries. Any other present value must be an array of valid entry objects; malformed feedback is rejected rather than discarded.
+ 
+ ## Explicit paths — breaking candidate, 2026-12-09
+ 
+-The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.3. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++The current enum consumer candidate is SovereignTrust.SignalGraph 3.0.1-signallevel.20261209.1. Rebuild consumers against its exact package/extracted assembly pins in the [delivery correction](../../MIGRATION_3.0.md#enum-delivery-correction--immutable-package-readme-erratum-2026-12-09); this is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+ ```csharp
+ var owner = Signal.Start("Operation");
+@@ -180,3 +182,7 @@ For the known Discord Form key files[0], PathMembers.TryGet(source: form, key: "
+ SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Use named `missingSeverity: SignalLevel.NotSpecified` (or omit it) for quiet expected absence. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+ This is a breaking source and binary API change: rebuild all consumers against the new assembly even though AssemblyVersion remains 3.0.0.0. There are no string compatibility overloads. At wire/config boundaries use `Severity.ParseWireName(text)` and `Severity.ToWireName(level)`; only the four old textual names are supported, case-insensitively on read, without trimming or numeric coercion. DTO and graph JSON continue to write those names. `NotSpecified` is never a retained or wire level; concrete APIs reject it. Undefined enum values reject before access, mutation or logging. The quoted numeric-literal path policy above remains unchanged.
++
++## Immutable package Readme erratum
++
++The .1 archive retains its original Readme.md bytes, including the stale instruction to rebuild against .3. This corrected current document and the linked delivery correction supersede that instruction for enum consumers; no archive was rewritten or repacked. References above to current .3 grammar/forms describe the preserved historical path policy, which the .1 enum candidate retains; they do not select the consumer binary.
+diff --git a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-correction/preimages/MIGRATION_3.0.md b/MIGRATION_3.0.md
+index dcdd54b..c4bed25 100644
+--- a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-correction/preimages/MIGRATION_3.0.md
++++ b/MIGRATION_3.0.md
+@@ -4,9 +4,9 @@ Target: Foundation session `ahp-session:/26dc0988-da2a-4551-b2dc-04b7f006bb47`.
+ 
+ This is an intentional breaking migration to current PowerShell conventions, covering both Foundation's C# callers and PowerShell scripts. SignalGraph does not edit Foundation scripts as part of this task. Root delivers this exact handoff after Astra implementation approval; notification receipt is recorded in POWERSHELL_CONVENTIONS_PLAN.md. Delivery does not imply Foundation has migrated.
+ 
+-## Artifact and assembly pin
++## Historical 3.0.0 artifact and assembly pin
+ 
+-Package: **SovereignTrust.SignalGraph 3.0.0**, target **netstandard2.0**, namespace **SignalGraph**. Local rebuilt assembly: `C:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/netstandard2.0/SignalGraph.dll`. Local package: `C:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/SovereignTrust.SignalGraph.3.0.0.nupkg`. This task does not publish it.
++Historical baseline only; enum consumers use the exact .1 delivery pins below. Package: **SovereignTrust.SignalGraph 3.0.0**, target **netstandard2.0**, namespace **SignalGraph**. Local rebuilt assembly: `C:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/netstandard2.0/SignalGraph.dll`. Local package: `C:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/SovereignTrust.SignalGraph.3.0.0.nupkg`. This task does not publish it.
+ 
+ Update package/version/assembly-path pins together. Start a **fresh PowerShell process** after replacing the assembly; a process already holding 2.x cannot reliably replace the loaded CLR identity. Do not mix old type-data registrations with the new assembly. Reflection/public-surface tests verify old names and numeric enums are absent.
+ 
+@@ -209,7 +209,7 @@ Required executed checks: Release build, complete canonical/repair suite, Releas
+ 
+ ## Explicit paths — breaking candidate, 2026-12-09
+ 
+-The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.3. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++The current enum consumer candidate is SovereignTrust.SignalGraph 3.0.1-signallevel.20261209.1. Rebuild consumers against its exact package/extracted assembly pins in the delivery correction below; this is preparation, not publication or adoption. The earlier 3.0.1-signalpath.20261209.3 is historical path-policy evidence, with the prior string-level ABI. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+ ```csharp
+ var owner = Signal.Start("Operation");
+@@ -311,3 +311,18 @@ Both select the original member without reparsing its value or substituting an a
+ SignalGraph now uses `SignalLevel` for levels, entry constructors, `UpdateLevel`, `LogMessage`, and optional path diagnostics. Values are `NotSpecified = 0`, `Unspecified = 1`, `Information = 2`, `Warning = 3`, `Critical = 4`. Use named `missingSeverity: SignalLevel.NotSpecified` (or omit it) for quiet expected absence. `Unspecified` is a concrete retained diagnostic and emits at Microsoft Information level. Signals and entries still default to Information; `LevelValue` retains ranks 0–3 for the four concrete levels.
+ 
+ This is a breaking source and binary API change: rebuild all consumers against the new assembly even though AssemblyVersion remains 3.0.0.0. There are no string compatibility overloads. At wire/config boundaries use `Severity.ParseWireName(text)` and `Severity.ToWireName(level)`; only the four old textual names are supported, case-insensitively on read, without trimming or numeric coercion. DTO and graph JSON continue to write those names. `NotSpecified` is never a retained or wire level; concrete APIs reject it. Undefined enum values reject before access, mutation or logging. The quoted numeric-literal path policy above remains unchanged.
++
++## Enum delivery correction — immutable package Readme erratum, 2026-12-09
++
++This delivered amendment supersedes the instruction in the immutable **3.0.1-signallevel.20261209.1** archive Readme.md that calls **3.0.1-signalpath.20261209.3** the local candidate and directs consumers to rebuild against .3. The archive Readme bytes remain unchanged; corrected current repository documentation and this external erratum travel with the .1 handoff. No repack or fresh candidate was created.
++
++The current typed enum consumer artifact is **SovereignTrust.SignalGraph 3.0.1-signallevel.20261209.1**. Rebuild all affected consumers against this exact closure, even though AssemblyVersion stays 3.0.0.0.
++
++| Artifact | Exact local path | SHA256 |
++|---|---|---|
++| Package | [SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.nupkg](artifacts/SG-LEVEL-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.nupkg) | 422860F0BF5666548D70FD47AE22B0D1EAEC7A4F2156CF765A8415D835A23D07 |
++| Extracted embedded DLL | [SignalGraph.dll](artifacts/SG-LEVEL-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll) | C2920D1AE0CBD134A458102516289EC69B6DF5EA228316DC0A463CB648324740 |
++
++Package root: [final-packages/](artifacts/SG-LEVEL-20261209/producer/final-packages/). Exact assembly dependency root: [extracted/lib/netstandard2.0/](artifacts/SG-LEVEL-20261209/producer/extracted/lib/netstandard2.0/). Both are under this repository, D:/GitHub/SiliconDreamArtists/SignalGraph. Do not substitute mutable build output or the historical .3 DLL.
++
++The .3 archive and its accepted path-policy evidence remain historical and byte-identical. References in the quoted-literal amendment to current .3 grammar/forms mean the path behavior preserved by this enum candidate; they do not override the .1 artifact selection here. Quoted bracket-literal configuration migration, NotSpecified quiet selection, concrete Unspecified diagnostics and the four old textual wire names remain unchanged. This correction establishes delivery guidance only; local independent and parent aggregate acceptance remain separately gated.

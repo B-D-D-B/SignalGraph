@@ -1,0 +1,46 @@
+  Determining projects to restore...
+  Restored D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalGraph.Tests.csproj (in 2.93 sec).
+  1 of 2 projects are up-to-date for restore.
+  SignalGraph -> D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\ST-MISSING-20261209\producer\build\bin\SignalGraph\release\SignalGraph.dll
+  SignalGraph.Tests -> D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\ST-MISSING-20261209\producer\build\bin\SignalGraph.Tests\release\SignalGraph.Tests.dll
+Test run for D:\GitHub\SiliconDreamArtists\SignalGraph\artifacts\ST-MISSING-20261209\producer\build\bin\SignalGraph.Tests\release\SignalGraph.Tests.dll (.NETCoreApp,Version=v8.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:02.59]     SignalGraph.Tests.NativeValuePathTests.MissingDiagnosticsAndAccessorsPreserveExactlyOneEntryAndEmission [FAIL]
+[xUnit.net 00:00:02.62]     SignalGraph.Tests.NativeValuePathTests.OnlyActuallyAbsentVisitedFilterArrayMembersProduceContexts [FAIL]
+[xUnit.net 00:00:02.63]     SignalGraph.Tests.NativeValuePathTests.MissingAndNullRemovalParentsStayQuietAtEveryDepth [FAIL]
+  Failed SignalGraph.Tests.NativeValuePathTests.MissingDiagnosticsAndAccessorsPreserveExactlyOneEntryAndEmission [3 ms]
+  Error Message:
+   SignalGraph.PathOperationException : Path operation Defaulted: No supplied path resolved: Config.PreventReclone
+  Stack Trace:
+     at SignalGraph.PathResolution.GetValueOrThrow() in D:\GitHub\SiliconDreamArtists\SignalGraph\Src\CSharp\SignalPath.cs:line 87
+   at SignalGraph.Tests.NativeValuePathTests.MissingDiagnosticsAndAccessorsPreserveExactlyOneEntryAndEmission() in D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\NativeValuePathTests.cs:line 243
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed SignalGraph.Tests.NativeValuePathTests.OnlyActuallyAbsentVisitedFilterArrayMembersProduceContexts [11 ms]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [SignalEntry { CreatedBy = null, CreatedDate = 2026-12-09T19:52:55.3229423Z, EmojiTag = "✨❌", Exception = null, IsReadOnly = False, ··· }]
+  Stack Trace:
+     at SignalGraph.Tests.NativeValuePathTests.OnlyActuallyAbsentVisitedFilterArrayMembersProduceContexts() in D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\NativeValuePathTests.cs:line 91
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+  Failed SignalGraph.Tests.NativeValuePathTests.MissingAndNullRemovalParentsStayQuietAtEveryDepth [1 ms]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [SignalEntry { CreatedBy = null, CreatedDate = 2026-12-09T19:52:55.3517393Z, EmojiTag = "✨❌", Exception = null, IsReadOnly = False, ··· }]
+  Stack Trace:
+     at SignalGraph.Tests.NativeValuePathTests.MissingAndNullRemovalParentsStayQuietAtEveryDepth() in D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\NativeValuePathTests.cs:line 387
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+[xUnit.net 00:00:02.74]     SignalGraph.Tests.SignalLevelTests.QuietOptionsAndUnspecifiedPreserveEmissionAndIdentity [FAIL]
+  Failed SignalGraph.Tests.SignalLevelTests.QuietOptionsAndUnspecifiedPreserveEmissionAndIdentity [2 ms]
+  Error Message:
+   Assert.Empty() Failure: Collection was not empty
+Collection: [SignalEntry { CreatedBy = null, CreatedDate = 2026-12-09T19:52:55.4648295Z, EmojiTag = "✨❌", Exception = null, IsReadOnly = False, ··· }]
+  Stack Trace:
+     at SignalGraph.Tests.SignalLevelTests.QuietOptionsAndUnspecifiedPreserveEmissionAndIdentity() in D:\GitHub\SiliconDreamArtists\SignalGraph\Tests\SignalGraph.Tests\SignalLevelTests.cs:line 164
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+Results File: D:\GitHub\SiliconDreamArtists\SignalGraph\Documentation\Projects\Working\logs\ST-MISSING-20261209\producer\test-results\producer-initial.trx
+
+Failed!  - Failed:     4, Passed:   200, Skipped:     0, Total:   204, Duration: 694 ms - SignalGraph.Tests.dll (net8.0)

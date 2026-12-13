@@ -1,0 +1,13 @@
+[
+  "test",
+  "Tests/SignalGraph.Tests/SignalGraph.Tests.csproj",
+  "-c",
+  "Release",
+  "--artifacts-path",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/build",
+  "-p:GeneratePackageOnBuild=false",
+  "--logger",
+  "trx;LogFileName=producer-final.trx",
+  "--results-directory",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-results"
+]

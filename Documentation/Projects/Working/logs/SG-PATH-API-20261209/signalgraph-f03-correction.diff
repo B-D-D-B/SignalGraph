@@ -1,0 +1,155 @@
+diff --git a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/CONVERSION_MAPPING.md b/CONVERSION_MAPPING.md
+index 56e24b1..d321de4 100644
+--- a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/CONVERSION_MAPPING.md
++++ b/CONVERSION_MAPPING.md
+@@ -81,4 +81,4 @@ Null Tags assignments normalize to empty collections on Signal and SignalEntry;
+ 
+ ## Breaking path mapping, 2026-12-09
+ 
+-Current candidate 3.0.1-signalpath.20261209.1 removes the old Paths class. [Migration and named examples](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09) define Resolve/Set/Remove/Append/Move, result accessors and exact diagnostic ownership. NativeValuePathTests covers present-null/default distinctions, ordered alternatives, severity/logger counts, accessor carriers, strict mutation policies and residual setter writes. Existing IDictionaryMutationTests, MutationsRollbackIdentityAndLists, InvalidEntrySeverityRollsBackEarlierAppendWrites and quoted/move suites retain legacy Mutations regressions. Earlier conversion observations remain historical; they are not acceptance of this candidate.
++Current candidate 3.0.1-signalpath.20261209.2 removes the old Paths class. [Migration and named examples](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09) define Resolve/Set/Remove/Append/Move, result accessors and exact diagnostic ownership. NativeValuePathTests covers present-null/default distinctions, ordered alternatives, severity/logger counts, accessor carriers, strict mutation policies and residual setter writes. Existing IDictionaryMutationTests, MutationsRollbackIdentityAndLists, InvalidEntrySeverityRollsBackEarlierAppendWrites and quoted/move suites retain legacy Mutations regressions. Earlier conversion observations remain historical; they are not acceptance of this candidate.
+diff --git a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/MIGRATION_3.0.md b/MIGRATION_3.0.md
+index 9ed2e02..57c2d1b 100644
+--- a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/MIGRATION_3.0.md
++++ b/MIGRATION_3.0.md
+@@ -209,7 +209,7 @@ Required executed checks: Release build, complete canonical/repair suite, Releas
+ 
+ ## Explicit paths — breaking candidate, 2026-12-09
+ 
+-The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.1. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.2. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+ ```csharp
+ var owner = Signal.Start("Operation");
+diff --git a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/README.md b/README.md
+index 59c34e1..830f488 100644
+--- a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/README.md
++++ b/README.md
+@@ -31,4 +31,4 @@ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ 
+ Graph.Complete remains unchanged. Graph serialization is a documented native version-2 extension; ordinary DTOs use textual severity and current entry fields. Source repairs for paths, filters, transactional rollback, identity and cycles remain in place. No package publication is performed by these validation commands.
+ 
+-Current local candidate: **3.0.1-signalpath.20261209.1** (2026-12-09), with the breaking SignalPath API and no old Paths facade. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
++Current local candidate: **3.0.1-signalpath.20261209.2** (2026-12-09), with the breaking SignalPath API and no old Paths facade. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
+diff --git a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/Mutations.cs b/Src/CSharp/Mutations.cs
+index 6627b32..85cb90f 100644
+--- a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/Mutations.cs
++++ b/Src/CSharp/Mutations.cs
+@@ -493,6 +493,7 @@ namespace SignalGraph
+                 object parent = source;
+                 for (int i = 0; i < segments.Count - 1; i++)
+                 {
++                    ValidateFacadeHost(parent);
+                     if (parent is IList && !int.TryParse(Member(segments[i]), out _))
+                         throw new FormatException("List name selection is not a mutation target.");
+                     bool present = PathEngine.Step(parent, segments[i], out var next);
+@@ -520,8 +521,7 @@ namespace SignalGraph
+                     if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
+                     throw new InvalidOperationException("Null mutation host.");
+                 }
+-                if (parent is string || parent.GetType().IsValueType)
+-                    throw new InvalidOperationException("Mutation host must be a mutable container.");
++                ValidateFacadeHost(parent);
+                 if (parent is IList && !int.TryParse(Member(target), out _))
+                     throw new FormatException("List name selection is not a mutation target.");
+                 bool exists = PathEngine.Step(parent, target, out var old);
+@@ -567,12 +567,19 @@ namespace SignalGraph
+             object current = root;
+             foreach (var segment in segments)
+             {
++                ValidateFacadeHost(current);
+                 if (current is IList && !int.TryParse(Member(segment), out _))
+                     throw new FormatException("List name selection is not a mutation target.");
+                 if (!PathEngine.Step(current, segment, out current) || current == null) break;
+             }
+         }
+ 
++        static void ValidateFacadeHost(object host)
++        {
++            if (host is string || host != null && host.GetType().IsValueType)
++                throw new InvalidOperationException("Mutation host must be a mutable container.");
++        }
++
+         static void MoveCore(object dictionary, string sourcePath, string destinationPath, Journal journal)
+         {
+                     var source = Segments(sourcePath);
+diff --git a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/Readme.md b/Src/CSharp/Readme.md
+index 0e09cf6..b0e9350 100644
+--- a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/Readme.md
++++ b/Src/CSharp/Readme.md
+@@ -91,7 +91,7 @@ Null Tags assignments normalize to empty lists for Signals and entries; Signal.E
+ 
+ ## Explicit paths — breaking candidate, 2026-12-09
+ 
+-The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.1. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.2. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
+ 
+ ```csharp
+ var owner = Signal.Start("Operation");
+diff --git a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/SignalGraph.csproj b/Src/CSharp/SignalGraph.csproj
+index bf36fae..5d4dcf5 100644
+--- a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Src/CSharp/SignalGraph.csproj
++++ b/Src/CSharp/SignalGraph.csproj
+@@ -8,7 +8,7 @@
+ 		<Authors>Silicon Dream Artists</Authors>
+ 		<Company>BDDB LLC</Company>
+ 		<Copyright>Copyright (c) Silicon Dream Artists. Current copyright holder: BDDB LLC.</Copyright>
+-		<Version>3.0.1-signalpath.20261209.1</Version>
++		<Version>3.0.1-signalpath.20261209.2</Version>
+ 		<AssemblyVersion>3.0.0.0</AssemblyVersion>
+ 		<FileVersion>3.0.1.0</FileVersion>
+ 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+diff --git a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/NativeValuePathTests.cs b/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+index e5c12f4..cd89f09 100644
+--- a/Documentation/Projects/Working/logs/SG-PATH-API-20261209/result-frozen/Tests/SignalGraph.Tests/NativeValuePathTests.cs
++++ b/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+@@ -209,6 +209,49 @@ public class NativeValuePathTests
+         Assert.Same(payload, SignalPath.Resolve(source: subject, path: "*.#.Child.@").Value);
+     }
+ 
++    [Theory]
++    [InlineData(7)] [InlineData("scalar")]
++    public void FacadeScalarParentsFailAtEveryDepth(object scalar)
++    {
++        foreach (var path in new[] { "Scalar.Child", "Scalar.Child.Leaf" })
++        {
++            var root = (IDictionary)ValueData.Dictionary("Scalar", scalar, "Keep", 13);
++            Func<PathMutation>[] operations =
++            {
++                () => SignalPath.Remove(source: root, path: path),
++                () => SignalPath.Set(source: root, path: path, value: 5),
++                () => SignalPath.Append(source: root, path: path, value: ValueData.Dictionary("X", 5)),
++                () => SignalPath.Move(source: root, sourcePath: path, destinationPath: "Target"),
++                () => SignalPath.Move(source: root, sourcePath: "Keep", destinationPath: path),
++            };
++            foreach (var operation in operations)
++            {
++                var result = operation();
++                Assert.Equal(PathMutationStatus.AccessFailure, result.Status);
++                Assert.False(result.Changed);
++                var entry = Assert.Single(result.Signal.Entries);
++                Assert.Equal("Critical", entry.Level);
++                var owner = Signal.Start("owner");
++                Assert.Throws<PathOperationException>(() => result.EnsureSuccess(owner: owner));
++                Assert.Same(entry, Assert.Single(owner.Entries));
++                Assert.Same(scalar, root["Scalar"]); Assert.Equal(13, root["Keep"]); Assert.Equal(2, root.Count);
++            }
++        }
++    }
++
++    [Fact]
++    public void MissingAndNullRemovalParentsStayQuietAtEveryDepth()
++    {
++        var root = ValueData.Dictionary("Null", null);
++        foreach (var path in new[] { "Absent.Child", "Absent.Child.Leaf", "Null.Child", "Null.Child.Leaf" })
++        {
++            var result = SignalPath.Remove(source: root, path: path);
++            Assert.Equal(PathMutationStatus.UnchangedMissing, result.Status);
++            Assert.False(result.Changed); Assert.Empty(result.Signal.Entries);
++            Assert.Same(result, result.EnsureSuccessOrThrow());
++        }
++    }
++
+     [Theory]
+     [InlineData("A,B")] [InlineData("A[Name='x']")] [InlineData("A^/r")] [InlineData("A..B")]
+     public void ComplexMutationTargetsNeverWrite(string path)

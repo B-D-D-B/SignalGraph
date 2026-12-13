@@ -1,0 +1,2449 @@
+diff --git a/CONVERSION_MAPPING.md b/CONVERSION_MAPPING.md
+index 51ded2a..8498450 100644
+--- a/CONVERSION_MAPPING.md
++++ b/CONVERSION_MAPPING.md
+@@ -49,11 +49,11 @@ ISignal exposes canonical instance methods, untyped slots/Result, textual Level
+ | Source utility | C# API/defaults/return | Behavioral test |
+ |---|---|---|
+ | Convert-ToDictionary | GraphUtilities.ConvertToDictionary(IEnumerable,keyProperty=Name,valueProperty=null,valueSelector=null,caseSensitive=false,onDuplicate=Overwrite) → Dictionary<string,object> | RowIndexingAllPolicies: whole row/property/delegate precedence, four collisions, case modes, whitespace/absent key, scalar/fixed-array append repair |
+-| Resolve-PathFromDictionary | Paths.ResolvePathFromDictionary(root,path) or (root,path,object defaultValue,string signalLevel=Critical,string[] signalTags=null) or (root,path,string signalLevel,string[] signalTags) → operation Signal | PathsQuotesFallbackNullsAndSymbols; ProbedScalarFixtureMatchesCSharp; third positional argument always default, null/string ambiguity avoided |
+-| Resolve-InnerPathFromDictionary | same signatures/default semantics | PathsQuotesFallbackNullsAndSymbols |
+-| Invoke-ParseFilterSegment | Paths.InvokeParseFilterSegment → FilterSegment Raw/ArrayKey/IsFilter/Filters | SelectorsFiltersAndXml; EscapedFilter; missing filtered-array helper implemented; both doubled quotes decoded |
+-| Get-ResolvedValueFromPathSignal | Paths.GetResolvedValueFromPathSignal → operation Signal | PathsQuotesFallbackNullsAndSymbols; source nonexistent IsFailure repaired |
+-| Resolve-PathHydration | Paths.ResolvePathHydration(compactPath,signalFirst=true) → operation Signal string Result | PathsQuotesFallbackNullsAndSymbols |
++| Resolve-PathFromDictionary | SignalPath.Resolve(source: root, path: path, defaultValue: PathDefault.Supplied(value), missingSeverity: null, signalTags: null) → PathResolution | NativeValuePathTests; canonical presence and diagnostic ownership |
++| Resolve-InnerPathFromDictionary | SignalPath.Resolve; explicit Status/Signal handling | NativeValuePathTests |
++| Invoke-ParseFilterSegment | PathSyntax.ParseFilterSegment → FilterSegment | SelectorsFiltersAndXml; EscapedFilter |
++| Get-ResolvedValueFromPathSignal | SignalPath.Resolve → PathResolution | NativeValuePathTests |
++| Resolve-PathHydration | HydrationPath.Expand(compactPath: path, signalFirst: true) → Signal | PathsQuotesFallbackNullsAndSymbols |
+ | Add-PathToDictionary | Mutations.AddPathToDictionary(root,path,value,addStyle=null) → operation Signal | MutationsRollbackIdentityAndLists; MutationQuotedSymbolsAndTransactionalFailures; AppendSupportsWritablePocoHosts |
+ | Remove-PathFromDictionary | Mutations.RemovePathFromDictionary(root,path) → operation Signal | MutationsRollbackIdentityAndLists; immutable removal rejection |
+ | Move-PathInDictionary | Mutations.MovePathInDictionary(root,source,destination) → operation Signal | MutationsRollbackIdentityAndLists; JsonKeepsDateLikePayloadStringsAndMoveRejectsAliasedDescendants; FollowupReviewTests built-in scalar/reference rollback |
+@@ -73,8 +73,14 @@ Ordinary DTO persists current Signal/entry fields, omits ReversePointer/entry ow
+ 
+ Graph envelope version 2 uses textual level/current entries and node IDs, preserves shared Signal/Graph refs/cycles and ordered registration, omits reverse pointers/entry owners and rejects version 1 with an explicit diagnostic. Ordinary payload identity/CLR type activation are excluded. Nested POCO/JToken normalization and date-like strings are tested. Semantic depth is 64 edges; wrapper structure has bounded 208 wire depth. ReviewerDepthRepro checks 24 and boundary 63 nested payload levels plus next-edge writer/reader rejection.
+ 
+-Quoted path punctuation/symbols remain literal. Symbols %=Jacket,*=Pointer,@=Result,#=Grid,~=Control,!=ReversePointer,$=Graph.Signal/Signal self. Provisional :, &, | reject. Filters are conjunctive, =/!= ignore-case, ~= case-sensitive wildcard, ~=i ignore-case; list shape retained for zero/one/many. XPath tails return null/one/list converted values, external resolution/DTDs prohibited. Final mutation targets use member/dot indexes; no fallback/XPath writes. Moves use destination indexes after source removal, reject ancestor/aliased descendants, retain identity, and rollback complete built-in writable Signal/entry/Graph state plus dictionary/list contents. POCO/custom subclass transactional members reject; arbitrary ordinary setter side effects are outside guarantees.
++Quoted path punctuation/symbols remain literal. Symbols %=Jacket,*=Pointer,@=Result,#=Grid,~=Control,!=ReversePointer,$=Graph.Signal/Signal self. Provisional :, &, | reject. Filters are conjunctive, =/!= ignore-case, ~= case-sensitive wildcard, ~=i ignore-case; nonempty filter results retain list shape; unmatched filters are Missing. XPath tails return null/one/list converted values, external resolution/DTDs prohibited. Final mutation targets use member/dot indexes; no fallback/XPath writes. Moves use destination indexes after source removal, reject ancestor/aliased descendants, retain identity, and rollback complete built-in writable Signal/entry/Graph state plus dictionary/list contents. POCO/custom subclass transactional members reject; arbitrary ordinary setter side effects are outside guarantees.
+ 
+ Release build/test/pack, isolated 3.0.0 package consumer and fresh-process native PowerShell caller are required. Native PS smoke exercises exact overload binding/null/empty tags/exceptions/return identity and does not load PSLog wrappers. Optional original-source characterization remains separate. No claims of PowerShell Graph serializer parity are made.
+ 
+ Null Tags assignments normalize to empty collections on Signal and SignalEntry; null Signal.Entries assignments also normalize to empty. AddTag can initialize/reuse them safely. Ordinary DTO Entries may be omitted/null to represent no entries; any present non-null value must be an array of valid entry objects with textual severity. Malformed entries/items reject with JsonException instead of dropping feedback. Both serializers and filtered merge behavior are covered in CanonicalReviewTests.
++
++## Breaking path mapping, 2026-12-09
++
++Current candidate 3.0.1-signalpath.20261209.3 removes the old Paths class. [Migration and named examples](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09) define Resolve/Set/Remove/Append/Move, result accessors and exact diagnostic ownership. NativeValuePathTests covers present-null/default distinctions, ordered alternatives, severity/logger counts, accessor carriers, strict mutation policies and residual setter writes. Existing IDictionaryMutationTests, MutationsRollbackIdentityAndLists, InvalidEntrySeverityRollsBackEarlierAppendWrites and quoted/move suites retain legacy Mutations regressions. Earlier conversion observations remain historical; they are not acceptance of this candidate.
++
++The additive .3 path result includes immutable MissingFilterArrays (CandidatePath/Segment/ArrayKey) for actually visited absent filter-array members, including earlier alternatives before a later Found. NativeValuePathTests covers ordered contexts, absent versus null/empty/unmatched arrays, unchanged errors/defaults and immutable snapshots. Domain severity remains with the consuming operation; see the detailed migration usage.
+diff --git a/MIGRATION_3.0.md b/MIGRATION_3.0.md
+index 27c1aed..6856845 100644
+--- a/MIGRATION_3.0.md
++++ b/MIGRATION_3.0.md
+@@ -206,3 +206,102 @@ Graph JSON is an explicit **version 2 native extension**, with textual levels/ne
+ ## Verification and handoff status
+ 
+ Required executed checks: Release build, complete canonical/repair suite, Release pack, isolated package-consumer restore/build/run, fresh-process native PowerShell calls with exact CLR arities/null and empty tags/exceptions/same-Signal results, diff checks and Astra implementation review. Exact final counts and review/notification receipt are recorded in POWERSHELL_CONVENTIONS_PLAN.md. No package publishing or Foundation modification is part of this handoff.
++
++## Explicit paths — breaking candidate, 2026-12-09
++
++The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.3. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++
++```csharp
++var owner = Signal.Start("Operation");
++var lookup = SignalPath.Resolve(source: next, path: "Config.PreventReclone",
++    defaultValue: PathDefault.Supplied(false), missingSeverity: null);
++var preventReclone = ValueData.Truth(lookup.GetValue(owner: owner));
++// GetValue merges original entry references without another logger event,
++// and throws PathOperationException after merge on Critical/error.
++var warning = SignalPath.Resolve(source: next, path: "Count",
++    defaultValue: PathDefault.Supplied(0), missingSeverity: "Warning",
++    signalTags: new[] { "Config" });
++var count = warning.GetValue(owner: owner);
++var informational = SignalPath.Resolve(source: next, path: "OptionalInfo", missingSeverity: "Information");
++var infoValue = informational.GetValue(owner: owner);
++var required = SignalPath.Resolve(source: next, path: "Plan", missingSeverity: "Critical");
++var plan = required.GetValue(owner: owner);
++var explicitNull = SignalPath.Resolve(source: next, path: "Optional",
++    defaultValue: PathDefault.Supplied(null));
++SignalPath.Set(source: next, path: "Identity", value: identity,
++    noReplace: true).EnsureSuccess(owner: owner);
++SignalPath.Set(source: next, path: "Count", value: count,
++    noReplace: false, createParents: true).EnsureSuccess(owner: owner);
++SignalPath.Remove(source: next, path: "Obsolete",
++    missingSeverity: null).EnsureSuccess(owner: owner);
++SignalPath.Append(source: next, path: "Config", value: overlay).EnsureSuccess(owner: owner);
++SignalPath.Move(source: next, sourcePath: "Old", destinationPath: "New").EnsureSuccess(owner: owner);
++```
++
++Resolve returns PathResolution with Status, Value and Signal. Status is Found, Missing, Defaulted, InvalidPath or AccessFailure. Omitted default returns Missing; PathDefault.Supplied(null) returns Defaulted on absence. A present terminal null, false, zero, empty string or empty collection is Found and stops ordered comma alternatives. Empty path selects source identity, including null. A null intermediate is Missing. Unmatched filters and XML selections are Missing; nonempty filters return lists. Literal keys require quotes, including literal brackets; doubled quotes escape quotes. Symbols retain %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. XML tails support slash XPath and dotted selection; DTD/external resolution remains prohibited.
++
++Quiet expected absence uses missingSeverity: null. Select "Information", "Warning" or "Critical" to surface absence; all candidates missing produces one entry/event, even with a supplied default. Earlier misses followed by Found produce none. Invalid severity rejects before access. The entire syntax is validated before traversal: defaults and earlier matches cannot mask malformed alternatives. Actual access/getter/XML failures terminate alternatives immediately with AccessFailure, null Value and one Critical diagnostic. Defaults never hide these errors. Signal.Result mirrors Value; Signal.HasResult, truthiness and Signal.Failure do not distinguish presence from null.
++
++Set upserts by default (noReplace omitted/false): Added or Replaced. noReplace: true inserts only and returns Conflict/Critical without overwrite when a terminal exists, including null/false/zero/empty. createParents creates absent dictionary/typed parents; it never overwrites a present null/scalar parent or grows a list. Initialize a null Signal.Pointer explicitly with CreateGraph before descending through it. Remove returns Removed or quiet UnchangedMissing, deletes present-null members and shifts mutable list indexes. Missing/null intermediate parents are missing removals. Facade mutation targets are single members/dot indexes: alternatives, filters, list name selection and XML tails reject before writing.
++
++PathMutation exposes Status, Changed and Signal. Append shallow-merges a supported existing nonnull object/dictionary; incoming properties win. Move preserves live identity, rejects ancestor/aliased-descendant moves, uses destination indexes after removal, and returns UnchangedSamePath for identical paths. Both reuse the existing mutation core/journal. Supported dictionaries/lists/Signal/SignalEntry/Graph hosts roll back on failure; failed rollback reports AccessFailure/Critical and Changed when writes remain. Ordinary POCO setters cannot promise rollback; visible residual changes are reported. Unsupported/custom hidden setter side effects remain outside transaction guarantees. Merge/return each operation Signal and stop on Conflict/InvalidPath/AccessFailure or residual failure before dependent work.
++
++GetValue(owner: owner) and EnsureSuccess(owner: owner) merge diagnostics once and throw on Critical/errors. Information/Warning absence can return a value when its owner receives the diagnostics. Existing object/void callbacks without an owner explicitly use GetValueOrThrow()/EnsureSuccessOrThrow(); these throw whenever diagnostics would otherwise be lost, including Information/Warning. Quiet optional absence remains usable. PathOperationException carries the exact operation Signal/status/original exception. At an owning catch, call PathOperationException.TryMerge(error: error, owner: owner) and follow the failure return path without generic re-logging; rethrow intact when no owner exists. Ordinary unrelated exceptions retain their usual handling. Do not add a hidden owner or discard diagnostic Signals.
++
++Replacement helpers: PathMembers.TryGet(source: host, key: "a.b", value: out value) and PathMembers.Set(source: host, key: "a.b", value: value) access an exact member, without parsing paths. ValueData.NewDictionary() creates a case-insensitive ordered dictionary; scalar ValueData.Text replaces the removed path-reading ValueData.String helper after an explicit Resolve. PathSyntax.Split/Quote/Symbol/ParseFilterSegment expose grammar services, and HydrationPath.Expand(compactPath: "A.B", signalFirst: true) retains compact expansion. Existing Mutations.AddPathToDictionary/RemovePathFromDictionary/MovePathInDictionary retain their signatures and legacy policies (including null-parent creation, list-at-count growth and AddStyle.Append); the stricter facade Set policy does not replace them. Adapt former Paths.Write delegates with an explicit named SignalPath.Set lambda and EnsureSuccess(owner: ...) or EnsureSuccessOrThrow().
++
++Old-to-new mapping: Read/TryRead/Required/ResolvePathFromDictionary/ResolveInnerPathFromDictionary/GetResolvedValueFromPathSignal → SignalPath.Resolve with explicit Status/Signal handling; Write → SignalPath.Set; TryMember/WriteMember → PathMembers.TryGet/Set; NewDictionary → ValueData.NewDictionary; Split/Quote/Symbol/InvokeParseFilterSegment → PathSyntax; ResolvePathHydration → HydrationPath.Expand. Rebuild all affected dependency consumers against the candidate; no old ABI compatibility is promised. Historical 3.0 conversion evidence above remains historical.
++
++### Visited missing filter arrays
++
++PathResolution.MissingFilterArrays is a nonnull immutable ordered list of MissingFilterArrayContext strings: CandidatePath, the original parsed Segment, and decoded ArrayKey. It records only an actually visited filter whose array member is absent. Ordinary missing members, present-null/empty/unmatched arrays, numeric indices, quoted literal keys and unvisited segments produce no occurrence. Earlier occurrences survive a later Found or AccessFailure; repeated candidate occurrences remain separate. The context itself emits no entry/event and does not change Resolve status/default/accessor policy. First Found, including null, still stops later candidates. The complete expression is parsed before traversal and each context comes from the same array-member read.
++
++A domain that requires filter arrays can consume this context without splitting paths or resolving prefixes again:
++
++```csharp
++var lookup = SignalPath.Resolve(source: next, path: "Rows[Id='x'].Flag,'Flag'",
++    defaultValue: PathDefault.Supplied(false), missingSeverity: null);
++owner.MergeSignal(lookup.Signal);
++foreach (var missing in lookup.MissingFilterArrays)
++    owner.LogCritical("Iteration filter array key was not found: " + missing.ArrayKey);
++// Consume contexts before the existing status/error return, including AccessFailure.
++if (lookup.Status == PathResolutionStatus.InvalidPath ||
++    lookup.Status == PathResolutionStatus.AccessFailure) return owner;
++owner.Result = lookup.Value; // A later Found value can coexist with domain Critical.
++```
++
++For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve keeps its quiet missing policy. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
++
++### Quoted numeric-bracket literals — required configuration migration (2026-12-09)
++
++The old raw Paths.Read/TryRead behavior was an established contract: if Rows was absent, an unquoted Rows[1] or Rows[-1] could select an exact literal member, including a saved Signal reference or present null. That historical oracle and the failed integration receipts remain valid history. The explicit quoted-literal migration now retires that fallback. The earlier proposal to restore a numeric fallback engine is superseded. The accepted .3 library/grammar/package stays unchanged; this current documentation amendment has its own review identity and does not rewrite or repackage the historical .3 snapshot.
++
++The following outcomes assume the literal member exists, and no default is supplied. A real Rows array in the table has one element.
++
++| Path and source state | Old raw lookup | Current .3 Resolve / required migration |
++|---|---|---|
++| Rows[1]; Rows absent, literal member holds a saved Signal | Exact literal value/reference | Missing; configure 'Rows[1]' to request that literal |
++| Rows[-1]; Rows absent, literal member holds null | Literal present/null | InvalidPath; configure 'Rows[-1]' to request literal null |
++| 'Rows[1]'; Rows absent or a Rows array coexists | Exact quoted literal | Found with the exact literal value/reference in either case |
++| 'Rows[-1]'; Rows absent or a Rows array coexists | Exact quoted literal/null | Found/null in either case; presence is retained |
++| Rows[0]; actual Rows array exists | Actual array element | Found with the exact array element; keep this index path unchanged |
++| Rows[1]; actual one-element Rows array coexists with the literal key | Missing index, no literal fallback | Missing; quote the literal key if that is the intended meaning |
++| Rows[-1]; actual Rows array coexists with the literal-null key | Missing negative index, no literal fallback | InvalidPath under current grammar; quote the literal key |
++
++Session configurations that mean literal members must migrate %.@.Rows[1] to %.@.'Rows[1]' and %.@.Rows[-1] to %.@.'Rows[-1]'. Actual array access remains %.@.Rows[0]. Quoting makes literal meaning independent of whether a Rows array later appears. A quoted terminal null is Found/null, so use Status to establish presence; do not infer it from Signal.HasResult or replace it with a supplied default. Existing default, first-Found-null, diagnostic ownership, MissingFilterArrays and F03/r5 behavior remain unchanged. A default does not mask the InvalidPath of an unquoted negative bracket.
++
++The known Discord Form member files[0] is also a literal key. Read it through an exact member operation with an explicit missing branch:
++
++```csharp
++if (!PathMembers.TryGet(source: form, key: "files[0]", value: out var attachment))
++    throw new InvalidOperationException("Missing literal attachment member.");
++```
++
++Or use an explicitly quoted named path and preserve the owning diagnostic Signal:
++
++```csharp
++var attachmentLookup = SignalPath.Resolve(source: form, path: "'files[0]'", missingSeverity: "Critical");
++var attachment = attachmentLookup.GetValue(owner: operationSignal);
++```
++
++Both select the original member without reparsing its value or substituting an array lookup. Existing configured paths that relied on absent-prefix literal fallback require explicit migration before they are supported with .3. Owners must identify intended literal names and quote their segments, including bracket/dot characters; doubled quotes still escape a matching quote. Unknown external configurations are not automatically detected or rewritten, and there is no compatibility shim or dynamic fallback. Historical PowerShell source/oracles are unchanged. Signed-token/overflow design choices from the superseded engine proposal do not apply: the producer grammar has not changed, and this amendment promises only the explicit forms/outcomes above. No .4 candidate, binary rebuild or new package is introduced for these documentation changes.
+diff --git a/README.md b/README.md
+index f3006cb..604d1b3 100644
+--- a/README.md
++++ b/README.md
+@@ -10,6 +10,9 @@ var signal = Signal.Start("Import");
+ signal.SetResult(new[] { "one", "two" });
+ signal.LogInformation("Imported", new[] { "Content" });
+ if (signal.Failure()) { /* handle failure */ }
++var lookup = SignalPath.Resolve(source: signal, path: "Config.PreventReclone",
++    defaultValue: PathDefault.Supplied(false), missingSeverity: null);
++var preventReclone = ValueData.Truth(lookup.GetValue(owner: signal));
+ ```
+ 
+ - [Package API and JSON documentation](Src/CSharp/Readme.md)
+@@ -27,3 +30,5 @@ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ ```
+ 
+ Graph.Complete remains unchanged. Graph serialization is a documented native version-2 extension; ordinary DTOs use textual severity and current entry fields. Source repairs for paths, filters, transactional rollback, identity and cycles remain in place. No package publication is performed by these validation commands.
++
++Current local candidate: **3.0.1-signalpath.20261209.3** (2026-12-09), with the breaking SignalPath API and no old Paths facade. See [named operations and diagnostic ownership](Src/CSharp/Readme.md#explicit-paths--breaking-candidate-2026-12-09) and [breaking migration](MIGRATION_3.0.md#explicit-paths--breaking-candidate-2026-12-09). Earlier release/adoption statements below and in historical records do not establish this candidate's acceptance.
+diff --git a/Src/CSharp/GraphJson.cs b/Src/CSharp/GraphJson.cs
+index 949e6cd..4a8e701 100644
+--- a/Src/CSharp/GraphJson.cs
++++ b/Src/CSharp/GraphJson.cs
+@@ -30,7 +30,7 @@ namespace SignalGraph
+                     return scalar.DeepClone();
+                 if (value is JObject jsonObject)
+                 {
+-                    var properties = Paths.NewDictionary();
++                    var properties = ValueData.NewDictionary();
+                     foreach (var property in jsonObject.Properties())
+                         properties[property.Name] = property.Value;
+                     return encode(properties, depth);
+@@ -193,7 +193,7 @@ namespace SignalGraph
+                         return items.Select(t => decode(t, depth + 1)).ToList();
+                     if (kind == "dictionary")
+                     {
+-                        var dictionary = Paths.NewDictionary();
++                        var dictionary = ValueData.NewDictionary();
+                         foreach (var pair in items)
+                         {
+                             if (
+diff --git a/Src/CSharp/GraphUtilities.cs b/Src/CSharp/GraphUtilities.cs
+index c64fc72..c7a7600 100644
+--- a/Src/CSharp/GraphUtilities.cs
++++ b/Src/CSharp/GraphUtilities.cs
+@@ -48,7 +48,7 @@ namespace SignalGraph
+             );
+             foreach (var row in inputObject)
+             {
+-                if (!Paths.TryMember(row, keyProperty, out var rawKey))
++                if (!PathMembers.TryGet(source: row, key: keyProperty, value: out var rawKey))
+                     throw new ArgumentException("Missing key property: " + keyProperty);
+                 string key = Convert.ToString(rawKey);
+                 if (string.IsNullOrWhiteSpace(key))
+@@ -56,7 +56,7 @@ namespace SignalGraph
+                 var value =
+                     valueSelector != null ? valueSelector(row)
+                     : valueProperty != null
+-                        ? (Paths.TryMember(row, valueProperty, out var property) ? property : null)
++                        ? (PathMembers.TryGet(source: row, key: valueProperty, value: out var property) ? property : null)
+                     : row;
+                 if (!dictionary.ContainsKey(key))
+                     dictionary.Add(key, value);
+@@ -91,7 +91,7 @@ namespace SignalGraph
+         }
+ 
+         static object Property(object host, string key) =>
+-            Paths.TryMember(host, key, out var value) ? value : null;
++            PathMembers.TryGet(source: host, key: key, value: out var value) ? value : null;
+ 
+         static string Text(object host, string key) => Convert.ToString(Property(host, key));
+ 
+@@ -117,10 +117,7 @@ namespace SignalGraph
+ 
+         static object Required(object root, string path)
+         {
+-            var op = Paths.ResolvePathFromDictionary(root, path);
+-            if (op.Failure())
+-                throw new InvalidOperationException("Could not resolve: " + path);
+-            return op.Result;
++            return SignalPath.Resolve(source: root, path: path, missingSeverity: "Critical").GetValueOrThrow();
+         }
+ 
+         static Signal BuildArray(
+@@ -159,7 +156,7 @@ namespace SignalGraph
+             }
+             catch (Exception ex)
+             {
+-                op.LogCritical(ex.Message, null, ex);
++                if (!PathOperationException.TryMerge(error: ex, owner: op)) op.LogCritical(ex.Message, null, ex);
+             }
+             return op;
+         }
+@@ -188,7 +185,7 @@ namespace SignalGraph
+             }
+             catch (Exception ex)
+             {
+-                op.LogCritical(ex.Message, null, ex);
++                if (!PathOperationException.TryMerge(error: ex, owner: op)) op.LogCritical(ex.Message, null, ex);
+             }
+             return op;
+         }
+@@ -215,7 +212,7 @@ namespace SignalGraph
+             }
+             catch (Exception ex)
+             {
+-                op.LogCritical(ex.Message, null, ex);
++                if (!PathOperationException.TryMerge(error: ex, owner: op)) op.LogCritical(ex.Message, null, ex);
+             }
+             return op;
+         }
+@@ -248,15 +245,12 @@ namespace SignalGraph
+                     string basePath =
+                         (string.IsNullOrWhiteSpace(parentPath) ? "" : parentPath + ".")
+                         + "*.#."
+-                        + Paths.Quote(id);
+-                    var target = Paths.ResolvePathFromDictionary(parentItem, basePath);
+-                    if (target.Failure())
+-                        target = Paths.ResolvePathFromDictionary(parentItem, "%." + basePath);
+-                    if (target.Failure())
+-                        throw new InvalidOperationException("Target could not be resolved.");
+-                    context.TargetSignal = target.Result;
++                        + PathSyntax.Quote(id);
++                    var target = SignalPath.Resolve(source: parentItem, path: basePath + ",%." + basePath,
++                        missingSeverity: "Critical").GetValueOrThrow();
++                    context.TargetSignal = target;
+                     context.FullTargetPath = basePath + "." + targetPath;
+-                    context.GraphPointer = (target.Result as Signal)?.Pointer as Graph;
++                    context.GraphPointer = (target as Signal)?.Pointer as Graph;
+                 }
+                 return context;
+             });
+diff --git a/Src/CSharp/Mutations.cs b/Src/CSharp/Mutations.cs
+index 95dcc15..85cb90f 100644
+--- a/Src/CSharp/Mutations.cs
++++ b/Src/CSharp/Mutations.cs
+@@ -27,6 +27,9 @@ namespace SignalGraph
+         {
+             readonly List<Action> undo = new List<Action>();
+             readonly HashSet<object> seen = new HashSet<object>(ReferenceComparer.Instance);
++            readonly List<Func<bool>> residualChecks = new List<Func<bool>>();
++
++            internal bool HasResidualChanges() => residualChecks.Any(check => check());
+ 
+             internal void Capture(object value, bool rejectPoco = false)
+             {
+@@ -88,6 +91,23 @@ namespace SignalGraph
+                     throw new InvalidOperationException(
+                         "Transactional moves require dictionary, list, Signal or Graph containers."
+                     );
++                else
++                {
++                    // Ordinary setters are not journalled. Observe readable properties so
++                    // a setter that changes state and then throws cannot claim rollback.
++                    foreach (var property in value.GetType().GetProperties().Where(p =>
++                        p.CanRead && p.GetIndexParameters().Length == 0))
++                    {
++                        object before;
++                        try { before = property.GetValue(value); }
++                        catch { continue; }
++                        residualChecks.Add(() =>
++                        {
++                            try { return !Equals(before, property.GetValue(value)); }
++                            catch { return true; }
++                        });
++                    }
++                }
+             }
+ 
+             private void CaptureMembers(object host, Type contract, bool rejectPoco)
+@@ -133,9 +153,9 @@ namespace SignalGraph
+ 
+         static List<string> Segments(string path)
+         {
+-            if (Paths.Split(path, ',').Count != 1 || Paths.Split(path, '^').Count != 1)
++            if (PathEngine.Split(path, ',').Count != 1 || PathEngine.Split(path, '^').Count != 1)
+                 throw new FormatException("Mutation paths cannot have fallbacks or XPath tails.");
+-            var result = Paths.Split(path, '.');
++            var result = PathEngine.Split(path, '.');
+             if (result.Any(string.IsNullOrWhiteSpace))
+                 throw new FormatException("Empty path segment.");
+             foreach (var segment in result)
+@@ -203,7 +223,7 @@ namespace SignalGraph
+             for (int i = 0; i < segments.Count - 1; i++)
+             {
+                 string segment = segments[i];
+-                if (!Paths.Step(current, segment, out var next) || next == null)
++                if (!PathEngine.Step(current, segment, out var next) || next == null)
+                 {
+                     if (!create)
+                         throw new InvalidOperationException("Missing parent: " + segment);
+@@ -215,7 +235,7 @@ namespace SignalGraph
+                             || segment.Equals("Pointer", StringComparison.OrdinalIgnoreCase)
+                         )
+                             ? (object)new Graph()
+-                        : Paths.NewDictionary();
++                        : ValueData.NewDictionary();
+                     Write(current, segment, next);
+                 }
+                 current = next;
+@@ -245,7 +265,7 @@ namespace SignalGraph
+                     list[index] = value;
+             }
+             else
+-                Paths.WriteMember(parent, Member(segment), value);
++                PathMembers.Set(source: parent, key: Member(segment), value: value);
+         }
+ 
+         static void Delete(object parent, string segment)
+@@ -279,7 +299,7 @@ namespace SignalGraph
+                 list.RemoveAt(index);
+             }
+             else if (parent is Signal || parent is SignalEntry || parent is Graph)
+-                Paths.WriteMember(parent, Member(segment), null);
++                PathMembers.Set(source: parent, key: Member(segment), value: null);
+             else
+                 throw new InvalidOperationException("Properties cannot be removed from this type.");
+         }
+@@ -291,7 +311,7 @@ namespace SignalGraph
+             if (string.Equals(style, "Append", StringComparison.OrdinalIgnoreCase))
+             {
+                 if (
+-                    !Paths.Step(parent, target, out var existing)
++                    !PathEngine.Step(parent, target, out var existing)
+                     || existing == null
+                     || value == null
+                     || existing is string
+@@ -351,7 +371,7 @@ namespace SignalGraph
+                     }
+                 }
+                 foreach (var pair in pairs)
+-                    Paths.WriteMember(existing, pair.Key, pair.Value);
++                    PathMembers.Set(source: existing, key: pair.Key, value: pair.Value);
+             }
+             else
+             {
+@@ -411,7 +431,7 @@ namespace SignalGraph
+                     var segments = Segments(path);
+                     journal.Capture(dictionary);
+                     var parent = Parent(dictionary, segments, false);
+-                    if (!Paths.Step(parent, segments.Last(), out _))
++                    if (!PathEngine.Step(parent, segments.Last(), out _))
+                         return;
+                     Delete(parent, segments.Last());
+                 },
+@@ -430,6 +450,138 @@ namespace SignalGraph
+                 dictionary,
+                 () =>
+                 {
++                    MoveCore(dictionary, sourcePath, destinationPath, journal);
++                },
++                journal
++            );
++        }
++
++        internal static PathMutation Apply(object source, string path, object value, string action,
++            bool noReplace, bool createParents, string destinationPath, string missingSeverity, string[] tags)
++        {
++            if (missingSeverity != null) Severity.Validate(missingSeverity);
++            var op = Signal.Start("SignalPath." + action, source);
++            var journal = new Journal();
++            bool attempted = false;
++            List<string> segments;
++            try
++            {
++                segments = Segments(path);
++                foreach (var segment in segments) { PathEngine.ValidateSegment(segment); Member(segment); }
++                if (action == "Move")
++                    foreach (var segment in Segments(destinationPath)) { PathEngine.ValidateSegment(segment); Member(segment); }
++            }
++            catch (Exception error)
++            {
++                op.LogMessage("Critical", "Invalid path '" + path + "': " + error.Message, tags, error);
++                return new PathMutation(PathMutationStatus.InvalidPath, false, op);
++            }
++            try
++            {
++                if (action == "Move")
++                {
++                    ValidateFacadeTargets(source, segments);
++                    ValidateFacadeTargets(source, Segments(destinationPath));
++                    if (segments.SequenceEqual(Segments(destinationPath), StringComparer.OrdinalIgnoreCase))
++                    { op.Result = source; return new PathMutation(PathMutationStatus.UnchangedSamePath, false, op); }
++                    attempted = true;
++                    MoveCore(source, path, destinationPath, journal);
++                    op.Result = source;
++                    return new PathMutation(PathMutationStatus.Moved, true, op);
++                }
++                journal.Capture(source);
++                object parent = source;
++                for (int i = 0; i < segments.Count - 1; i++)
++                {
++                    ValidateFacadeHost(parent);
++                    if (parent is IList && !int.TryParse(Member(segments[i]), out _))
++                        throw new FormatException("List name selection is not a mutation target.");
++                    bool present = PathEngine.Step(parent, segments[i], out var next);
++                    if (!present)
++                    {
++                        if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
++                        if (!createParents) throw new InvalidOperationException("Missing parent: " + segments[i]);
++                        next = parent is SignalGrid ? (object)Signal.Start(Member(segments[i]))
++                            : parent is Signal && Member(segments[i]).Equals("Pointer", StringComparison.OrdinalIgnoreCase)
++                                ? new Graph() : (object)ValueData.NewDictionary();
++                        if (parent is IList) throw new InvalidOperationException("Implicit list growth is unsupported.");
++                        attempted = true;
++                        Write(parent, segments[i], next);
++                    }
++                    if (next == null)
++                    {
++                        if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
++                        throw new InvalidOperationException("Null parent: " + segments[i]);
++                    }
++                    parent = next;
++                }
++                string target = segments.Last();
++                if (parent == null)
++                {
++                    if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
++                    throw new InvalidOperationException("Null mutation host.");
++                }
++                ValidateFacadeHost(parent);
++                if (parent is IList && !int.TryParse(Member(target), out _))
++                    throw new FormatException("List name selection is not a mutation target.");
++                bool exists = PathEngine.Step(parent, target, out var old);
++                if (action == "Remove")
++                {
++                    if (!exists) return MissingMutation(op, path, missingSeverity, tags);
++                    attempted = true; Delete(parent, target); op.Result = source;
++                    return new PathMutation(PathMutationStatus.Removed, true, op);
++                }
++                if (action == "Append")
++                {
++                    attempted = true; Add(source, segments, value, "Append"); op.Result = source;
++                    return new PathMutation(PathMutationStatus.Appended, true, op);
++                }
++                if (noReplace && exists)
++                {
++                    journal.Rollback();
++                    op.LogMessage("Critical", "Path conflict: " + path, tags);
++                    return new PathMutation(PathMutationStatus.Conflict, false, op);
++                }
++                if (parent is IList && !exists) throw new InvalidOperationException("Implicit list growth is unsupported.");
++                attempted = true; Write(parent, target, value); op.Result = source;
++                return new PathMutation(exists ? PathMutationStatus.Replaced : PathMutationStatus.Added, true, op);
++            }
++            catch (Exception error)
++            {
++                bool residual = attempted;
++                try { journal.Rollback(); residual = attempted && journal.HasResidualChanges(); }
++                catch (Exception rollback) { error = new AggregateException(error, rollback); }
++                op.LogMessage("Critical", "Path mutation failed '" + path + "': " + error.Message, tags, error);
++                return new PathMutation(error is FormatException ? PathMutationStatus.InvalidPath : PathMutationStatus.AccessFailure, residual, op);
++            }
++        }
++
++        static PathMutation MissingMutation(Signal op, string path, string severity, string[] tags)
++        {
++            if (severity != null) op.LogMessage(severity, "Missing path: " + path, tags);
++            return new PathMutation(PathMutationStatus.UnchangedMissing, false, op);
++        }
++
++        static void ValidateFacadeTargets(object root, List<string> segments)
++        {
++            object current = root;
++            foreach (var segment in segments)
++            {
++                ValidateFacadeHost(current);
++                if (current is IList && !int.TryParse(Member(segment), out _))
++                    throw new FormatException("List name selection is not a mutation target.");
++                if (!PathEngine.Step(current, segment, out current) || current == null) break;
++            }
++        }
++
++        static void ValidateFacadeHost(object host)
++        {
++            if (host is string || host != null && host.GetType().IsValueType)
++                throw new InvalidOperationException("Mutation host must be a mutable container.");
++        }
++
++        static void MoveCore(object dictionary, string sourcePath, string destinationPath, Journal journal)
++        {
+                     var source = Segments(sourcePath);
+                     var destination = Segments(destinationPath);
+                     if (source.SequenceEqual(destination, StringComparer.OrdinalIgnoreCase))
+@@ -447,7 +599,7 @@ namespace SignalGraph
+                     ValidateMoveMembers(dictionary, destination);
+                     journal.Capture(dictionary, true);
+                     var parent = Parent(dictionary, source, false);
+-                    if (!Paths.Step(parent, source.Last(), out var value))
++                    if (!PathEngine.Step(parent, source.Last(), out var value))
+                         throw new InvalidOperationException("Missing source.");
+                     // A second path can alias the source container, so comparing path
+                     // text alone is insufficient for ancestor protection.
+@@ -458,7 +610,7 @@ namespace SignalGraph
+                             throw new InvalidOperationException(
+                                 "Cannot move an ancestor into its descendant."
+                             );
+-                        if (!Paths.Step(destinationAncestor, segment, out destinationAncestor))
++                        if (!PathEngine.Step(destinationAncestor, segment, out destinationAncestor))
+                             break;
+                     }
+                     if (ReferenceEquals(destinationAncestor, value))
+@@ -468,9 +620,6 @@ namespace SignalGraph
+                     // Remove first so destination indexes refer to the final list.
+                     Delete(parent, source.Last());
+                     Add(dictionary, destination, value, null);
+-                },
+-                journal
+-            );
+         }
+ 
+         private static void ValidateMoveMembers(object root, List<string> segments)
+@@ -496,7 +645,7 @@ namespace SignalGraph
+                             "Transactional moves support only built-in Signal, entry and Graph members."
+                         );
+                 }
+-                if (!Paths.Step(current, segment, out current))
++                if (!PathEngine.Step(current, segment, out current))
+                     break;
+             }
+         }
+diff --git a/Src/CSharp/Paths.cs b/Src/CSharp/Paths.cs
+index 789b89f..1caaa8b 100644
+--- a/Src/CSharp/Paths.cs
++++ b/Src/CSharp/Paths.cs
+@@ -7,6 +7,7 @@ using System.Reflection;
+ using System.Text;
+ using System.Text.RegularExpressions;
+ using System.Xml;
++using System.Xml.XPath;
+ 
+ namespace SignalGraph
+ {
+@@ -25,8 +26,101 @@ namespace SignalGraph
+         public List<PathFilter> Filters { get; } = new List<PathFilter>();
+     }
+ 
+-    public static class Paths
++    internal static class PathEngine
+     {
++        internal readonly struct Traversal
++        {
++            internal bool Found { get; }
++            internal object Value { get; }
++            internal Exception Error { get; }
++            internal string MissingFilterArrayKey { get; }
++            internal string MissingFilterArraySegment { get; }
++            internal Traversal(bool found, object value, Exception error = null,
++                string missingFilterArrayKey = null, string missingFilterArraySegment = null)
++            {
++                Found = found; Value = value; Error = error;
++                MissingFilterArrayKey = missingFilterArrayKey; MissingFilterArraySegment = missingFilterArraySegment;
++            }
++        }
++
++        internal sealed class ParsedSegment
++        {
++            internal string Raw { get; }
++            internal string Key { get; }
++            internal bool IsQuoted { get; }
++            internal FilterSegment Filter { get; }
++            internal int? Index { get; }
++            internal int? MemberIndex { get; }
++            internal string NameProperty { get; }
++            internal string NameExpected { get; }
++            internal ParsedSegment(string raw, string key, bool quoted, FilterSegment filter)
++            {
++                Raw = raw; Key = key; IsQuoted = quoted; Filter = filter;
++                if (filter != null && !filter.IsFilter && int.TryParse(raw.Substring(raw.IndexOf('[') + 1).TrimEnd(']'), out int index))
++                    Index = index;
++                if (int.TryParse(key, out int memberIndex)) MemberIndex = memberIndex;
++                NameProperty = "Name"; NameExpected = key;
++                int equals = key.IndexOf('=');
++                if (!quoted && equals >= 0)
++                { NameProperty = key.Substring(0, equals); NameExpected = Literal(key.Substring(equals + 1)); }
++            }
++        }
++
++        internal sealed class ParsedCandidate
++        {
++            internal string Path { get; }
++            internal IReadOnlyList<ParsedSegment> Segments { get; }
++            internal XPathExpression XPath { get; }
++            internal ParsedCandidate(string path, IEnumerable<ParsedSegment> segments, XPathExpression xpath)
++            { Path = path; Segments = Array.AsReadOnly(segments.ToArray()); XPath = xpath; }
++        }
++
++        internal static void ValidateSegment(string segment)
++        { ParseSegment(segment); }
++
++        static ParsedSegment ParseSegment(string segment)
++        {
++            if (string.IsNullOrWhiteSpace(segment)) throw new FormatException("Empty path segment.");
++            if (segment[0] == '\'' || segment[0] == '"')
++            {
++                char quote = segment[0];
++                for (int i = 1; i < segment.Length; i++)
++                    if (segment[i] == quote)
++                    {
++                        if (i + 1 < segment.Length && segment[i + 1] == quote) { i++; continue; }
++                        if (i != segment.Length - 1) throw new FormatException("Text after quoted segment.");
++                        return new ParsedSegment(segment, Key(segment), true, null);
++                    }
++                throw new FormatException("Unclosed quoted segment.");
++            }
++            var key = Key(segment);
++            var filter = segment.IndexOf('[') >= 0 ? InvokeParseFilterSegment(segment) : null;
++            return new ParsedSegment(segment, key, false, filter);
++        }
++
++        internal static List<ParsedCandidate> ParseResolution(string path)
++        {
++            if (path == null) throw new FormatException("Path cannot be null.");
++            if (path.Length == 0) return new List<ParsedCandidate> { new ParsedCandidate(path, Array.Empty<ParsedSegment>(), null) };
++            var candidates = Split(path, ',');
++            var parsed = new List<ParsedCandidate>();
++            foreach (var candidate in candidates)
++            {
++                if (string.IsNullOrWhiteSpace(candidate)) throw new FormatException("Empty alternative path.");
++                var tails = Split(candidate, '^');
++                if (tails.Count > 2) throw new FormatException("Only one XPath tail is supported.");
++                var segments = Split(tails[0], '.').Select(ParseSegment).ToArray();
++                XPathExpression xpath = null;
++                if (tails.Count == 2)
++                {
++                    if (string.IsNullOrWhiteSpace(tails[1])) throw new FormatException("Empty XPath tail.");
++                    xpath = XPathExpression.Compile(XPath(tails[1]));
++                }
++                parsed.Add(new ParsedCandidate(candidate, segments, xpath));
++            }
++            return parsed;
++        }
++
+         public static OrderedDictionary NewDictionary() =>
+             new OrderedDictionary(StringComparer.OrdinalIgnoreCase);
+ 
+@@ -222,7 +316,7 @@ namespace SignalGraph
+         {
+             if (!TryMember(item, filter.Key, out var value))
+                 return false;
+-            string actual = Convert.ToString(value);
++            string actual = ValueData.Text(value);
+             if (filter.Op == "=")
+                 return string.Equals(actual, filter.Value, StringComparison.OrdinalIgnoreCase);
+             if (filter.Op == "!=")
+@@ -239,77 +333,92 @@ namespace SignalGraph
+ 
+         public static string Symbol(string key) => Key(key);
+ 
+-        internal static bool Step(object host, string segment, out object value) => StepCore(host, segment, out value, false);
++        internal static Traversal ReadStep(object host, string segment)
++        {
++            try { return ReadStep(host, ParseSegment(segment)); }
++            catch (Exception error) { return new Traversal(false, null, error); }
++        }
++
++        static Traversal ReadStep(object host, ParsedSegment segment)
++        {
++            try
++            {
++                bool found = StepCore(host, segment, out var value, out var missingArray);
++                return new Traversal(found, value, missingFilterArrayKey: missingArray,
++                    missingFilterArraySegment: missingArray == null ? null : segment.Raw);
++            }
++            catch (Exception error) { return new Traversal(false, null, error); }
++        }
+ 
+-        static bool StepCore(object host, string segment, out object value, bool raw)
++        internal static bool Step(object host, string segment, out object value)
++        {
++            var step = ReadStep(host, segment);
++            if (step.Error != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(step.Error).Throw();
++            value = step.Value;
++            return step.Found;
++        }
++
++        static bool StepCore(object host, ParsedSegment segment, out object value, out string missingArray)
+         {
+             value = null;
+-            string key = Key(segment);
+-            if (raw && Quoted(segment))
+-                return TryMember(host, key, out value);
+-            if (!Quoted(segment) && segment == "$" && host is Signal)
++            missingArray = null;
++            string key = segment.Key;
++            if (host == null) return false;
++            if (segment.IsQuoted) return TryMember(host, key, out value);
++            if (segment.Raw == "$" && host is Signal)
+             {
+                 value = host;
+                 return true;
+             }
+-            int bracket = segment.IndexOf('[');
+-            object rawArray = null;
+-            bool rawPrefix = raw && bracket > 0
+-                && TryMember(host, segment.Substring(0, bracket), out rawArray);
+-            if (!Quoted(segment) && bracket >= 0 && (!raw || rawPrefix))
++            if (segment.Filter != null)
+             {
+-                if (raw && Regex.IsMatch(segment, @"\[-\d+\]$"))
+-                    return false;
+-                var f = InvokeParseFilterSegment(segment);
+-                object array = rawArray;
+-                if (!raw && !TryMember(host, f.ArrayKey, out array))
++                var f = segment.Filter;
++                object array;
++                if (!TryMember(host, f.ArrayKey, out array))
++                {
++                    if (f.IsFilter) missingArray = f.ArrayKey;
+                     return false;
++                }
++                if (array == null) return false;
+                 if (!(array is IEnumerable items) || array is string)
+-                    return false;
++                    throw new InvalidOperationException("Index/filter host must be a collection.");
+                 if (f.IsFilter)
+                 {
+                     value = items
+                         .Cast<object>()
+-                        .Where(item => f.Filters.All(filter => raw ? RawFilterMatch(item, filter) : FilterMatch(item, filter)))
++                        .Where(item => f.Filters.All(filter => FilterMatch(item, filter)))
+                         .ToList();
+-                    if (raw) value = ((List<object>)value).ToArray();
+-                    return true;
++                    return ((List<object>)value).Count > 0;
+                 }
+-                var index = int.Parse(segment.Substring(segment.IndexOf('[') + 1).TrimEnd(']'));
++                if (!segment.Index.HasValue) return false;
++                int index = segment.Index.Value;
+                 var seq = items.Cast<object>().ToList();
+-                if ((raw && index < 0) || index >= seq.Count)
++                if (index < 0 || index >= seq.Count)
+                     return false;
+                 value = seq[index];
+                 return true;
+             }
+             if (host is IList list)
+             {
+-                if (!Quoted(segment) && key == "Count")
++                if (key == "Count")
+                 {
+                     value = list.Count;
+                     return true;
+                 }
+-                if (int.TryParse(key, out int index))
++                if (segment.MemberIndex.HasValue)
+                 {
++                    int index = segment.MemberIndex.Value;
+                     if (index < 0 || index >= list.Count)
+                         return false;
+                     value = list[index];
+                     return true;
+                 }
+-                string prop = "Name",
+-                    expected = key;
+-                int equals = key.IndexOf('=');
+-                if (!Quoted(segment) && equals >= 0)
+-                {
+-                    prop = key.Substring(0, equals);
+-                    expected = Literal(key.Substring(equals + 1));
+-                }
+                 foreach (var item in list)
+                     if (
+-                        TryMember(item, prop, out var v)
++                        TryMember(item, segment.NameProperty, out var v)
+                         && string.Equals(
+-                            raw ? ValueData.Text(v) : Convert.ToString(v),
+-                            expected,
++                            ValueData.Text(v),
++                            segment.NameExpected,
+                             StringComparison.OrdinalIgnoreCase
+                         )
+                     )
+@@ -321,95 +430,9 @@ namespace SignalGraph
+             }
+             if (TryMember(host, key, out value))
+                 return true;
+-            if (raw)
+-            {
+-                var resolved = ResolvePathFromDictionary(host, segment);
+-                if (!resolved.Failure() && resolved.HasResult())
+-                {
+-                    value = resolved.Result;
+-                    return true;
+-                }
+-            }
+-            return false;
+-        }
+-
+-        static bool RawFilterMatch(object item, PathFilter filter)
+-        {
+-            if (!TryMember(item, filter.Key, out var member)) return false;
+-            var actual = ValueData.Text(member);
+-            if (filter.Op == "=") return actual.Equals(filter.Value, StringComparison.OrdinalIgnoreCase);
+-            if (filter.Op == "!=") return !actual.Equals(filter.Value, StringComparison.OrdinalIgnoreCase);
+-            var pattern = "^" + Regex.Escape(filter.Value).Replace("\\*", ".*").Replace("\\?", ".") + "$";
+-            return Regex.IsMatch(actual, pattern, RegexOptions.CultureInvariant | (filter.Op == "~=i" ? RegexOptions.IgnoreCase : RegexOptions.None));
+-        }
+-
+-    public static bool TryRead(object root, string path, out object value)
+-    {
+-        value = root;
+-        if (path == null)
+             return false;
+-        if (path.Length == 0)
+-            return true;
+-        var alternatives = Paths.Split(path, ',');
+-        if (alternatives.Count > 1)
+-        {
+-            foreach (var candidate in alternatives)
+-                if (TryRead(root, candidate, out value) && value != null) return true;
+-            value = null; return false;
+-        }
+-        var tails = Paths.Split(path, '^');
+-        if (tails.Count > 2) throw new FormatException("Only one XPath tail is supported.");
+-        if (tails.Count == 2)
+-        {
+-            if (!TryRead(root, tails[0], out var xml)) return false;
+-            var dictionary = Paths.NewDictionary(); dictionary["Xml"] = xml;
+-            // Canonical SG owns slash XPath, dotted predicates, quoting and XML values.
+-            var resolved = Paths.ResolvePathFromDictionary(dictionary, "Xml^" + tails[1]);
+-            if (resolved.Failure() || !resolved.HasResult()) { value = null; return false; }
+-            value = resolved.Result; return true;
+-        }
+-
+-        foreach (var segment in Paths.Split(path, '.'))
+-            if (!StepCore(value, segment, out value, true))
+-                return false;
+-        return true;
+-    }
+-
+-    public static object Read(object root, string path, object fallback = null) => TryRead(root, path, out var value) ? value : fallback;
+-    public static object Required(object root, string path)
+-    {
+-        if (!TryRead(root, path, out var value))
+-            throw new ArgumentException("Missing required path: " + path);
+-        return value;
+-    }
+-
+-    public static void Write(object root, string path, object value)
+-    {
+-        var parts = Paths.Split(path, '.');
+-        object current = root;
+-        for (int i = 0; i < parts.Count - 1; i++)
+-        {
+-            if (!StepCore(current, parts[i], out var next, true) || next == null)
+-            {
+-                next = Paths.NewDictionary();
+-                WriteMember(current, Symbol(parts[i]), next);
+-                if (!StepCore(current, parts[i], out next, true))
+-                    throw new InvalidOperationException("Path creation failed.");
+-            }
+-
+-            current = next;
+         }
+ 
+-        var last = parts[parts.Count - 1];
+-        if (current is IList list && int.TryParse(last, out var index))
+-        {
+-            list[index] = value;
+-            return;
+-        }
+-
+-        WriteMember(current, Symbol(last), value);
+-    }
+-
+         static object XmlValue(XmlNode node)
+         {
+             if (node is XmlAttribute || node is XmlText)
+@@ -438,17 +461,34 @@ namespace SignalGraph
+             return result;
+         }
+ 
+-        static bool ResolveOne(object root, string path, out object value)
++        internal static Traversal Resolve(object root, ParsedCandidate candidate)
+         {
+-            var tails = Split(path, '^');
+-            if (tails.Count > 2)
+-                throw new FormatException("Only one XPath tail is supported.");
+-            value = root;
+-            foreach (var segment in Split(tails[0], '.'))
+-                if (!Step(value, segment, out value))
+-                    return false;
+-            if (tails.Count == 2)
++            try { return ResolveOne(root, candidate); }
++            catch (Exception error) { return new Traversal(false, null, error); }
++        }
++
++        internal static string XPath(string tail)
++        {
++            if (tail.StartsWith("/")) return tail;
++            if (tail.StartsWith(".")) tail = tail.Substring(1);
++            var parts = Split(tail, '.');
++            if (parts.Any(string.IsNullOrWhiteSpace)) throw new FormatException("Empty XPath segment.");
++            return Regex.Replace("//" + string.Join("/", parts), @"\[(?<k>[^=\]]+?)=(?<v>[^\]]+?)\]", m =>
++                "[@" + m.Groups["k"].Value.Trim() + "='" + m.Groups["v"].Value.Trim().Trim('\'', '"') + "']");
++        }
++
++        static Traversal ResolveOne(object root, ParsedCandidate candidate)
++        {
++            object value = root;
++            foreach (var segment in candidate.Segments)
++            {
++                var step = ReadStep(value, segment);
++                if (step.Error != null || !step.Found) return step;
++                value = step.Value;
++            }
++            if (candidate.XPath != null)
+             {
++                if (value == null) return new Traversal(false, null);
+                 var document = new XmlDocument { XmlResolver = null };
+                 if (value is XmlNode node)
+                     document.LoadXml(node.OuterXml);
+@@ -466,107 +506,18 @@ namespace SignalGraph
+                     )
+                         document.Load(reader);
+                 }
+-                var xpath = tails[1];
+-                if (!xpath.StartsWith("/"))
+-                {
+-                    if (xpath.StartsWith("."))
+-                        xpath = xpath.Substring(1);
+-                    xpath = "//" + string.Join("/", Split(xpath, '.'));
+-                    xpath = Regex.Replace(xpath, @"\[(?<k>[^=\]]+?)=(?<v>[^\]]+?)\]", m =>
+-                        "[@"
+-                        + m.Groups["k"].Value.Trim()
+-                        + "='"
+-                        + m.Groups["v"].Value.Trim().Trim('\'', '"')
+-                        + "']"
+-                    );
+-                }
+-                var nodes = document.SelectNodes(xpath);
+-                var values = nodes.Cast<XmlNode>().Select(XmlValue).ToList();
++                var nodes = document.CreateNavigator().Select(candidate.XPath);
++                var values = new List<object>();
++                while (nodes.MoveNext()) values.Add(XmlValue(((IHasXmlNode)nodes.Current).GetNode()));
++                if (values.Count == 0) return new Traversal(false, null);
+                 value =
+                     values.Count == 0 ? null
+                     : values.Count == 1 ? values[0]
+                     : (object)values;
+             }
+-            return true;
++            return new Traversal(true, value);
+         }
+ 
+-        public static Signal ResolvePathFromDictionary(object dictionary, string path) =>
+-            Resolve(dictionary, path, false, null, "Critical", null);
+-
+-        public static Signal ResolveInnerPathFromDictionary(object dictionary, string path) =>
+-            ResolvePathFromDictionary(dictionary, path);
+-
+-        public static Signal ResolvePathFromDictionary(
+-            object dictionary,
+-            string path,
+-            string signalLevel,
+-            string[] signalTags
+-        ) => Resolve(dictionary, path, false, null, signalLevel, signalTags);
+-
+-        public static Signal ResolvePathFromDictionary(
+-            object dictionary,
+-            string path,
+-            object defaultValue,
+-            string signalLevel = "Critical",
+-            string[] signalTags = null
+-        ) => Resolve(dictionary, path, true, defaultValue, signalLevel, signalTags);
+-
+-        public static Signal ResolveInnerPathFromDictionary(
+-            object dictionary,
+-            string path,
+-            string signalLevel,
+-            string[] signalTags
+-        ) => ResolvePathFromDictionary(dictionary, path, signalLevel, signalTags);
+-
+-        public static Signal ResolveInnerPathFromDictionary(
+-            object dictionary,
+-            string path,
+-            object defaultValue,
+-            string signalLevel = "Critical",
+-            string[] signalTags = null
+-        ) => ResolvePathFromDictionary(dictionary, path, defaultValue, signalLevel, signalTags);
+-
+-        static Signal Resolve(
+-            object root,
+-            string path,
+-            bool hasDefault,
+-            object fallback,
+-            string level,
+-            string[] tags
+-        )
+-        {
+-            level = Severity.Validate(level);
+-            var op = Signal.Start("Resolve-PathFromDictionary", root);
+-            try
+-            {
+-                foreach (var candidate in Split(path, ','))
+-                    if (
+-                        !string.IsNullOrWhiteSpace(candidate)
+-                        && ResolveOne(root, candidate, out var value)
+-                        && value != null
+-                    )
+-                    {
+-                        op.Result = value;
+-                        return op;
+-                    }
+-                if (hasDefault)
+-                    op.Result = fallback;
+-                else
+-                    op.LogMessage(level, "No supplied path resolved: " + path, tags);
+-            }
+-            catch (Exception ex)
+-            {
+-                if (hasDefault)
+-                    op.Result = fallback;
+-                else
+-                    op.LogMessage(level, ex.Message, tags, ex);
+-            }
+-            return op;
+-        }
+-
+-        public static Signal GetResolvedValueFromPathSignal(object dictionary, string path) =>
+-            ResolvePathFromDictionary(dictionary, path);
+-
+         public static Signal ResolvePathHydration(string compactPath, bool signalFirst = true)
+         {
+             var op = Signal.Start("Resolve-PathHydration");
+diff --git a/Src/CSharp/Readme.md b/Src/CSharp/Readme.md
+index 5ec6e0b..2e296d2 100644
+--- a/Src/CSharp/Readme.md
++++ b/Src/CSharp/Readme.md
+@@ -1,5 +1,11 @@
+ # SovereignTrust.SignalGraph 3.0.0
+ 
++The optional `ISignalEntryLogger : ILogger` capability receives the originating
++Signal and retained SignalEntry once, after append/severity update. Capability
++errors cannot change the retained result. Existing ILogger consumers keep their
++ordinary forwarding behavior. Hosts must sanitize before exporting metadata; the
++capability does not certify messages, names, tags or graphs as secret-free.
++
+ SignalGraph carries execution results, structured entries and graph references in a .NET Standard 2.0 library. The public API follows the current PowerShell Signal/SignalEntry conventions. It has no PowerShell runtime dependency. Version 3 intentionally removes the old C# compatibility API.
+ 
+ ```shell
+@@ -15,8 +21,10 @@ signal.LogInformation("Imported", new[] { "Content" }); // returns the same Sign
+ if (signal.Failure()) throw new InvalidOperationException("Import failed");
+ 
+ var root = Signal.Start("root");
+-var write = Mutations.AddPathToDictionary(root, "*.#.item.@.Title", "Hello");
+-var read = Paths.ResolvePathFromDictionary(root, "*.#.item.@.Title");
++root.CreateGraph();
++SignalPath.Set(source: root, path: "*.#.item", value: ValueData.Dictionary("Title", "Hello")).EnsureSuccess(owner: signal);
++var read = SignalPath.Resolve(source: root, path: "*.#.item.@.Title", missingSeverity: "Critical");
++var title = read.GetValue(owner: signal);
+ var restored = Graph.FromJson(((Graph)root.Pointer).ToJson());
+ ```
+ 
+@@ -57,7 +65,7 @@ Signal.ToGraphJson and Graph.ToJson use a separate allowlisted graph envelope `f
+ 
+ ## Utilities and repairs
+ 
+-Paths use %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. Quote literal dotted/symbolic keys; doubled quotes escape the matching quote. Fallbacks split commas outside quotes/brackets and skip nulls while retaining zero/false/empty strings. Missing/null without a supplied default fails; an explicit null default succeeds. To avoid null/string ambiguity, caller-selected failure severity uses the four-argument `(root,path,signalLevel,signalTags)` overload; a third positional argument always means a default value. Terminal Signals retain identity. Filters always return lists; =/!= are ignore-case, ~= wildcard is case-sensitive and ~=i ignore-case. XML tails support XPath and the source mini-language with external resolution/DTDs prohibited.
++Use SignalPath for named, explicit path operations; see the dated breaking API section below. Terminal presence and diagnostic ownership are explicit.
+ 
+ Mutations create missing pointer Graphs, result ordered dictionaries and grid Signals. Raw grid values wrap in Signals; supplied Signals retain identity. Append shallow-merges dictionary/POCO properties. Supported dictionaries/lists/Signals/entries/Graphs roll back complete built-in writable state and property references on failure; immutable removals reject. Moves preserve identity, reject ancestors/aliases into descendants, and use destination indexes after source removal. POCO/custom-subclass transactional fields reject before writes; arbitrary ordinary POCO setter side effects cannot be reversed. Use dot indexes for mutation targets.
+ 
+@@ -80,3 +88,89 @@ pwsh -NoProfile -File Tests/tools/Test-NativePowerShell.ps1
+ PowerShell smoke loads the rebuilt assembly in a fresh process and calls canonical overloads directly, without PSLog wrappers. Package smoke restores 3.0.0 into an isolated cache. Actual PowerShell source fixtures are produced separately by Tests/tools/New-PowerShellFixture.ps1; entry owner references are nulled first to make the source DTO acyclic. Earlier numeric C# wire expectations are intentionally superseded.
+ 
+ Null Tags assignments normalize to empty lists for Signals and entries; Signal.Entries does likewise. Ordinary DTO Entries may be omitted or null to mean no entries. Any other present value must be an array of valid entry objects; malformed feedback is rejected rather than discarded.
++
++## Explicit paths — breaking candidate, 2026-12-09
++
++The local candidate is SovereignTrust.SignalGraph 3.0.1-signalpath.20261209.3. Rebuild consumers against the same candidate package/assembly; this is preparation, not publication or adoption. The old C# Paths class is removed without compatibility shims. SignalPath is the public path facade, with one optional-parameter signature per operation. Name arguments at every call.
++
++```csharp
++var owner = Signal.Start("Operation");
++var lookup = SignalPath.Resolve(source: next, path: "Config.PreventReclone",
++    defaultValue: PathDefault.Supplied(false), missingSeverity: null);
++var preventReclone = ValueData.Truth(lookup.GetValue(owner: owner));
++// GetValue merges original entry references without another logger event,
++// and throws PathOperationException after merge on Critical/error.
++var warning = SignalPath.Resolve(source: next, path: "Count",
++    defaultValue: PathDefault.Supplied(0), missingSeverity: "Warning",
++    signalTags: new[] { "Config" });
++var count = warning.GetValue(owner: owner);
++var informational = SignalPath.Resolve(source: next, path: "OptionalInfo", missingSeverity: "Information");
++var infoValue = informational.GetValue(owner: owner);
++var required = SignalPath.Resolve(source: next, path: "Plan", missingSeverity: "Critical");
++var plan = required.GetValue(owner: owner);
++var explicitNull = SignalPath.Resolve(source: next, path: "Optional",
++    defaultValue: PathDefault.Supplied(null));
++SignalPath.Set(source: next, path: "Identity", value: identity,
++    noReplace: true).EnsureSuccess(owner: owner);
++SignalPath.Set(source: next, path: "Count", value: count,
++    noReplace: false, createParents: true).EnsureSuccess(owner: owner);
++SignalPath.Remove(source: next, path: "Obsolete",
++    missingSeverity: null).EnsureSuccess(owner: owner);
++SignalPath.Append(source: next, path: "Config", value: overlay).EnsureSuccess(owner: owner);
++SignalPath.Move(source: next, sourcePath: "Old", destinationPath: "New").EnsureSuccess(owner: owner);
++```
++
++Resolve returns PathResolution with Status, Value and Signal. Status is Found, Missing, Defaulted, InvalidPath or AccessFailure. Omitted default returns Missing; PathDefault.Supplied(null) returns Defaulted on absence. A present terminal null, false, zero, empty string or empty collection is Found and stops ordered comma alternatives. Empty path selects source identity, including null. A null intermediate is Missing. Unmatched filters and XML selections are Missing; nonempty filters return lists. Literal keys require quotes, including literal brackets; doubled quotes escape quotes. Symbols retain %=Jacket, *=Pointer, @=Result, #=Grid, ~=Control, !=ReversePointer and $=Graph.Signal/Signal self. XML tails support slash XPath and dotted selection; DTD/external resolution remains prohibited.
++
++Quiet expected absence uses missingSeverity: null. Select "Information", "Warning" or "Critical" to surface absence; all candidates missing produces one entry/event, even with a supplied default. Earlier misses followed by Found produce none. Invalid severity rejects before access. The entire syntax is validated before traversal: defaults and earlier matches cannot mask malformed alternatives. Actual access/getter/XML failures terminate alternatives immediately with AccessFailure, null Value and one Critical diagnostic. Defaults never hide these errors. Signal.Result mirrors Value; Signal.HasResult, truthiness and Signal.Failure do not distinguish presence from null.
++
++Set upserts by default (noReplace omitted/false): Added or Replaced. noReplace: true inserts only and returns Conflict/Critical without overwrite when a terminal exists, including null/false/zero/empty. createParents creates absent dictionary/typed parents; it never overwrites a present null/scalar parent or grows a list. Initialize a null Signal.Pointer explicitly with CreateGraph before descending through it. Remove returns Removed or quiet UnchangedMissing, deletes present-null members and shifts mutable list indexes. Missing/null intermediate parents are missing removals. Facade mutation targets are single members/dot indexes: alternatives, filters, list name selection and XML tails reject before writing.
++
++PathMutation exposes Status, Changed and Signal. Append shallow-merges a supported existing nonnull object/dictionary; incoming properties win. Move preserves live identity, rejects ancestor/aliased-descendant moves, uses destination indexes after removal, and returns UnchangedSamePath for identical paths. Both reuse the existing mutation core/journal. Supported dictionaries/lists/Signal/SignalEntry/Graph hosts roll back on failure; failed rollback reports AccessFailure/Critical and Changed when writes remain. Ordinary POCO setters cannot promise rollback; visible residual changes are reported. Unsupported/custom hidden setter side effects remain outside transaction guarantees. Merge/return each operation Signal and stop on Conflict/InvalidPath/AccessFailure or residual failure before dependent work.
++
++GetValue(owner: owner) and EnsureSuccess(owner: owner) merge diagnostics once and throw on Critical/errors. Information/Warning absence can return a value when its owner receives the diagnostics. Existing object/void callbacks without an owner explicitly use GetValueOrThrow()/EnsureSuccessOrThrow(); these throw whenever diagnostics would otherwise be lost, including Information/Warning. Quiet optional absence remains usable. PathOperationException carries the exact operation Signal/status/original exception. At an owning catch, call PathOperationException.TryMerge(error: error, owner: owner) and follow the failure return path without generic re-logging; rethrow intact when no owner exists. Ordinary unrelated exceptions retain their usual handling. Do not add a hidden owner or discard diagnostic Signals.
++
++Replacement helpers: PathMembers.TryGet(source: host, key: "a.b", value: out value) and PathMembers.Set(source: host, key: "a.b", value: value) access an exact member, without parsing paths. ValueData.NewDictionary() creates a case-insensitive ordered dictionary; scalar ValueData.Text replaces the removed path-reading ValueData.String helper after an explicit Resolve. PathSyntax.Split/Quote/Symbol/ParseFilterSegment expose grammar services, and HydrationPath.Expand(compactPath: "A.B", signalFirst: true) retains compact expansion. Existing Mutations.AddPathToDictionary/RemovePathFromDictionary/MovePathInDictionary retain their signatures and legacy policies (including null-parent creation, list-at-count growth and AddStyle.Append); the stricter facade Set policy does not replace them. Adapt former Paths.Write delegates with an explicit named SignalPath.Set lambda and EnsureSuccess(owner: ...) or EnsureSuccessOrThrow().
++
++### Visited missing filter arrays
++
++PathResolution.MissingFilterArrays is a nonnull immutable ordered list of MissingFilterArrayContext strings: CandidatePath, the original parsed Segment, and decoded ArrayKey. It records only an actually visited filter whose array member is absent. Ordinary missing members, present-null/empty/unmatched arrays, numeric indices, quoted literal keys and unvisited segments produce no occurrence. Earlier occurrences survive a later Found or AccessFailure; repeated candidate occurrences remain separate. The context itself emits no entry/event and does not change Resolve status/default/accessor policy. First Found, including null, still stops later candidates. The complete expression is parsed before traversal and each context comes from the same array-member read.
++
++A domain that requires filter arrays can consume this context without splitting paths or resolving prefixes again:
++
++```csharp
++var lookup = SignalPath.Resolve(source: next, path: "Rows[Id='x'].Flag,'Flag'",
++    defaultValue: PathDefault.Supplied(false), missingSeverity: null);
++owner.MergeSignal(lookup.Signal);
++foreach (var missing in lookup.MissingFilterArrays)
++    owner.LogCritical("Iteration filter array key was not found: " + missing.ArrayKey);
++// Consume contexts before the existing status/error return, including AccessFailure.
++if (lookup.Status == PathResolutionStatus.InvalidPath ||
++    lookup.Status == PathResolutionStatus.AccessFailure) return owner;
++owner.Result = lookup.Value; // A later Found value can coexist with domain Critical.
++```
++
++For {Flag:true} with Rows absent, the example returns Found/true plus the earlier Rows context. Missing,'Flag' returns Found/true without context. Domain Critical is the explicit owning operation's decision; Resolve keeps its quiet missing policy. Resolve Found/null never applies PathDefault; a domain preserving null-as-default behavior applies its fallback to that returned value explicitly, without trying later alternatives. Existing callers may ignore this additive context.
++
++### Literal bracket keys — required configuration migration (2026-12-09)
++
++The established old raw lookup could read an unquoted literal Rows[1] or Rows[-1] when Rows was absent. That behavior is intentionally retired by the explicit quoted-literal migration; the proposed fallback-engine restoration is superseded. Current .3 grammar and binaries are unchanged. Literal bracket keys must be quoted, preserving exact reference identity and terminal null even when a same-prefix array coexists.
++
++| Intent / source | Old raw unquoted behavior | Current .3 form and result |
++|---|---|---|
++| Literal Rows[1], Rows absent | Exact literal value/reference | 'Rows[1]' is Found with the same reference; unquoted Rows[1] is Missing |
++| Literal Rows[-1]=null, Rows absent | Present literal null | 'Rows[-1]' is Found/null; unquoted Rows[-1] is InvalidPath |
++| Literal positive/negative keys plus a Rows array | Array branch suppressed the unquoted literal fallback | Quoted keys still select their exact literal values/null |
++| Actual Rows array element zero | Array element | Rows[0] remains the array path; out-of-range Rows[1] is Missing, and Rows[-1] is InvalidPath |
++
++Migrate literal Session configuration %.@.Rows[1] to %.@.'Rows[1]' and %.@.Rows[-1] to %.@.'Rows[-1]'. Keep actual %.@.Rows[0] unchanged. Use named calls and the existing owning Signal:
++
++```csharp
++var literal = SignalPath.Resolve(source: session, path: "%.@.'Rows[1]'", missingSeverity: "Critical");
++var saved = literal.GetValue(owner: owner);
++var literalNull = SignalPath.Resolve(source: session, path: "%.@.'Rows[-1]'", missingSeverity: "Critical");
++var value = literalNull.GetValue(owner: owner); // Found/null preserves presence and does not apply a default.
++var attachment = SignalPath.Resolve(source: form, path: "'files[0]'", missingSeverity: "Critical").GetValue(owner: owner);
++```
++
++For the known Discord Form key files[0], PathMembers.TryGet(source: form, key: "files[0]", value: out value) is an exact-member alternative; check its bool result explicitly. These are required configured-path migrations for owners who intend literal names, not automatic changes to unknown external configuration. No hidden fallback or JSON reparse is supplied. See the [old/new outcome and support contract](../../MIGRATION_3.0.md#quoted-numeric-bracket-literals--required-configuration-migration-2026-12-09). Existing defaults, Found-null, filter contexts and mutation policies remain intact; no producer signed/overflow grammar choice, .4 candidate or package rebuild is part of this documentation amendment.
+diff --git a/Src/CSharp/Signal.State.cs b/Src/CSharp/Signal.State.cs
+index d96bbf6..d442210 100644
+--- a/Src/CSharp/Signal.State.cs
++++ b/Src/CSharp/Signal.State.cs
+@@ -31,7 +31,7 @@ namespace SignalGraph
+         }
+ 
+         [DataMember]
+-        public object Meta { get; set; } = Paths.NewDictionary();
++        public object Meta { get; set; } = ValueData.NewDictionary();
+ 
+         [DataMember]
+         public object Result
+@@ -69,12 +69,12 @@ namespace SignalGraph
+ 
+         public object AddProperty(string key, object value)
+         {
+-            Paths.WriteMember(Meta, key, value);
++            PathMembers.Set(source: Meta, key: key, value: value);
+             return value;
+         }
+ 
+         public object GetProperty(string key) =>
+-            Paths.TryMember(Meta, key, out var value) ? value : null;
++            PathMembers.TryGet(source: Meta, key: key, value: out var value) ? value : null;
+ 
+         public string MetaContent => JsonConvert.SerializeObject(Meta);
+         public string EmojiTag => "⭐" + Emoji.For(Level) + Emoji.Adornment(this);
+diff --git a/Src/CSharp/Signal.cs b/Src/CSharp/Signal.cs
+index 673a852..a596e08 100644
+--- a/Src/CSharp/Signal.cs
++++ b/Src/CSharp/Signal.cs
+@@ -5,6 +5,12 @@ using Microsoft.Extensions.Logging;
+ 
+ namespace SignalGraph
+ {
++    // Optional structured emission preserves origin without changing retained entry ownership.
++    public interface ISignalEntryLogger : ILogger
++    {
++        void LogEntry(Signal signal, SignalEntry entry);
++    }
++
+     public static class Severity
+     {
+         public static string Validate(string level)
+@@ -82,7 +88,11 @@ namespace SignalGraph
+             var entry = new SignalEntry(this, level, message, tags, exception, null);
+             Entries.Add(entry);
+             UpdateLevel(level, tags);
+-            if (Logger != null && !ReferenceEquals(Logger, this))
++            if (Logger is ISignalEntryLogger structured)
++            {
++                try { structured.LogEntry(this, entry); } catch { }
++            }
++            else if (Logger != null && !ReferenceEquals(Logger, this))
+                 Logger.Log(
+                     level == "Critical" ? LogLevel.Critical
+                         : level == "Warning" ? LogLevel.Warning
+diff --git a/Src/CSharp/SignalEntry.cs b/Src/CSharp/SignalEntry.cs
+index e7144f7..280da93 100644
+--- a/Src/CSharp/SignalEntry.cs
++++ b/Src/CSharp/SignalEntry.cs
+@@ -20,7 +20,7 @@ namespace SignalGraph
+             get => tags;
+             set => tags = value ?? new List<string>();
+         }
+-        public object Meta { get; set; } = Paths.NewDictionary();
++        public object Meta { get; set; } = ValueData.NewDictionary();
+ 
+         [JsonIgnore]
+         public Signal Signal { get; set; }
+@@ -85,7 +85,7 @@ namespace SignalGraph
+ 
+         public object AddProperty(string key, object value)
+         {
+-            Paths.WriteMember(Meta, key, value);
++            PathMembers.Set(source: Meta, key: key, value: value);
+             return value;
+         }
+ 
+diff --git a/Src/CSharp/SignalGraph.csproj b/Src/CSharp/SignalGraph.csproj
+index 0b260d7..081e4e1 100644
+--- a/Src/CSharp/SignalGraph.csproj
++++ b/Src/CSharp/SignalGraph.csproj
+@@ -8,7 +8,7 @@
+ 		<Authors>Silicon Dream Artists</Authors>
+ 		<Company>BDDB LLC</Company>
+ 		<Copyright>Copyright (c) Silicon Dream Artists. Current copyright holder: BDDB LLC.</Copyright>
+-		<Version>3.0.1-nativevalues.1</Version>
++		<Version>3.0.1-signalpath.20261209.3</Version>
+ 		<AssemblyVersion>3.0.0.0</AssemblyVersion>
+ 		<FileVersion>3.0.1.0</FileVersion>
+ 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+diff --git a/Src/CSharp/SignalJson.cs b/Src/CSharp/SignalJson.cs
+index 4fc21af..0d311cc 100644
+--- a/Src/CSharp/SignalJson.cs
++++ b/Src/CSharp/SignalJson.cs
+@@ -109,7 +109,7 @@ namespace SignalGraph
+             object metadata = e.Meta;
+             if (e.Exception != null)
+             {
+-                var diagnostics = Paths.NewDictionary();
++                var diagnostics = ValueData.NewDictionary();
+                 if (e.Meta is IDictionary dictionary)
+                     foreach (DictionaryEntry pair in dictionary)
+                         diagnostics[pair.Key] = pair.Value;
+@@ -170,7 +170,7 @@ namespace SignalGraph
+                         && obj["value"] is JObject escaped
+                     )
+                         obj = escaped;
+-                    var dictionary = Paths.NewDictionary();
++                    var dictionary = ValueData.NewDictionary();
+                     foreach (var p in obj.Properties())
+                         dictionary[p.Name] = payload(p.Value, depth + 1);
+                     return dictionary;
+@@ -190,7 +190,7 @@ namespace SignalGraph
+                     if (obj["ModifiedDate"] != null)
+                         s.ModifiedDate = Date(obj["ModifiedDate"]);
+                     s.Tags = obj["Tags"]?.ToObject<List<string>>() ?? new List<string>();
+-                    s.Meta = payload(obj["Meta"], depth + 1) ?? Paths.NewDictionary();
++                    s.Meta = payload(obj["Meta"], depth + 1) ?? ValueData.NewDictionary();
+                     s.Result = payload(obj["Result"], depth + 1);
+                     s.Jacket = payload(obj["Jacket"], depth + 1);
+                     s.Pointer = payload(obj["Pointer"], depth + 1);
+@@ -255,7 +255,7 @@ namespace SignalGraph
+                 Level = ReadLevel(obj["Level"]),
+                 Message = (string)obj["Message"],
+                 Tags = obj["Tags"]?.ToObject<List<string>>() ?? new List<string>(),
+-                Meta = payload(obj["Meta"]) ?? Paths.NewDictionary(),
++                Meta = payload(obj["Meta"]) ?? ValueData.NewDictionary(),
+                 CreatedBy = (string)obj["CreatedBy"],
+                 LastModifiedBy = (string)obj["LastModifiedBy"],
+                 IsReadOnly = (bool?)obj["IsReadOnly"] ?? false,
+diff --git a/Src/CSharp/ValueData.cs b/Src/CSharp/ValueData.cs
+index 8c2085b..00057a7 100644
+--- a/Src/CSharp/ValueData.cs
++++ b/Src/CSharp/ValueData.cs
+@@ -11,8 +11,8 @@ namespace SignalGraph
+ {
+ public static class ValueData
+ {
++    public static System.Collections.Specialized.OrderedDictionary NewDictionary() => new System.Collections.Specialized.OrderedDictionary(StringComparer.OrdinalIgnoreCase);
+     public static string Text(object value) => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "";
+-    public static string String(object root, string path, string fallback = "") => Text(Paths.Read(root, path, fallback) ?? fallback);
+     public static object[] Items(object value)
+     {
+         return value is IEnumerable e && !(value is string) && !(value is IDictionary) ? e.Cast<object>().ToArray() : value == null ? Array.Empty<object>() : new[]
+@@ -36,7 +36,7 @@ public static class ValueData
+             return node.OuterXml;
+         if (value is IDictionary)
+         {
+-            var d = Paths.NewDictionary();
++            var d = ValueData.NewDictionary();
+             foreach (var p in Members(value))
+                 d[p.Key] = JsonValue(p.Value);
+             return d;
+@@ -56,7 +56,7 @@ public static class ValueData
+     }
+     static object Object(JObject obj)
+     {
+-        var d = Paths.NewDictionary();
++        var d = ValueData.NewDictionary();
+         foreach (var p in obj.Properties())
+             d[p.Name] = FromToken(p.Value);
+         return d;
+@@ -91,7 +91,7 @@ public static class ValueData
+ 
+     public static object Dictionary(params object[] pairs)
+     {
+-        var d = Paths.NewDictionary();
++        var d = ValueData.NewDictionary();
+         for (int i = 0; i < pairs.Length; i += 2)
+             d[Text(pairs[i])] = pairs[i + 1];
+         return d;
+diff --git a/Tests/SignalGraph.Tests/CanonicalTests.cs b/Tests/SignalGraph.Tests/CanonicalTests.cs
+index 3a27e08..e40eec9 100644
+--- a/Tests/SignalGraph.Tests/CanonicalTests.cs
++++ b/Tests/SignalGraph.Tests/CanonicalTests.cs
+@@ -45,7 +45,7 @@ public class CanonicalTests
+     public void InvalidEntrySeverityRollsBackEarlierAppendWrites()
+     {
+         var owner = Signal.Start("owner").LogInformation("original");
+-        var incoming = Paths.NewDictionary();
++        var incoming = ValueData.NewDictionary();
+         incoming["Message"] = "changed";
+         incoming["Level"] = "Retry";
+         Assert.True(
+@@ -211,14 +211,11 @@ public class CanonicalTests
+         Assert.ThrowsAny<JsonException>(() =>
+             Signal.FromJson(new JObject { ["Level"] = invalid }.ToString())
+         );
+-        Assert.Throws<ArgumentException>(() =>
+-            Paths.ResolvePathFromDictionary(
+-                new object(),
+-                "missing",
+-                signalLevel: invalid!,
+-                signalTags: null
+-            )
+-        );
++        if (invalid != null)
++            Assert.Throws<ArgumentException>(() =>
++                SignalPath.Resolve(source: new object(), path: "missing", missingSeverity: invalid, signalTags: null));
++        else
++            Assert.Empty(SignalPath.Resolve(source: new object(), path: "missing", missingSeverity: null).Signal.Entries);
+     }
+ 
+     [Fact]
+@@ -288,10 +285,10 @@ public class CanonicalTests
+         Assert.Equal("source-dto", signal.Name);
+         Assert.Equal("Information", signal.Level);
+         Assert.Contains("Source", signal.Tags);
+-        Assert.Equal(0L, Paths.ResolvePathFromDictionary(signal, "@.Zero").Result);
+-        Assert.Equal(false, Paths.ResolvePathFromDictionary(signal, "@.False").Result);
+-        Assert.Equal("", Paths.ResolvePathFromDictionary(signal, "@.Empty").Result);
+-        Assert.Equal("source", Paths.ResolvePathFromDictionary(signal, "@.Child.Value").Result);
++        Assert.Equal(0L, SignalPath.Resolve(source: signal, path: "@.Zero", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(false, SignalPath.Resolve(source: signal, path: "@.False", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal("", SignalPath.Resolve(source: signal, path: "@.Empty", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal("source", SignalPath.Resolve(source: signal, path: "@.Child.Value", missingSeverity: "Critical").Signal.Result);
+         Assert.Single(signal.Entries);
+         Assert.Equal((string)source["Entries"]![0]!["Message"]!, signal.Entries[0].Message);
+         var wire = JObject.Parse(signal.ToJson());
+@@ -310,7 +307,7 @@ public class CanonicalTests
+         signal.Jacket = Signal.Start("jacket");
+         signal.Control = new[] { "control" };
+         signal.Pointer = "pointer";
+-        var payload = Paths.NewDictionary();
++        var payload = ValueData.NewDictionary();
+         payload["Name"] = "payload";
+         payload["Level"] = "Critical";
+         payload["Entries"] = new object[0];
+diff --git a/Tests/SignalGraph.Tests/ContractTests.cs b/Tests/SignalGraph.Tests/ContractTests.cs
+index ef476ec..e098669 100644
+--- a/Tests/SignalGraph.Tests/ContractTests.cs
++++ b/Tests/SignalGraph.Tests/ContractTests.cs
+@@ -21,7 +21,7 @@ public class ContractTests
+ 
+     static OrderedDictionary D(params object?[] pairs)
+     {
+-        var d = Paths.NewDictionary();
++        var d = ValueData.NewDictionary();
+         for (int i = 0; i < pairs.Length; i += 2)
+             d[(string)pairs[i]!] = pairs[i + 1];
+         return d;
+@@ -259,20 +259,15 @@ public class ContractTests
+             "Signal",
+             7
+         );
+-        Assert.Equal(9, Paths.ResolvePathFromDictionary(d, "'a.b,c^d'.'@'").Result);
+-        Assert.Equal(7, Paths.ResolvePathFromDictionary(d, "$").Result);
+-        Assert.Equal(0, Paths.ResolvePathFromDictionary(d, "null,missing,zero").Result);
+-        Assert.Equal(false, Paths.ResolvePathFromDictionary(d, "false").Result);
+-        Assert.Equal("", Paths.ResolvePathFromDictionary(d, "empty").Result);
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "null").Failure());
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "missing").Failure());
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "missing", (object)null!).Success());
+-        var warning = Paths.ResolvePathFromDictionary(
+-            d,
+-            "missing",
+-            signalLevel: "Warning",
+-            signalTags: new[] { "test" }
+-        );
++        Assert.Equal(9, SignalPath.Resolve(source: d, path: "'a.b,c^d'.'@'", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(7, SignalPath.Resolve(source: d, path: "$", missingSeverity: "Critical").Signal.Result);
++        Assert.Null(SignalPath.Resolve(source: d, path: "null,missing,zero", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(false, SignalPath.Resolve(source: d, path: "false", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal("", SignalPath.Resolve(source: d, path: "empty", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: d, path: "null", missingSeverity: "Critical").Status);
++        Assert.True(SignalPath.Resolve(source: d, path: "missing", missingSeverity: "Critical").Signal.Failure());
++        Assert.Equal(PathResolutionStatus.Defaulted, SignalPath.Resolve(source: d, path: "missing", defaultValue: PathDefault.Supplied((object)null!)).Status);
++        var warning = SignalPath.Resolve(source: d, path: "missing", missingSeverity: "Warning", signalTags: new[] { "test" }).Signal;
+         Assert.Equal("Warning", warning.Level);
+         Assert.True(warning.Entries[0].ContainsTag("test"));
+         var s = S(d);
+@@ -281,22 +276,22 @@ public class ContractTests
+         s.ReversePointer = d;
+         var g = s.CreateGraph();
+         g.RegisterSignal("x", S(5));
+-        Assert.Same(s, Paths.ResolvePathFromDictionary(s, "$").Result);
+-        Assert.Same(g.Signal, Paths.ResolvePathFromDictionary(g, "$").Result);
+-        Assert.Same(d, Paths.ResolvePathFromDictionary(s, "%").Result);
+-        Assert.Same(d, Paths.ResolvePathFromDictionary(s, "~").Result);
+-        Assert.Same(d, Paths.ResolvePathFromDictionary(s, "!").Result);
+-        Assert.Equal(5, Paths.ResolvePathFromDictionary(s, "*.#.x.@").Result);
+-        Assert.IsType<Signal>(Paths.ResolvePathFromDictionary(s, "*.#.x").Result);
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "'bad").Failure());
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "a..b").Failure());
+-        Assert.True(Paths.ResolvePathFromDictionary(d, ":").Failure());
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "x[bad]").Failure());
+-        Assert.Equal(0, Paths.ResolveInnerPathFromDictionary(d, "zero").Result);
+-        Assert.Null(Paths.ResolveInnerPathFromDictionary(d, "missing", null).Result);
+-        Assert.Equal(0, Paths.GetResolvedValueFromPathSignal(d, "zero").Result);
+-        Assert.Equal("$.*.#.A.*.#.B.@.$.*.#.C", Paths.ResolvePathHydration("A.B.C").Result);
+-        Assert.Equal("A.@.$.*.#.B", Paths.ResolvePathHydration("A.B", false).Result);
++        Assert.Same(s, SignalPath.Resolve(source: s, path: "$", missingSeverity: "Critical").Signal.Result);
++        Assert.Same(g.Signal, SignalPath.Resolve(source: g, path: "$", missingSeverity: "Critical").Signal.Result);
++        Assert.Same(d, SignalPath.Resolve(source: s, path: "%", missingSeverity: "Critical").Signal.Result);
++        Assert.Same(d, SignalPath.Resolve(source: s, path: "~", missingSeverity: "Critical").Signal.Result);
++        Assert.Same(d, SignalPath.Resolve(source: s, path: "!", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(5, SignalPath.Resolve(source: s, path: "*.#.x.@", missingSeverity: "Critical").Signal.Result);
++        Assert.IsType<Signal>(SignalPath.Resolve(source: s, path: "*.#.x", missingSeverity: "Critical").Signal.Result);
++        Assert.True(SignalPath.Resolve(source: d, path: "'bad", missingSeverity: "Critical").Signal.Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "a..b", missingSeverity: "Critical").Signal.Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: ":", missingSeverity: "Critical").Signal.Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "x[bad]", missingSeverity: "Critical").Signal.Failure());
++        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: "Critical").Signal.Result);
++        Assert.Null(SignalPath.Resolve(source: d, path: "missing", defaultValue: PathDefault.Supplied(null), missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal("$.*.#.A.*.#.B.@.$.*.#.C", HydrationPath.Expand(compactPath: "A.B.C").Result);
++        Assert.Equal("A.@.$.*.#.B", HydrationPath.Expand(compactPath: "A.B", signalFirst: false).Result);
+     }
+ 
+     [Fact]
+@@ -309,48 +304,41 @@ public class ContractTests
+             new Row { Name = "ALPINE", Value = 3 },
+         };
+         var d = D("rows", list);
+-        Assert.Equal(1, Paths.ResolvePathFromDictionary(d, "rows.0.Value").Result);
+-        Assert.Equal(2, Paths.ResolvePathFromDictionary(d, "rows[1].Value").Result);
+-        Assert.Equal(2, Paths.ResolvePathFromDictionary(d, "rows.Beta.Value").Result);
+-        Assert.Equal(2, Paths.ResolvePathFromDictionary(d, "rows.Name=beta.Value").Result);
++        Assert.Equal(1, SignalPath.Resolve(source: d, path: "rows.0.Value", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows[1].Value", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Beta.Value", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Name=beta.Value", missingSeverity: "Critical").Signal.Result);
+         Assert.Single(
+             Assert.IsType<List<object>>(
+-                Paths.ResolvePathFromDictionary(d, "rows[Name='alpha'][Value!='2']").Result
++                SignalPath.Resolve(source: d, path: "rows[Name='alpha'][Value!='2']", missingSeverity: "Critical").Signal.Result
+             )
+         );
+         Assert.Equal(
+             2,
+             Assert
+                 .IsType<List<object>>(
+-                    Paths.ResolvePathFromDictionary(d, "rows[Name~=i'al*']").Result
++                    SignalPath.Resolve(source: d, path: "rows[Name~=i'al*']", missingSeverity: "Critical").Signal.Result
+                 )
+                 .Count
+         );
+-        Assert.Empty(
+-            Assert.IsType<List<object>>(
+-                Paths.ResolvePathFromDictionary(d, "rows[Name~='al*']").Result
+-            )
+-        );
+-        var parsed = Paths.InvokeParseFilterSegment("rows[Name~=i'al*']");
++        Assert.Equal(PathResolutionStatus.Missing,
++            SignalPath.Resolve(source: d, path: "rows[Name~='al*']", missingSeverity: "Critical").Status);
++        var parsed = PathSyntax.ParseFilterSegment("rows[Name~=i'al*']");
+         Assert.True(parsed.IsFilter);
+         Assert.Equal("~=i", parsed.Filters[0].Op);
+-        Assert.False(Paths.InvokeParseFilterSegment("rows").IsFilter);
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "rows.-1").Failure());
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "rows[99]").Failure());
++        Assert.False(PathSyntax.ParseFilterSegment("rows").IsFilter);
++        Assert.True(SignalPath.Resolve(source: d, path: "rows.-1", missingSeverity: "Critical").Signal.Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "rows[99]", missingSeverity: "Critical").Signal.Failure());
+         var xml = D("xml", "<r><v>a</v><v>b</v></r>");
+         Assert.Equal(
+             new object[] { "a", "b" },
+-            Assert.IsType<List<object>>(Paths.ResolvePathFromDictionary(xml, "xml^/r/v").Result)
++            Assert.IsType<List<object>>(SignalPath.Resolve(source: xml, path: "xml^/r/v", missingSeverity: "Critical").Signal.Result)
+         );
+-        Assert.Equal("a", Paths.ResolvePathFromDictionary(xml, "xml^/r/v[1]").Result);
+-        Assert.True(Paths.ResolvePathFromDictionary(xml, "xml^/r/missing").Failure());
+-        Assert.Null(Paths.ResolvePathFromDictionary(xml, "xml^/r/missing", null).Result);
++        Assert.Equal("a", SignalPath.Resolve(source: xml, path: "xml^/r/v[1]", missingSeverity: "Critical").Signal.Result);
++        Assert.True(SignalPath.Resolve(source: xml, path: "xml^/r/missing", missingSeverity: "Critical").Signal.Failure());
++        Assert.Null(SignalPath.Resolve(source: xml, path: "xml^/r/missing", defaultValue: PathDefault.Supplied(null), missingSeverity: "Critical").Signal.Result);
+         Assert.True(
+-            Paths
+-                .ResolvePathFromDictionary(
+-                    D("xml", "<!DOCTYPE r SYSTEM 'file:///bad'><r/>"),
+-                    "xml^/r"
+-                )
++            SignalPath.Resolve(source: D("xml", "<!DOCTYPE r SYSTEM 'file:///bad'><r/>"), path: "xml^/r", missingSeverity: "Critical").Signal
+                 .Failure()
+         );
+     }
+@@ -360,11 +348,11 @@ public class ContractTests
+     {
+         var d = D();
+         Assert.True(Mutations.AddPathToDictionary(d, "a.b", 3).Success());
+-        Assert.Equal(3, Paths.ResolvePathFromDictionary(d, "a.b").Result);
++        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: "Critical").Signal.Result);
+         Assert.True(Mutations.AddPathToDictionary(d, "a", D("c", 4), "Append").Success());
+-        Assert.Equal(4, Paths.ResolvePathFromDictionary(d, "a.c").Result);
++        Assert.Equal(4, SignalPath.Resolve(source: d, path: "a.c", missingSeverity: "Critical").Signal.Result);
+         Assert.True(Mutations.AddPathToDictionary(d, "a.b", D("x", 1), "Append").Failure());
+-        Assert.Equal(3, Paths.ResolvePathFromDictionary(d, "a.b").Result);
++        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: "Critical").Signal.Result);
+         Assert.True(Mutations.AddPathToDictionary(d, "rollback.a.[bad]", 1).Failure());
+         Assert.False(d.Contains("rollback"));
+         var original = D("value", 1);
+@@ -384,7 +372,7 @@ public class ContractTests
+         Assert.True(Mutations.MovePathInDictionary(d, "list.0", "list.2").Success());
+         Assert.Equal(new[] { "b", "c", "a" }, (List<object>)d["list"]!);
+         Assert.True(Mutations.RemovePathFromDictionary(d, "a.b").Success());
+-        Assert.True(Paths.ResolvePathFromDictionary(d, "a.b").Failure());
++        Assert.True(SignalPath.Resolve(source: d, path: "a.b", missingSeverity: "Critical").Signal.Failure());
+         Assert.True(Mutations.RemovePathFromDictionary(d, "missing").Success());
+         var s = S();
+         var node = S(1);
+@@ -393,7 +381,7 @@ public class ContractTests
+         Assert.True(Mutations.AddPathToDictionary(s, "*.#.raw", 4).Success());
+         Assert.Equal(4, ((Graph)s.Pointer).Grid["raw"].Result);
+         Assert.True(Mutations.AddPathToDictionary(s, "*.#.auto.@.x", 7).Success());
+-        Assert.Equal(7, Paths.ResolvePathFromDictionary(s, "*.#.auto.@.x").Result);
++        Assert.Equal(7, SignalPath.Resolve(source: s, path: "*.#.auto.@.x", missingSeverity: "Critical").Signal.Result);
+         Assert.True(Mutations.RemovePathFromDictionary(s, "*.#.raw").Success());
+         var row = new Row();
+         Assert.True(Mutations.AddPathToDictionary(row, "Value", 8).Success());
+diff --git a/Tests/SignalGraph.Tests/EdgeTests.cs b/Tests/SignalGraph.Tests/EdgeTests.cs
+index 7899a92..c69503f 100644
+--- a/Tests/SignalGraph.Tests/EdgeTests.cs
++++ b/Tests/SignalGraph.Tests/EdgeTests.cs
+@@ -64,7 +64,7 @@ public class EdgeTests
+ 
+     static OrderedDictionary D(params object?[] pairs)
+     {
+-        var d = Paths.NewDictionary();
++        var d = ValueData.NewDictionary();
+         for (int i = 0; i < pairs.Length; i += 2)
+             d[(string)pairs[i]!] = pairs[i + 1];
+         return d;
+@@ -178,12 +178,12 @@ public class EdgeTests
+     {
+         var d = D();
+         Assert.True(Mutations.AddPathToDictionary(d, "'a.b,c'.'@'", 8).Success());
+-        Assert.Equal(8, Paths.ResolvePathFromDictionary(d, "'a.b,c'.'@'").Result);
++        Assert.Equal(8, SignalPath.Resolve(source: d, path: "'a.b,c'.'@'", missingSeverity: "Critical").Signal.Result);
+         var s = S();
+         foreach (var slot in new[] { "%", "!", "~" })
+         {
+             Assert.True(Mutations.AddPathToDictionary(s, slot, d).Success());
+-            Assert.Same(d, Paths.ResolvePathFromDictionary(s, slot).Result);
++            Assert.Same(d, SignalPath.Resolve(source: s, path: slot, missingSeverity: "Critical").Signal.Result);
+         }
+         var readOnly = new System.Collections.ObjectModel.ReadOnlyDictionary<string, object>(
+             new Dictionary<string, object> { ["x"] = 1 }
+@@ -214,17 +214,17 @@ public class EdgeTests
+     {
+         var d = D();
+         Assert.True(Mutations.AddPathToDictionary(d, path, 1).Success());
+-        Assert.Equal(1, Paths.ResolvePathFromDictionary(d, path).Result);
++        Assert.Equal(1, SignalPath.Resolve(source: d, path: path, missingSeverity: "Critical").Signal.Result);
+     }
+ 
+     [Fact]
+     public void XmlMiniLanguageAndAttributes()
+     {
+         var d = D("xml", "<r><v Name='trace'><x>1</x></v><v Name='other'><x>2</x></v></r>");
+-        var value = Paths.ResolvePathFromDictionary(d, "xml^r.v[Name=trace].x");
++        var value = SignalPath.Resolve(source: d, path: "xml^r.v[Name=trace].x", missingSeverity: "Critical").Signal;
+         Assert.True(value.Success());
+         Assert.Equal("1", value.Result);
+-        var node = Paths.ResolvePathFromDictionary(d, "xml^/r/v[1]");
++        var node = SignalPath.Resolve(source: d, path: "xml^/r/v[1]", missingSeverity: "Critical").Signal;
+         Assert.Equal("trace", ((IDictionary)node.Result)["@Name"]);
+     }
+ 
+@@ -277,7 +277,7 @@ public class EdgeTests
+                 JToken.DeepEquals(
+                     item["result"],
+                     JToken.FromObject(
+-                        Paths.ResolvePathFromDictionary(signal, (string)item["path"]!).Result
++                        SignalPath.Resolve(source: signal, path: (string)item["path"]!, missingSeverity: "Critical").Signal.Result
+                     )
+                 )
+             );
+diff --git a/Tests/SignalGraph.Tests/FollowupReviewTests.cs b/Tests/SignalGraph.Tests/FollowupReviewTests.cs
+index 2e9a3bc..4cf76c7 100644
+--- a/Tests/SignalGraph.Tests/FollowupReviewTests.cs
++++ b/Tests/SignalGraph.Tests/FollowupReviewTests.cs
+@@ -26,7 +26,7 @@ public class FollowupReviewTests
+         owner.LogCritical("preserve", null, new Exception("preserve"));
+         var entry = owner.Entries.Last();
+         entry.IsReadOnly = true;
+-        var root = Paths.NewDictionary();
++        var root = ValueData.NewDictionary();
+         root["entry"] = entry;
+         root["list"] = new List<object>();
+         var property = typeof(SignalEntry).GetProperty(member)!;
+@@ -53,7 +53,7 @@ public class FollowupReviewTests
+     public void FailedMoveRestoresGraphPropertyReferences(string member)
+     {
+         var graph = new Graph { ReversePointer = Signal.Start("parent") };
+-        var root = Paths.NewDictionary();
++        var root = ValueData.NewDictionary();
+         root["graph"] = graph;
+         root["list"] = new List<object>();
+         var property = typeof(Graph).GetProperty(member)!;
+@@ -75,7 +75,7 @@ public class FollowupReviewTests
+     public void BuiltInMemberMovesRemainCaseInsensitive()
+     {
+         var signal = Signal.Start("original");
+-        signal.Control = Paths.NewDictionary();
++        signal.Control = ValueData.NewDictionary();
+         Assert.True(Mutations.MovePathInDictionary(signal, "name", "~.renamed").Success());
+         Assert.Null(signal.Name);
+         Assert.Equal("original", ((IDictionary)signal.Control)["renamed"]);
+@@ -144,10 +144,10 @@ public class FollowupReviewTests
+         var originalDate = entry.CreatedDate;
+         var originalException = new Exception("preserve");
+         entry.Exception = originalException;
+-        var incoming = Paths.NewDictionary();
++        var incoming = ValueData.NewDictionary();
+         incoming["Message"] = "changed";
+         incoming["Tags"] = new List<string> { "changed" };
+-        incoming["Meta"] = Paths.NewDictionary();
++        incoming["Meta"] = ValueData.NewDictionary();
+         incoming["Signal"] = Signal.Start("other");
+         incoming["CreatedDate"] = DateTime.UtcNow.AddDays(1);
+         incoming["Exception"] = new Exception("changed");
+diff --git a/Tests/SignalGraph.Tests/NativeValueDataTests.cs b/Tests/SignalGraph.Tests/NativeValueDataTests.cs
+index 0f18955..47e6c87 100644
+--- a/Tests/SignalGraph.Tests/NativeValueDataTests.cs
++++ b/Tests/SignalGraph.Tests/NativeValueDataTests.cs
+@@ -59,6 +59,6 @@ public class NativeValueDataTests
+         var prior = CultureInfo.CurrentCulture;
+         try { CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR"); Assert.Equal("1.5", ValueData.Text(1.5m)); }
+         finally { CultureInfo.CurrentCulture = prior; }
+-        Assert.Equal("fallback", ValueData.String(ValueData.Dictionary("Null", null!), "Null", "fallback"));
++        Assert.Equal("fallback", ValueData.Text(SignalPath.Resolve(source: ValueData.Dictionary("Null", null!), path: "Null").GetValueOrThrow() ?? "fallback"));
+     }
+ }
+diff --git a/Tests/SignalGraph.Tests/NativeValuePathTests.cs b/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+index be805ae..d32a233 100644
+--- a/Tests/SignalGraph.Tests/NativeValuePathTests.cs
++++ b/Tests/SignalGraph.Tests/NativeValuePathTests.cs
+@@ -1,171 +1,436 @@
+ using System.Collections;
+ using System.Collections.Specialized;
+ using System.Globalization;
++using Microsoft.Extensions.Logging;
+ using SignalGraph;
+ 
+ namespace SignalGraph.Tests;
+ 
++[CollectionDefinition("Path logger", DisableParallelization = true)]
++public class PathLoggerCollection { }
++
++[Collection("Path logger")]
+ public class NativeValuePathTests
+ {
++    public sealed class CountedFilterHost
++    {
++        public int ParentReads, FlagReads, BrokenReads;
++        public object Parent { get { ParentReads++; return ValueData.NewDictionary(); } }
++        public object Flag { get { FlagReads++; return true; } }
++        public object Broken { get { BrokenReads++; throw new InvalidOperationException("getter failed"); } }
++    }
++
++    public sealed class ThrowingRowsHost
++    {
++        public object Rows => throw new InvalidOperationException("Rows getter failed");
++    }
++
++    sealed class ThrowingRows : IEnumerable
++    {
++        public IEnumerator GetEnumerator() => throw new InvalidOperationException("Rows enumeration failed");
++    }
++
++    [Fact]
++    public void MissingFilterArraysRetainVisitedEarlierCandidatesWithoutDiagnostics()
++    {
++        var old = Signal.Logger; var logger = new Capture(); Signal.Logger = logger;
++        try
++        {
++            var root = ValueData.Dictionary("Flag", true);
++            var result = SignalPath.Resolve(source: root,
++                path: " Rows[Id='x'].Flag , 'Flag' , Later[Id='y'] ",
++                defaultValue: PathDefault.Supplied(false), missingSeverity: "Critical");
++            Assert.Equal(PathResolutionStatus.Found, result.Status); Assert.Equal(true, result.Value);
++            var context = Assert.Single(result.MissingFilterArrays);
++            Assert.Equal("Rows[Id='x'].Flag", context.CandidatePath);
++            Assert.Equal("Rows[Id='x']", context.Segment); Assert.Equal("Rows", context.ArrayKey);
++            Assert.Equal(true, result.GetValueOrThrow());
++            Assert.Empty(result.Signal.Entries); Assert.Empty(logger.Events);
++            var ordinary = SignalPath.Resolve(source: root, path: "Missing,'Flag'", missingSeverity: "Critical");
++            Assert.Equal(true, ordinary.Value); Assert.Empty(ordinary.MissingFilterArrays);
++            var stopped = SignalPath.Resolve(source: root, path: "'Flag',Rows[Id='x']", missingSeverity: "Critical");
++            Assert.Equal(true, stopped.Value); Assert.Empty(stopped.MissingFilterArrays);
++            var missing = SignalPath.Resolve(source: root, path: "Rows[Id='x'].Flag",
++                defaultValue: PathDefault.Supplied(false), missingSeverity: "Warning");
++            Assert.Equal(PathResolutionStatus.Defaulted, missing.Status); Assert.Equal(false, missing.Value);
++            Assert.Single(missing.MissingFilterArrays);
++            Assert.Equal("Warning", Assert.Single(missing.Signal.Entries).Level); Assert.Single(logger.Events);
++        }
++        finally { Signal.Logger = old; }
++    }
++
++    [Fact]
++    public void MissingFilterArraysAreImmutableOrderedOccurrenceSnapshots()
++    {
++        var result = SignalPath.Resolve(source: ValueData.Dictionary("Flag", true),
++            path: "Rows[Id='x']^/r,Other[Id='y'],Rows[Id='x'],'Flag'");
++        Assert.Equal(new[] { "Rows", "Other", "Rows" }, result.MissingFilterArrays.Select(c => c.ArrayKey));
++        Assert.Equal("Rows[Id='x']^/r", result.MissingFilterArrays[0].CandidatePath);
++        Assert.Equal("Rows[Id='x']", result.MissingFilterArrays[0].Segment);
++        Assert.NotSame(result.MissingFilterArrays[0], result.MissingFilterArrays[2]);
++        var list = Assert.IsAssignableFrom<IList<MissingFilterArrayContext>>(result.MissingFilterArrays);
++        Assert.True(list.IsReadOnly);
++        Assert.Throws<NotSupportedException>(() => list.Add(list[0]));
++        Assert.Throws<NotSupportedException>(() => list[0] = list[1]);
++        Assert.True(typeof(MissingFilterArrayContext).IsSealed);
++        Assert.Empty(typeof(MissingFilterArrayContext).GetConstructors());
++        Assert.All(typeof(MissingFilterArrayContext).GetProperties(), property =>
++        { Assert.Equal(typeof(string), property.PropertyType); Assert.Null(property.SetMethod); });
++    }
++
++    [Fact]
++    public void OnlyActuallyAbsentVisitedFilterArrayMembersProduceContexts()
++    {
++        var absent = SignalPath.Resolve(source: ValueData.NewDictionary(), path: "Rows[Id='x'].Flag");
++        Assert.Equal(PathResolutionStatus.Missing, absent.Status); Assert.Single(absent.MissingFilterArrays);
++        foreach (var fallback in new object?[] { false, null })
++        {
++            var defaulted = SignalPath.Resolve(source: ValueData.Dictionary("Flag", false), path: "Rows[Id='x'].Flag",
++                defaultValue: PathDefault.Supplied(fallback));
++            Assert.Equal(PathResolutionStatus.Defaulted, defaulted.Status); Assert.Equal(fallback, defaulted.Value);
++            Assert.Single(defaulted.MissingFilterArrays); Assert.Empty(defaulted.Signal.Entries);
++        }
++        foreach (var rows in new object?[] { null, Array.Empty<object>(), new[] { ValueData.Dictionary("Id", "other") } })
++        {
++            var result = SignalPath.Resolve(source: ValueData.Dictionary("Rows", rows), path: "Rows[Id='x'].Flag",
++                defaultValue: PathDefault.Supplied(false));
++            Assert.Equal(PathResolutionStatus.Defaulted, result.Status); Assert.Equal(false, result.Value);
++            Assert.Empty(result.MissingFilterArrays); Assert.Empty(result.Signal.Entries);
++        }
++        foreach (var path in new[] { "Absent.Rows[Id='x']", "Null.Rows[Id='x']", "Rows[0]", "\"Rows[Id='x']\"", "Ordinary" })
++        {
++            var result = SignalPath.Resolve(source: ValueData.Dictionary("Null", null), path: path);
++            Assert.Equal(PathResolutionStatus.Missing, result.Status);
++            Assert.Empty(result.MissingFilterArrays); Assert.Empty(result.Signal.Entries);
++        }
++    }
++
++    [Fact]
++    public void FoundNullStopsBeforeUnvisitedMissingFiltersWithoutApplyingDefault()
++    {
++        var result = SignalPath.Resolve(source: ValueData.Dictionary("Flag", null),
++            path: "'Flag',Rows[Id='x']", defaultValue: PathDefault.Supplied(true));
++        Assert.Equal(PathResolutionStatus.Found, result.Status); Assert.Null(result.Value);
++        Assert.Empty(result.MissingFilterArrays); Assert.Empty(result.Signal.Entries);
++        Assert.Null(result.GetValueOrThrow());
++    }
++
++    [Fact]
++    public void ParsedTraversalRecordsMissingArraysWithoutRereadingParents()
++    {
++        var host = new CountedFilterHost();
++        var result = SignalPath.Resolve(source: host, path: "Parent.Rows[Id='x'].Flag,'Flag'");
++        Assert.Equal(PathResolutionStatus.Found, result.Status); Assert.Equal(true, result.Value);
++        Assert.Single(result.MissingFilterArrays);
++        Assert.Equal(1, host.ParentReads); Assert.Equal(1, host.FlagReads); Assert.Equal(0, host.BrokenReads);
++        host = new CountedFilterHost();
++        var invalid = SignalPath.Resolve(source: host, path: "Parent.Rows[Id='x'].Flag,'Flag',Later[bad]");
++        Assert.Equal(PathResolutionStatus.InvalidPath, invalid.Status); Assert.Empty(invalid.MissingFilterArrays);
++        Assert.Single(invalid.Signal.Entries);
++        Assert.Equal(0, host.ParentReads); Assert.Equal(0, host.FlagReads);
++    }
++
++    [Fact]
++    public void AccessFailureRetainsPriorContextsWithoutInventingFailedOrLaterOccurrences()
++    {
++        var host = new CountedFilterHost();
++        var result = SignalPath.Resolve(source: host, path: "Parent.Rows[Id='x'].Flag,Broken,'Flag',Later[Id='y']",
++            defaultValue: PathDefault.Supplied(true));
++        Assert.Equal(PathResolutionStatus.AccessFailure, result.Status); Assert.Null(result.Value);
++        Assert.Null(result.Signal.Result);
++        var context = Assert.Single(result.MissingFilterArrays); Assert.Equal("Rows", context.ArrayKey);
++        Assert.Equal(1, host.ParentReads); Assert.Equal(1, host.BrokenReads); Assert.Equal(0, host.FlagReads);
++        Assert.Equal("Critical", Assert.Single(result.Signal.Entries).Level);
++        foreach (var source in new[] { (object)new ThrowingRowsHost(), ValueData.Dictionary("Rows", 7), ValueData.Dictionary("Rows", new ThrowingRows()) })
++        {
++            var failed = SignalPath.Resolve(source: source, path: "Rows[Id='x'],Other[Id='y']");
++            Assert.Equal(PathResolutionStatus.AccessFailure, failed.Status);
++            Assert.Empty(failed.MissingFilterArrays); Assert.Single(failed.Signal.Entries);
++        }
++    }
++
+     public sealed class Host
+     {
+         public object? Value { get; set; }
+         public string GetLabel() => "label";
++        public object Broken => throw new InvalidOperationException("getter failed");
++    }
++
++    public sealed class PartialHost
++    {
++        object? value;
++        public object? Value { get => value; set { this.value = value; throw new InvalidOperationException("after write"); } }
+     }
+ 
+     [Fact]
+-    public void NullMissingEmptyAndAlternativesRemainDistinct()
++    public void FailedPocoSetterReportsResidualWriteAndExactMemberAccessRetainsNull()
+     {
+-        var root = ValueData.Dictionary("Null", null, "False", false, "Zero", 0, "Empty", "");
+-        Assert.True(Paths.TryRead(root, "Null", out var value));
+-        Assert.Null(value);
+-        Assert.Null(Paths.Required(root, "Null"));
+-        Assert.Null(Paths.Read(root, "Null", "fallback"));
+-        Assert.False(Paths.TryRead(root, "Missing", out _));
+-        Assert.Equal("fallback", Paths.Read(root, "Missing", "fallback"));
+-        Assert.Throws<ArgumentException>(() => Paths.Required(root, "Missing"));
+-        Assert.False(Paths.TryRead(root, null!, out _));
+-        Assert.Same(root, Paths.Read(root, ""));
+-        Assert.Equal(false, Paths.Read(root, "Null,Missing,False"));
+-        Assert.Equal(0, Paths.Read(root, "Zero"));
+-        Assert.Equal("", Paths.Read(root, "Empty"));
+-        Assert.False(Paths.TryRead(root, "Null,Missing", out _));
+-        // The existing Signal resolver keeps its deliberately different contract.
+-        Assert.True(Paths.ResolvePathFromDictionary(root, "Null").Failure());
++        var host = new PartialHost();
++        var failed = SignalPath.Set(source: host, path: "Value", value: 7);
++        Assert.Equal(PathMutationStatus.AccessFailure, failed.Status);
++        Assert.True(failed.Changed); Assert.Equal(7, host.Value);
++        var root = ValueData.Dictionary("a.b", null);
++        Assert.True(PathMembers.TryGet(source: root, key: "a.b", value: out var value)); Assert.Null(value);
++        PathMembers.Set(source: root, key: "a.b", value: false);
++        Assert.True(PathMembers.TryGet(source: root, key: "A.B", value: out value)); Assert.Equal(false, value);
++        Assert.False(PathMembers.TryGet(source: root, key: "a", value: out _));
++        var getterError = Assert.Throws<System.Reflection.TargetInvocationException>(() => PathMembers.TryGet(source: new Host(), key: "Broken", value: out _));
++        Assert.IsType<InvalidOperationException>(getterError.InnerException);
+     }
+ 
+     [Fact]
+-    public void QuotingAndSymbolsPreserveLiveIdentity()
++    public void NullMissingEmptyAndAlternativesRemainDistinct()
+     {
+-        var signal = Signal.Start("live");
+-        Assert.Same(signal, Paths.Read(signal, "$"));
+-        var root = ValueData.Dictionary("a.b", ValueData.Dictionary("it's", signal), "@", null);
+-        Assert.Same(signal, Paths.Read(root, "'a.b'.'it''s'"));
+-        Assert.True(Paths.TryRead(root, "'@'", out var value));
+-        Assert.Null(value);
+-        Assert.Equal("Grid", Paths.Symbol("#"));
+-        Assert.Throws<FormatException>(() => Paths.Symbol("|"));
+-        Assert.Throws<FormatException>(() => Paths.Read(root, "'unclosed"));
++        var root = (IDictionary)ValueData.Dictionary("Null", null, "False", false, "Zero", 0, "Empty", "", "Items", Array.Empty<object>());
++        foreach (var key in new[] { "Null", "False", "Zero", "Empty", "Items" })
++        {
++            var found = SignalPath.Resolve(source: root, path: key, defaultValue: PathDefault.Supplied("fallback"));
++            Assert.Equal(PathResolutionStatus.Found, found.Status);
++            Assert.Same(root[key], found.Value);
++            Assert.Empty(found.Signal.Entries);
++        }
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Missing").Status);
++        Assert.Equal(PathResolutionStatus.Defaulted, SignalPath.Resolve(source: root, path: "Missing", defaultValue: PathDefault.Supplied(null)).Status);
++        Assert.Equal("fallback", SignalPath.Resolve(source: root, path: "Missing", defaultValue: PathDefault.Supplied("fallback")).Value);
++        Assert.Null(SignalPath.Resolve(source: root, path: "Null,False").Value);
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Null.Child").Status);
++        Assert.Same(root, SignalPath.Resolve(source: root, path: "").Value);
++        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: null!, path: "").Status);
++    }
++
++    [Theory]
++    [InlineData(null)] [InlineData("a..b")] [InlineData("'unclosed")] [InlineData("Zero,")]
++    [InlineData("Zero,Rows[bad]")] [InlineData("Rows[-1]")] [InlineData("Zero,x^/[")]
++    [InlineData("Zero,x^r..v")]
++    public void EntireSyntaxIsValidatedBeforeDefaultsOrAlternatives(string? path)
++    {
++        var result = SignalPath.Resolve(source: ValueData.Dictionary("Zero", 0), path: path!, defaultValue: PathDefault.Supplied(false));
++        Assert.Equal(PathResolutionStatus.InvalidPath, result.Status);
++        Assert.Null(result.Value);
++        Assert.Equal("Critical", Assert.Single(result.Signal.Entries).Level);
+     }
+ 
+     [Fact]
+-    public void ListsSupportIndexesNamesFiltersAndLiteralMemberAccess()
++    public void AccessFailureTerminatesAlternativesAndCannotDefault()
+     {
+-        var first = ValueData.Dictionary("Name", "Alpha", "Code", "A1");
+-        var second = ValueData.Dictionary("Name", "Beta", "Code", "b2");
+-        var rows = new object[] { first, second };
+-        var root = ValueData.Dictionary("Rows", rows);
+-        Assert.Same(first, Paths.Read(root, "Rows.0"));
+-        Assert.Same(second, Paths.Read(root, "Rows[1]"));
+-        Assert.False(Paths.TryRead(root, "Rows[-1]", out _));
+-        Assert.False(Paths.TryRead(root, "Rows.2", out _));
+-        Assert.Same(first, Paths.Read(root, "Rows.alpha"));
+-        Assert.Same(second, Paths.Read(root, "Rows.Code='b2'"));
+-        Assert.Equal(2, Paths.Read(root, "Rows.'Length'"));
+-        Assert.Equal(2, Paths.Read(root, "Rows.Count"));
+-        Assert.Same(first, Assert.Single(Assert.IsType<object[]>(Paths.Read(root, "Rows[Code~=i'a?']"))));
+-        Assert.Empty(Assert.IsType<object[]>(Paths.Read(root, "Rows[Code~='a*']")));
+-        Assert.Same(second, Assert.Single(Assert.IsType<object[]>(Paths.Read(root, "Rows[Name!='Alpha']"))));
++        var host = new Host { Value = "later" };
++        var lookup = SignalPath.Resolve(source: host, path: "Broken,Value", defaultValue: PathDefault.Supplied("default"), missingSeverity: "Warning");
++        Assert.Equal(PathResolutionStatus.AccessFailure, lookup.Status);
++        Assert.Null(lookup.Value);
++        Assert.Null(lookup.Signal.Result);
++        Assert.NotNull(Assert.Single(lookup.Signal.Entries).Exception);
++        Assert.Equal(PathResolutionStatus.AccessFailure, SignalPath.Resolve(source: ValueData.Dictionary("Xml", "<broken"), path: "Xml^/r").Status);
++        Assert.Throws<ArgumentException>(() => SignalPath.Resolve(source: host, path: "Value", missingSeverity: "bogus"));
++        Assert.Throws<ArgumentException>(() => SignalPath.Remove(source: host, path: "Value", missingSeverity: "bogus"));
++    }
++
++    sealed class Capture : ILogger
++    {
++        public readonly List<(LogLevel Level, Exception? Error)> Events = new();
++        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
++        public bool IsEnabled(LogLevel level) => true;
++        public void Log<TState>(LogLevel level, EventId id, TState state, Exception? error, Func<TState, Exception?, string> formatter) => Events.Add((level,error));
+     }
+ 
+     [Fact]
+-    public void LiteralBracketMembersResolveWhenTheirPrefixIsAbsent()
+-    {
+-        var root = ValueData.Dictionary("Rows[1]", "literal", "Rows[-1]", null!);
+-        Assert.True(Paths.TryRead(root, "Rows[1]", out var value));
+-        Assert.Equal("literal", value);
+-        Assert.Equal("literal", Paths.Required(root, "Rows[1]"));
+-        Assert.True(Paths.TryRead(root, "Rows[-1]", out value));
+-        Assert.Null(value);
+-        Assert.Null(Paths.Read(root, "Rows[-1]", "fallback"));
+-        Assert.Null(Paths.Required(root, "Rows[-1]"));
+-        Assert.False(Paths.TryRead(root, "Rows[2]", out _));
+-        // A real array prefix keeps index precedence over a literal member.
+-        Paths.WriteMember(root, "Rows", new object[] { "indexed" });
+-        Assert.Equal("indexed", Paths.Read(root, "Rows[0]"));
+-        Assert.False(Paths.TryRead(root, "Rows[1]", out _));
+-        Assert.False(Paths.TryRead(root, "Rows[-1]", out _));
++    public void MissingDiagnosticsAndAccessorsPreserveExactlyOneEntryAndEmission()
++    {
++        var old = Signal.Logger; var logger = new Capture(); Signal.Logger = logger;
++        try
++        {
++            var next = ValueData.NewDictionary();
++            var quiet = SignalPath.Resolve(source: next, path: "Config.PreventReclone", defaultValue: PathDefault.Supplied(false), missingSeverity: null);
++            Assert.Equal(PathResolutionStatus.Defaulted, quiet.Status); Assert.Equal(false, quiet.GetValueOrThrow());
++            Assert.Empty(quiet.Signal.Entries); Assert.Empty(logger.Events);
++            Assert.Equal(0, SignalPath.Resolve(source: ValueData.Dictionary("Zero", 0), path: "Missing,Zero", missingSeverity: "Critical").GetValueOrThrow());
++            Assert.Empty(logger.Events);
++            foreach (var level in new[] { "Information", "Warning", "Critical" })
++            foreach (bool supplied in new[] { false, true })
++            {
++                logger.Events.Clear();
++                var owner = Signal.Start("owner");
++                var result = SignalPath.Resolve(source: next, path: "Missing,AlsoMissing", defaultValue: supplied ? PathDefault.Supplied(0) : default, missingSeverity: level, signalTags: new[] { "path-test" });
++                var entry = Assert.Single(result.Signal.Entries);
++                Assert.Equal(level, entry.Level); Assert.True(entry.ContainsTag("path-test"));
++                Assert.Single(logger.Events);
++                if (level == "Critical") Assert.Throws<PathOperationException>(() => result.GetValue(owner: owner));
++                else Assert.Equal(supplied ? (object)0 : null, result.GetValue(owner: owner));
++                Assert.Same(entry, Assert.Single(owner.Entries));
++                var carrier = Assert.Throws<PathOperationException>(() => result.GetValueOrThrow());
++                Assert.Same(result.Signal, carrier.Signal);
++                Assert.True(PathOperationException.TryMerge(error: new Exception("wrapper", carrier), owner: owner));
++                Assert.Same(entry, Assert.Single(owner.Entries)); Assert.Single(logger.Events);
++            }
++            Assert.False(PathOperationException.TryMerge(error: new Exception("ordinary"), owner: Signal.Start("owner")));
++            Assert.Null(SignalPath.Resolve(source: next, path: "Absent").GetValueOrThrow());
++            var criticalMuted = SignalPath.Resolve(source: next, path: "Absent", missingSeverity: "Critical", signalTags: new[] { "Mute" });
++            Assert.Throws<PathOperationException>(() => criticalMuted.GetValue(owner: Signal.Start("muted")));
++            Assert.Throws<ArgumentNullException>(() => quiet.GetValue(owner: null!));
++        }
++        finally { Signal.Logger = old; }
+     }
+ 
+     [Fact]
+-    public void FilterAndNamedSelectionUseInvariantText()
++    public void QuotingSymbolsListsFiltersAndXmlPreserveCanonicalShapes()
+     {
++        var signal = Signal.Start("live");
++        Assert.Same(signal, SignalPath.Resolve(source: signal, path: "$").Value);
++        var root = (IDictionary)ValueData.Dictionary("a.b", ValueData.Dictionary("it's", signal), "@", null);
++        Assert.Same(signal, SignalPath.Resolve(source: root, path: "'a.b'.'it''s'").Value);
++        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: root, path: "'@'").Status);
++        Assert.Equal("Grid", PathSyntax.Symbol("#"));
++        Assert.Throws<FormatException>(() => PathSyntax.Symbol("|"));
++        var first = ValueData.Dictionary("Name", "Alpha", "Code", "A1");
++        var second = ValueData.Dictionary("Name", "Beta", "Code", "b2");
++        root["Rows"] = new[] { first, second };
++        foreach (var path in new[] { "Rows.0", "Rows.alpha" }) Assert.Same(first, SignalPath.Resolve(source: root, path: path).Value);
++        foreach (var path in new[] { "Rows[1]", "Rows.Code='b2'" }) Assert.Same(second, SignalPath.Resolve(source: root, path: path).Value);
++        Assert.Equal(2, SignalPath.Resolve(source: root, path: "Rows.'Length'").Value);
++        Assert.Equal(2, SignalPath.Resolve(source: root, path: "Rows.Count").Value);
++        Assert.Same(first, Assert.Single(Assert.IsType<List<object>>(SignalPath.Resolve(source: root, path: "Rows[Code~=i'a?']").Value)));
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Rows[Code~='a*']").Status);
++        root["Rows[1]"] = "literal";
++        Assert.Equal("literal", SignalPath.Resolve(source: root, path: "'Rows[1]'").Value);
+         var prior = CultureInfo.CurrentCulture;
+         try
+         {
+             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("fr-FR");
+-            var row = ValueData.Dictionary("Name", 1.5m);
+-            var root = ValueData.Dictionary("Rows", new[] { row });
+-            Assert.Single(Assert.IsType<object[]>(Paths.Read(root, "Rows[Name='1.5']")));
+-            Assert.Same(row, Paths.Read(root, "Rows.Name='1.5'"));
++            root["Rows"] = new[] { ValueData.Dictionary("Name", 1.5m) };
++            Assert.Single(Assert.IsType<List<object>>(SignalPath.Resolve(source: root, path: "Rows[Name='1.5']").Value));
++            Assert.Same(((object[])root["Rows"]!)[0], SignalPath.Resolve(source: root, path: "Rows.Name='1.5'").Value);
+         }
+         finally { CultureInfo.CurrentCulture = prior; }
++        root["Xml"] = "<root><row id='a'>one</row><row id='b'>two</row></root>";
++        Assert.Equal("b", SignalPath.Resolve(source: root, path: "Xml^/root/row[@id='b']/@id").Value);
++        Assert.Equal("a", SignalPath.Resolve(source: root, path: "Xml^.root.row[id=a].@id").Value);
++        Assert.Equal(PathResolutionStatus.Missing, SignalPath.Resolve(source: root, path: "Xml^/absent").Status);
+     }
+ 
+     [Fact]
+-    public void WritesCreateOrderedParentsAndReplaceBoundedLists()
++    public void SetPoliciesDistinguishPresenceAndParentCreation()
+     {
+-        var root = Paths.NewDictionary();
+-        Paths.Write(root, "Parent.'a.b'", 3);
++        var root = ValueData.NewDictionary();
++        Assert.Equal(PathMutationStatus.Added, SignalPath.Set(source: root, path: "Parent.'a.b'", value: 3).Status);
+         Assert.IsType<OrderedDictionary>(root["Parent"]);
+-        Assert.Equal(3, Paths.Read(root, "parent.'a.b'"));
++        Assert.Equal(PathMutationStatus.Replaced, SignalPath.Set(source: root, path: "Parent.'a.b'", value: 4, noReplace: false).Status);
++        foreach (var value in new object?[] { null, false, 0, "", Array.Empty<object>() })
++        {
++            root["Exists"] = value;
++            var conflict = SignalPath.Set(source: root, path: "Exists", value: 9, noReplace: true);
++            Assert.Equal(PathMutationStatus.Conflict, conflict.Status); Assert.False(conflict.Changed); Assert.Same(value, root["Exists"]);
++            Assert.Throws<PathOperationException>(() => conflict.EnsureSuccessOrThrow());
++        }
++        Assert.Equal(PathMutationStatus.Added, SignalPath.Set(source: root, path: "New", value: null!, noReplace: true).Status);
++        foreach (var value in new object?[] { null, 0, "scalar" })
++        {
++            root["Parent"] = value;
++            Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: root, path: "Parent.Child", value: 2).Status);
++            Assert.Same(value, root["Parent"]);
++            Assert.Equal(value == null ? PathMutationStatus.UnchangedMissing : PathMutationStatus.AccessFailure,
++                SignalPath.Remove(source: root, path: "Parent.Child").Status);
++        }
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: root, path: "Missing.Child", value: 2, createParents: false).Status);
++        Assert.False(root.Contains("Missing"));
+         var list = new ArrayList { 1, 2 };
+-        Paths.Write(list, "1", 9);
++        Assert.Equal(PathMutationStatus.Replaced, SignalPath.Set(source: list, path: "1", value: 9).Status);
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Set(source: list, path: "2", value: 0).Status);
+         Assert.Equal(new object[] { 1, 9 }, list.Cast<object>().ToArray());
+-        Assert.Throws<ArgumentOutOfRangeException>(() => Paths.Write(list, "2", 0));
+-        Assert.Throws<ArgumentOutOfRangeException>(() => Paths.Write(list, "-1", 0));
+-        Assert.Throws<InvalidOperationException>(() => Paths.Write(new Hashtable().AsReadOnly(), "x", 1));
++        var host = new Host();
++        SignalPath.Set(source: host, path: "Value", value: 7).EnsureSuccessOrThrow();
++        Assert.Equal(7, SignalPath.Resolve(source: host, path: "Value").Value);
++        Assert.Equal("label", SignalPath.Resolve(source: host, path: "Label").Value);
++        var subject = Signal.Start("subject");
++        subject.CreateGraph();
++        var payload = ValueData.NewDictionary();
++        SignalPath.Set(source: subject, path: "*.#.Child", value: payload).EnsureSuccessOrThrow();
++        Assert.Same(payload, SignalPath.Resolve(source: subject, path: "*.#.Child.@").Value);
+     }
+ 
+-    [Fact]
+-    public void ClrAccessAndSignalGridWritesKeepReferences()
++    [Theory]
++    [InlineData(7)] [InlineData("scalar")]
++    public void FacadeScalarParentsFailAtEveryDepth(object scalar)
+     {
+-        var host = new Host();
+-        Paths.Write(host, "value", 7);
+-        Assert.Equal(7, Paths.Read(host, "Value"));
+-        Assert.Equal("label", Paths.Read(host, "Label"));
+-        Assert.Throws<InvalidOperationException>(() => Paths.Write(host, "Missing", 1));
+-        var signal = Signal.Start("subject");
+-        signal.CreateGraph();
+-        var graph = (Graph)signal.Pointer;
+-        var payload = Paths.NewDictionary();
+-        Paths.Write(signal, "*.#.Child", payload);
+-        Assert.Same(graph, signal.Pointer);
+-        Assert.Same(payload, Paths.Read(signal, "*.#.Child.@"));
+-        Assert.IsType<Signal>(Paths.Read(signal, "*.#.Child"));
++        foreach (var path in new[] { "Scalar.Child", "Scalar.Child.Leaf" })
++        {
++            var root = (IDictionary)ValueData.Dictionary("Scalar", scalar, "Keep", 13);
++            Func<PathMutation>[] operations =
++            {
++                () => SignalPath.Remove(source: root, path: path),
++                () => SignalPath.Set(source: root, path: path, value: 5),
++                () => SignalPath.Append(source: root, path: path, value: ValueData.Dictionary("X", 5)),
++                () => SignalPath.Move(source: root, sourcePath: path, destinationPath: "Target"),
++                () => SignalPath.Move(source: root, sourcePath: "Keep", destinationPath: path),
++            };
++            foreach (var operation in operations)
++            {
++                var result = operation();
++                Assert.Equal(PathMutationStatus.AccessFailure, result.Status);
++                Assert.False(result.Changed);
++                var entry = Assert.Single(result.Signal.Entries);
++                Assert.Equal("Critical", entry.Level);
++                var owner = Signal.Start("owner");
++                Assert.Throws<PathOperationException>(() => result.EnsureSuccess(owner: owner));
++                Assert.Same(entry, Assert.Single(owner.Entries));
++                Assert.Same(scalar, root["Scalar"]); Assert.Equal(13, root["Keep"]); Assert.Equal(2, root.Count);
++            }
++        }
+     }
+ 
+     [Fact]
+-    public void XmlTailsReuseCanonicalSelectionAndMissingBehavior()
++    public void MissingAndNullRemovalParentsStayQuietAtEveryDepth()
+     {
+-        var root = ValueData.Dictionary("Xml", "<root><row id='a'>one</row><row id='b'>two</row></root>");
+-        Assert.Equal("b", Paths.Read(root, "Xml^/root/row[@id='b']/@id"));
+-        Assert.Equal("a", Paths.Read(root, "Xml^.root.row[id=a].@id"));
+-        Assert.False(Paths.TryRead(root, "Xml^/absent", out _));
++        var root = ValueData.Dictionary("Null", null);
++        foreach (var path in new[] { "Absent.Child", "Absent.Child.Leaf", "Null.Child", "Null.Child.Leaf" })
++        {
++            var result = SignalPath.Remove(source: root, path: path);
++            Assert.Equal(PathMutationStatus.UnchangedMissing, result.Status);
++            Assert.False(result.Changed); Assert.Empty(result.Signal.Entries);
++            Assert.Same(result, result.EnsureSuccessOrThrow());
++        }
+     }
+-}
+ 
+-static class ReadOnlyTestDictionary
+-{
+-    internal static IDictionary AsReadOnly(this Hashtable value) => new ReadOnlyHost(value);
+-    sealed class ReadOnlyHost : IDictionary
+-    {
+-        readonly IDictionary inner;
+-        internal ReadOnlyHost(IDictionary value) { inner = value; }
+-        public object? this[object key] { get => inner[key]; set => throw new NotSupportedException(); }
+-        public ICollection Keys => inner.Keys;
+-        public ICollection Values => inner.Values;
+-        public bool IsReadOnly => true;
+-        public bool IsFixedSize => true;
+-        public int Count => inner.Count;
+-        public object SyncRoot => inner.SyncRoot;
+-        public bool IsSynchronized => false;
+-        public void Add(object key, object? value) => throw new NotSupportedException();
+-        public void Clear() => throw new NotSupportedException();
+-        public bool Contains(object key) => inner.Contains(key);
+-        public IDictionaryEnumerator GetEnumerator() => inner.GetEnumerator();
+-        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+-        public void Remove(object key) => throw new NotSupportedException();
+-        public void CopyTo(Array array, int index) => inner.CopyTo(array, index);
++    [Theory]
++    [InlineData("A,B")] [InlineData("A[Name='x']")] [InlineData("A^/r")] [InlineData("A..B")]
++    public void ComplexMutationTargetsNeverWrite(string path)
++    {
++        var root = (IDictionary)ValueData.Dictionary("A", 1);
++        Assert.Equal(PathMutationStatus.InvalidPath, SignalPath.Set(source: root, path: path, value: 8).Status);
++        Assert.Equal(1, root["A"]); Assert.Single(root);
++    }
++
++    [Fact]
++    public void RemoveAppendAndMoveUseTheExistingJournalAndIdentity()
++    {
++        var root = (IDictionary)ValueData.Dictionary("Null", null, "Config", ValueData.Dictionary("A", 1));
++        Assert.Equal(PathMutationStatus.Removed, SignalPath.Remove(source: root, path: "Null").Status);
++        Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: root, path: "Missing.Child").Status);
++        root["Null"] = null;
++        Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: root, path: "Null.Child").Status);
++        var warning = SignalPath.Remove(source: root, path: "Absent", missingSeverity: "Warning");
++        Assert.False(warning.Changed); var owner = Signal.Start("owner"); warning.EnsureSuccess(owner: owner);
++        Assert.Same(Assert.Single(warning.Signal.Entries), Assert.Single(owner.Entries));
++        var config = root["Config"];
++        Assert.Equal(PathMutationStatus.Appended, SignalPath.Append(source: root, path: "Config", value: ValueData.Dictionary("A", 2, "B", 3)).Status);
++        Assert.Same(config, root["Config"]); Assert.Equal(2, ((IDictionary)config!)["A"]);
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Append(source: root, path: "Config", value: null!).Status);
++        Assert.Equal(PathMutationStatus.Moved, SignalPath.Move(source: root, sourcePath: "Config", destinationPath: "New").Status);
++        Assert.Same(config, root["New"]); Assert.False(root.Contains("Config"));
++        Assert.Equal(PathMutationStatus.UnchangedSamePath, SignalPath.Move(source: root, sourcePath: "New", destinationPath: "new").Status);
++        Assert.Equal(PathMutationStatus.AccessFailure, SignalPath.Move(source: root, sourcePath: "New", destinationPath: "New.Child").Status);
++        root["Alias"] = config;
++        var reject = SignalPath.Move(source: root, sourcePath: "New", destinationPath: "Alias.Child");
++        Assert.Equal(PathMutationStatus.AccessFailure, reject.Status); Assert.False(reject.Changed); Assert.Same(config, root["New"]);
++        root["List"] = new ArrayList { 1, 2, 3 };
++        SignalPath.Move(source: root, sourcePath: "List.0", destinationPath: "List.2").EnsureSuccessOrThrow();
++        Assert.Equal(new object[] { 2, 3, 1 }, ((IList)root["List"]!).Cast<object>());
++        SignalPath.Remove(source: root, path: "List.1").EnsureSuccessOrThrow();
++        Assert.Equal(new object[] { 2, 1 }, ((IList)root["List"]!).Cast<object>());
++        root["Entry"] = new SignalEntry(Signal.Start("entry-owner"), "Information", "entry");
++        var entry = (SignalEntry)root["Entry"]!;
++        var rollback = SignalPath.Append(source: root, path: "Entry", value: ValueData.Dictionary("Message", "changed", "Level", "bad"));
++        Assert.Equal(PathMutationStatus.AccessFailure, rollback.Status); Assert.False(rollback.Changed); Assert.Equal("entry", entry.Message);
++        var moveRollback = SignalPath.Move(source: root, sourcePath: "New", destinationPath: "Entry.Level");
++        Assert.Equal(PathMutationStatus.AccessFailure, moveRollback.Status); Assert.False(moveRollback.Changed);
++        Assert.Same(config, root["New"]); Assert.Equal("Information", entry.Level);
+     }
+ }
+diff --git a/Tests/SignalGraph.Tests/QuotedWritePathTests.cs b/Tests/SignalGraph.Tests/QuotedWritePathTests.cs
+index 9e710ae..6504866 100644
+--- a/Tests/SignalGraph.Tests/QuotedWritePathTests.cs
++++ b/Tests/SignalGraph.Tests/QuotedWritePathTests.cs
+@@ -14,7 +14,7 @@ public class QuotedWritePathTests
+     {
+         foreach (var item in Fixture["cases"]!)
+         {
+-            var root = Paths.NewDictionary();
++            var root = ValueData.NewDictionary();
+             var value = ((JValue)item["value"]!).Value;
+             var path = (string)item["path"]!;
+             Assert.True(Mutations.AddPathToDictionary(root, path, value).Success(), path);
+@@ -28,7 +28,7 @@ public class QuotedWritePathTests
+             }
+             Assert.Equal(value, current);
+             // C# also supports literals beyond the current PS resolver grammar.
+-            var read = Paths.ResolvePathFromDictionary(root, path, null);
++            var read = SignalPath.Resolve(source: root, path: path, defaultValue: PathDefault.Supplied(null), missingSeverity: "Critical").Signal;
+             Assert.True(read.Success(), path);
+             Assert.Equal(value, read.Result);
+         }
+@@ -39,7 +39,7 @@ public class QuotedWritePathTests
+     {
+         foreach (var path in Fixture["invalid"]!.Values<string>())
+         {
+-            var root = Paths.NewDictionary();
++            var root = ValueData.NewDictionary();
+             Assert.True(Mutations.AddPathToDictionary(root, path!, 1).Failure(), path);
+             Assert.Empty(root);
+             var signal = Signal.Start("invalid");
+@@ -69,8 +69,8 @@ public class QuotedWritePathTests
+             Assert.True(Mutations.AddPathToDictionary(signal, "*.#.\"" + key + "\"", value).Success());
+             Assert.Same(value, graph.Grid[key].Result);
+         }
+-        var dict = Paths.NewDictionary();
+-        var original = Paths.NewDictionary();
++        var dict = ValueData.NewDictionary();
++        var original = ValueData.NewDictionary();
+         original["old"] = 1;
+         dict["A.B"] = original;
+         Assert.True(Mutations.AddPathToDictionary(dict, "\"A.B\"", new { New = 2 }, "Append").Success());
+diff --git a/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs b/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs
+index d92cea1..731a623 100644
+--- a/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs
++++ b/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs
+@@ -22,7 +22,7 @@ public class ReviewerDepthRepro
+                 value = new[] { value };
+             else
+             {
+-                var dictionary = Paths.NewDictionary();
++                var dictionary = ValueData.NewDictionary();
+                 dictionary["child"] = value;
+                 value = dictionary;
+             }
+@@ -71,11 +71,11 @@ public class ReviewerDepthRepro
+     [InlineData("items[Name~=i'o''b*']", "O'Brien")]
+     public void EscapedFilter(string path, string name)
+     {
+-        var root = Paths.NewDictionary();
+-        var row = Paths.NewDictionary();
++        var root = ValueData.NewDictionary();
++        var row = ValueData.NewDictionary();
+         row["Name"] = name;
+         root["items"] = new[] { row };
+-        var result = Paths.ResolvePathFromDictionary(root, path);
++        var result = SignalPath.Resolve(source: root, path: path, missingSeverity: "Critical").Signal;
+         Assert.False(result.Failure());
+         Assert.Single(Assert.IsAssignableFrom<IList>(result.Result));
+     }
+diff --git a/Tests/SignalGraph.Tests/ReviewerRepros.cs b/Tests/SignalGraph.Tests/ReviewerRepros.cs
+index 045b710..9e88c96 100644
+--- a/Tests/SignalGraph.Tests/ReviewerRepros.cs
++++ b/Tests/SignalGraph.Tests/ReviewerRepros.cs
+@@ -40,7 +40,7 @@ public class ReviewerRepros
+     [Fact]
+     public void ReverseRollback()
+     {
+-        var data = Paths.NewDictionary();
++        var data = ValueData.NewDictionary();
+         var signal = Signal.Start("x");
+         signal.ReversePointer = data;
+         data["cycle"] = signal;
+@@ -83,8 +83,8 @@ public class ReviewerRepros
+     [Fact]
+     public void MoveQuotedAncestor()
+     {
+-        var root = Paths.NewDictionary();
+-        var child = Paths.NewDictionary();
++        var root = ValueData.NewDictionary();
++        var child = ValueData.NewDictionary();
+         child["keep"] = 1;
+         root["a"] = child;
+         var operation = Mutations.MovePathInDictionary(root, "a", "'a'.inside");
+@@ -100,7 +100,7 @@ public class ReviewerRepros
+         var signal = Signal.Start("x");
+         signal.Result = new Payload { N = 1, Nested = new Child() };
+         var round = Signal.FromJson(signal.ToGraphJson());
+-        var read = Paths.ResolvePathFromDictionary(round, "@.Nested.Text");
++        var read = SignalPath.Resolve(source: round, path: "@.Nested.Text", missingSeverity: "Critical").Signal;
+         Assert.False(read.Failure());
+         Assert.Equal("ok", read.Result);
+     }
+@@ -113,11 +113,11 @@ public class ReviewerRepros
+             "{\"Child\":{\"Text\":\"ok\"},\"Values\":[7,false,null,\"text\"]}"
+         );
+         var round = Signal.FromJson(signal.ToGraphJson());
+-        Assert.Equal("ok", Paths.ResolvePathFromDictionary(round, "@.Child.Text").Result);
+-        Assert.Equal(7L, Paths.ResolvePathFromDictionary(round, "@.Values.0").Result);
+-        Assert.Equal(false, Paths.ResolvePathFromDictionary(round, "@.Values.1").Result);
+-        Assert.Equal("text", Paths.ResolvePathFromDictionary(round, "@.Values.3").Result);
+-        Assert.Null(Paths.ResolvePathFromDictionary(round, "@.Values.2", null).Result);
++        Assert.Equal("ok", SignalPath.Resolve(source: round, path: "@.Child.Text", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(7L, SignalPath.Resolve(source: round, path: "@.Values.0", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal(false, SignalPath.Resolve(source: round, path: "@.Values.1", missingSeverity: "Critical").Signal.Result);
++        Assert.Equal("text", SignalPath.Resolve(source: round, path: "@.Values.3", missingSeverity: "Critical").Signal.Result);
++        Assert.Null(SignalPath.Resolve(source: round, path: "@.Values.2", defaultValue: PathDefault.Supplied(null), missingSeverity: "Critical").Signal.Result);
+     }
+ 
+     [Fact]
+diff --git a/Tests/tools/Test-IDictionaryNativePowerShell.ps1 b/Tests/tools/Test-IDictionaryNativePowerShell.ps1
+index e5d3c7b..25b2cf8 100644
+--- a/Tests/tools/Test-IDictionaryNativePowerShell.ps1
++++ b/Tests/tools/Test-IDictionaryNativePowerShell.ps1
+@@ -17,8 +17,22 @@ Check 'GenericJacketAndSessionReferences' {
+ }
+ Check 'GenericAppend' {$target=Generic;$marker=[object]::new();$incoming=Generic;$incoming.Add('value',$marker);$root=Generic;$root.Add('target',$target);Good ([SignalGraph.Mutations]::AddPathToDictionary($root,'target',$incoming,'Append'));Need ([object]::ReferenceEquals($target['value'],$marker)-and[object]::ReferenceEquals($root['target'],$target)) 'Append identity'}
+ Check 'ActualFailureRollback' {$d=Generic;$marker=[object]::new();$d.Add('Keep',$marker);$bad=[SignalGraph.Mutations]::AddPathToDictionary($d,'new.parent',1,'Unsupported');Need ($bad.Failure()-and@($bad.Entries|Where-Object{$_.Exception-is[ArgumentException]-and$_.Message.Contains('AddStyle')}).Count-gt0) 'Expected style failure reached';Need ($d.get_Count()-eq1-and[object]::ReferenceEquals($d['Keep'],$marker)-and-not$d.ContainsKey('new')) 'Rollback retains original root/ref'}
++Check 'ExplicitSignalPathFacade' {
++ $d=Generic
++ $quiet=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',[SignalGraph.PathDefault]::Supplied($false),[System.Management.Automation.Language.NullString]::Value,$null)
++ Need ($quiet.Status.ToString()-ceq'Defaulted'-and$quiet.Value-is[bool]-and-not$quiet.Value-and$quiet.Signal.Entries.Count-eq0) 'Quiet explicit default'
++ $set=[SignalGraph.SignalPath]::Set($d,'Config.Flag',$false,$false,$true,$null)
++ Need ($set.Status.ToString()-ceq'Added'-and$set.Changed) 'Set creates parents'
++ $conflict=[SignalGraph.SignalPath]::Set($d,'Config.Flag',1,$true,$true,$null)
++ Need ($conflict.Status.ToString()-ceq'Conflict'-and-not$conflict.Changed) 'Insert only conflict'
++ $overlay=Generic;$overlay.Add('Other',7)
++ Need ([SignalGraph.SignalPath]::Append($d,'Config',$overlay,$null).Status.ToString()-ceq'Appended') 'Append binding'
++ Need ([SignalGraph.SignalPath]::Move($d,'Config.Other','Moved',$null).Status.ToString()-ceq'Moved') 'Move binding'
++ Need ([SignalGraph.SignalPath]::Remove($d,'Moved',[System.Management.Automation.Language.NullString]::Value,$null).Status.ToString()-ceq'Removed') 'Remove binding'
++ Need ([SignalGraph.SignalPath]::Remove($d,'Absent.Child',[System.Management.Automation.Language.NullString]::Value,$null).Status.ToString()-ceq'UnchangedMissing') 'Missing remove binding'
++}
+ Check 'ReplacementFamilyIdentity' {$a=[SignalGraph.Signal].Assembly;Need ((Get-FileHash -LiteralPath $a.Location).Hash-ceq$ExpectedHash-and$a.GetName().Version.ToString()-ceq'3.0.0.0') 'Actual replacement/family';Need (@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-ceq'SignalGraph'}).Count-eq1) 'Single SignalGraph family'}
+ $assemblies=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-in@('SignalGraph','Newtonsoft.Json','Microsoft.Extensions.Logging.Abstractions')}|ForEach-Object{@{Identity=$_.FullName;Path=$_.Location;Sha256=$(if($_.Location){(Get-FileHash -LiteralPath $_.Location).Hash}else{$null});ALC=[Runtime.Loader.AssemblyLoadContext]::GetLoadContext($_).Name}})
+ $bad=@($checks|Where-Object{-not$_.Pass}).Count
+ @{Pass=$checks.Count-$bad;Fail=$bad;Total=$checks.Count;Checks=@($checks);Assemblies=$assemblies;DependencyRoute='PowerShell host Json13.0.4 versus explicit Logging9.0.4; separate from packageJson13.0.3 route';SourcePowerShellModuleImported=$false;ProviderCalls=0}|ConvertTo-Json -Depth 14|Set-Content -LiteralPath "$OutputRoot/result.json"
+-Write-Host "NativePS $($checks.Count-$bad)/$bad/$($checks.Count)";if($bad){exit 1}
+\ No newline at end of file
++Write-Host "NativePS $($checks.Count-$bad)/$bad/$($checks.Count)";if($bad){exit 1}
+diff --git a/Tests/tools/Test-Package.ps1 b/Tests/tools/Test-Package.ps1
+index 89d4f31..50a7546 100644
+--- a/Tests/tools/Test-Package.ps1
++++ b/Tests/tools/Test-Package.ps1
+@@ -50,12 +50,12 @@ static class Probe
+             if (inputs.TryGetValue("--expected-new-hash", out var expected)) Need(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(sg.Location))) == expected, "Actual NuGet-resolved replacement hash");
+             Need(sg.GetName().Version?.ToString() == "3.0.0.0", "One ABI family");
+             var canonical = Signal.Start("canonical"); Need(ReferenceEquals(canonical, canonical.LogInformation("works", null)), "logger identity");
+-            var root = Signal.Start("root"); Good(Mutations.AddPathToDictionary(root, "*.#.child.@.value", 42)); Need(Equals(Paths.ResolvePathFromDictionary(root, "*.#.child.@.value").Result, 42), "path");
++            var root = Signal.Start("root"); Good(Mutations.AddPathToDictionary(root, "*.#.child.@.value", 42)); Need(Equals(SignalPath.Resolve(source: root, path: "*.#.child.@.value").Signal.Result, 42), "path");
+             Need(Signal.FromJson(root.ToGraphJson()).Pointer is Graph, "original graph roundtrip"); checks.Add(new { Id = "OriginalPackageSmoke", Pass = true });
+             var filter = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase) { ["Name"] = "Owned" }; var session = Signal.Start("session"); session.CreateGraph(); session.SetResult(new Dictionary<string, object> { ["Id"] = "owned" });
+             var sent = Signal.Start("sent"); sent.SetJacketResult(filter); Good(Mutations.AddPathToDictionary(sent, "*.#.Data", filter)); Good(Mutations.AddPathToDictionary(session, "*.#.Data", filter)); Good(Mutations.AddPathToDictionary(sent, "*.#.Session", session));
+             var graph = (Graph)sent.GetPointer(); Need(ReferenceEquals(graph.Grid["Session"], session) && ReferenceEquals(((Signal)graph.Grid["Data"]).GetResult(), filter) && ReferenceEquals(((Signal)((Graph)session.GetPointer()).Grid["Data"]).GetResult(), filter), "generic W4 reference route"); checks.Add(new { Id = "GenericLiveReferences", Pass = true });
+-            IDictionary quoted = new Dictionary<string, object>(); Good(Mutations.AddPathToDictionary(quoted, "\"Parent.Key\".\"Child.Key\"", false)); Need(Equals(Paths.ResolvePathFromDictionary(quoted, "\"Parent.Key\".\"Child.Key\"").Result, false), "inherited quoted false"); checks.Add(new { Id = "InheritedQuotedWrite", Pass = true });
++            IDictionary quoted = new Dictionary<string, object>(); Good(Mutations.AddPathToDictionary(quoted, "\"Parent.Key\".\"Child.Key\"", false)); Need(Equals(SignalPath.Resolve(source: quoted, path: "\"Parent.Key\".\"Child.Key\"").Signal.Result, false), "inherited quoted false"); checks.Add(new { Id = "InheritedQuotedWrite", Pass = true });
+             int abiRows = 0;
+             if (inputs.TryGetValue("--historical85339", out var baseline))
+             {

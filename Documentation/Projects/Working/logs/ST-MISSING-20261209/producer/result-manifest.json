@@ -1,0 +1,255 @@
+{
+  "function": "ST-MISSING-01",
+  "batch": "exclusive SignalGraph producer",
+  "worker": "/root/missing_policy_producer",
+  "configuration": "gpt-6.1-sol/medium explicit launch guarantee",
+  "hostTelemetry": "unavailable",
+  "track": "Advanced retained",
+  "gate": "mandatory independent local R1-R8 pending; parent aggregate pending",
+  "plan": "D:/GitHub/SiliconDreamArtists/SovereignTrust.Foundation/Documentation/Projects/Working/logs/ST-MISSING-20261209/plan-r1.md",
+  "planHash": "B8F4D7D8B470A4E079361ACA97FD7A072FE2030E572C3F8E46488F3F59CAB6AE",
+  "artifacts": [
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg",
+      "algorithm": "SHA256",
+      "hash": "B3E5182BA43DFD98A80CFD1BD2148875A70675B310DA200A8378E7BB48936722"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.snupkg",
+      "algorithm": "SHA256",
+      "hash": "E1DB582E20AD82782E528AB8E1937768EF62CFDCE4E6D1540079C8E4200F25FC"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll",
+      "algorithm": "SHA256",
+      "hash": "EDEDA67611AD610520610E7779D24B6A73A93151E4F1D31C9FB3E1CD471DEC57"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/extracted-symbols/lib/netstandard2.0/SignalGraph.pdb",
+      "algorithm": "SHA256",
+      "hash": "45AA2FEA162F9A41570E2CF1C958062D239142D58A388BC2C679F28DB0BF7576"
+    }
+  ],
+  "sourceManifest": "source-test-doc-manifest-final.json",
+  "frozenFiles": "frozen/ contains original 39 inputs; external CONVERSION_MAPPING.md superseded only by frozen-doc-final/CONVERSION_MAPPING.md",
+  "delta": "producer-delta-final-r2.diff",
+  "checks": [
+    {
+      "errors": 0,
+      "exit": 0,
+      "id": "ReleaseBuild",
+      "warnings": 0
+    },
+    {
+      "fail": 0,
+      "skipped": 0,
+      "pass": 213,
+      "id": "NativeTests",
+      "total": 213
+    },
+    {
+      "fail": 0,
+      "pass": 3,
+      "id": "FreshPackageConsumer",
+      "total": 3
+    },
+    {
+      "fail": 0,
+      "pass": 7,
+      "id": "FreshExtractedDllPowerShell",
+      "total": 7
+    },
+    {
+      "exit": 0,
+      "id": "Pack"
+    },
+    {
+      "exit": 0,
+      "id": "DiffCheck"
+    }
+  ],
+  "adverseResults": "test-initial 200/4/204; test-corrected 212/1/213; finite corrections then test-final 213/0/213; bounded helper errors explained in classification-and-checks.md",
+  "evidence": [
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/source-test-doc-manifest-final.json",
+      "algorithm": "SHA256",
+      "hash": "6DEA43769EEB31F03909B5FD3B594668C4A9F8DA4C7A38CDF6AF4A8CA90F762F"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/producer-delta-final-r2.diff",
+      "algorithm": "SHA256",
+      "hash": "82690059E11E20CFEEDCAC8491635A748924023E4D3B954AF8C2B9C4D87B4853"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/artifact-hashes.json",
+      "algorithm": "SHA256",
+      "hash": "6ADA68596608477A1DACF2F4C7C6D2A69E24CCDB2A55B66C4EEF66FEF3BD771B"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/tested-dll-identities.json",
+      "algorithm": "SHA256",
+      "hash": "AC76FC91BCEACBA93E11CE857C0E99D9303006250E16B1C0A6A02973CF0DC358"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/accepted-history-preserved.json",
+      "algorithm": "SHA256",
+      "hash": "438A7D041BB41E623A68E0B36EAF298F5D4C644209B54BA950F9A223BE6CEAED"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/classification-source-identities.json",
+      "algorithm": "SHA256",
+      "hash": "D9878D533C29E6F6A2AAE6D957B30223B6301E39E6345E0D9A5D35798300BB3A"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/classification-and-checks.md",
+      "algorithm": "SHA256",
+      "hash": "F8A1F6CBB070BB86AA354042D95446FEA3A5F44785D9651EFE6615E475F55F06"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/plan-bound-producer-identities.json",
+      "algorithm": "SHA256",
+      "hash": "69FFE0EE57C70A4F8C5D6F34D65EA3A765FD97E87DD2F0C9126E227B78B8A2C2"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/build-argv.json",
+      "algorithm": "SHA256",
+      "hash": "6B07A64A0B5C649BEFE4460055360F6F18F104F3BE7EEB893F1BAB1F8B8F0B94"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/build.log",
+      "algorithm": "SHA256",
+      "hash": "CDE660F3156DF7C49AD809E9F6698979C6B93C5CD3D2503C523389808F658798"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/build.exit",
+      "algorithm": "SHA256",
+      "hash": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-initial-argv.json",
+      "algorithm": "SHA256",
+      "hash": "5DEB903A1428BB65C1388D4E76D5D39E6CC6D3862E3B304EBAF792FA0F3C25B5"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-initial.log",
+      "algorithm": "SHA256",
+      "hash": "567FD9D9661A60AFDF6AB2C7C5405E3AE2F1773D5855BBB8306060A058A41B41"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-initial.exit",
+      "algorithm": "SHA256",
+      "hash": "F1B2F662800122BED0FF255693DF89C4487FBDCF453D3524A42D4EC20C3D9C04"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-corrected-argv.json",
+      "algorithm": "SHA256",
+      "hash": "0EC7C14D82D1E18960FA59FC3D4849AEE9AE396804E4A3216E268E02A38502B1"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-corrected.log",
+      "algorithm": "SHA256",
+      "hash": "52B42CA12F86E96C3582111B4B88BE46FC5F37E35A361571F88755C85AC701FF"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-corrected.exit",
+      "algorithm": "SHA256",
+      "hash": "F1B2F662800122BED0FF255693DF89C4487FBDCF453D3524A42D4EC20C3D9C04"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-final-argv.json",
+      "algorithm": "SHA256",
+      "hash": "AC04D79920A9A14765DC35DEC9942AB1438B551E8AF6AF1764F428E63D1E4632"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-final.log",
+      "algorithm": "SHA256",
+      "hash": "5DACFCC8B8E452D66D90319E03FD43CCF111BCD17AAAE2CF47D991EAD4C3DDF4"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-final.exit",
+      "algorithm": "SHA256",
+      "hash": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-results/producer-initial.trx",
+      "algorithm": "SHA256",
+      "hash": "01D2444FA6E9CA4ABFC4F90261BEF98ECDA7C36FBDD7517F22E187EE8233EAE5"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-results/producer-corrected.trx",
+      "algorithm": "SHA256",
+      "hash": "767F1F8061C81F96D80CAA69116A00425D836B701427533025AC794EBB835F74"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/test-results/producer-final.trx",
+      "algorithm": "SHA256",
+      "hash": "B248EF1CBFE6BF86F300B5D0ED992FD6A841F7C5C17D32D121CFBA83E6A16AC3"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/pack-argv.json",
+      "algorithm": "SHA256",
+      "hash": "20BBE2137C2E2B21C6B6CA52C80CBF859345F03A5498F1C0116893DEE31123E3"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/pack.log",
+      "algorithm": "SHA256",
+      "hash": "95BB8E7FF67819EAE518B4688A329601C813D5E992BF71382A01E90A86B9BBAE"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/pack.exit",
+      "algorithm": "SHA256",
+      "hash": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/package-smoke-argv.json",
+      "algorithm": "SHA256",
+      "hash": "7AFE43BC89D12630B7D2F135B9642DDAA49DF2C8D0DC61AAD7A67CE6A0CD5402"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/package-smoke.log",
+      "algorithm": "SHA256",
+      "hash": "7E2E8069DE95C0625E2CF5A222D644753A2A1DC7B1A23F29E460A5768DA6D725"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/package-smoke.exit",
+      "algorithm": "SHA256",
+      "hash": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/native-ps-argv.json",
+      "algorithm": "SHA256",
+      "hash": "6344BDBBDADB07ACADFF68C41BA7E388FDDAD418FBD9300AFB40A4499BC5B937"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/native-ps.log",
+      "algorithm": "SHA256",
+      "hash": "9D5F86C1AA3C6D6483E86FA528D9E2E76F4F3F94D70B07B52D3A82F78D59ABCA"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/native-ps.exit",
+      "algorithm": "SHA256",
+      "hash": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/native-ps/result.json",
+      "algorithm": "SHA256",
+      "hash": "51247F33D35640D992ECEBC54ABA8340CC8F2CB6C08767783BE36E2E1842181B"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/diff-check-final.txt",
+      "algorithm": "SHA256",
+      "hash": "71930688815AE2F4ACB714F3D4EFA2C99B3508C0FF5DEAB478FE195D65DF8EF0"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/diff-check-final.exit",
+      "algorithm": "SHA256",
+      "hash": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    },
+    {
+      "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/freeze-self-checks.json",
+      "algorithm": "SHA256",
+      "hash": "EC69BA62E868E3222F2F862F91BB7C233D9BA5EF295E1DD88669D73F47622290"
+    }
+  ],
+  "limitations": "Worker self-checks and executions only; no independent gate, other-owner builds, private integration, provider/media or publication inferred. Existing SG-PATH/SG-LEVEL evidence/history retained; downstream dependency adoption remains parent-owned."
+}

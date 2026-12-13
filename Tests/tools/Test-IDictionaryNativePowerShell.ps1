@@ -17,6 +17,25 @@ Check 'GenericJacketAndSessionReferences' {
 }
 Check 'GenericAppend' {$target=Generic;$marker=[object]::new();$incoming=Generic;$incoming.Add('value',$marker);$root=Generic;$root.Add('target',$target);Good ([SignalGraph.Mutations]::AddPathToDictionary($root,'target',$incoming,'Append'));Need ([object]::ReferenceEquals($target['value'],$marker)-and[object]::ReferenceEquals($root['target'],$target)) 'Append identity'}
 Check 'ActualFailureRollback' {$d=Generic;$marker=[object]::new();$d.Add('Keep',$marker);$bad=[SignalGraph.Mutations]::AddPathToDictionary($d,'new.parent',1,'Unsupported');Need ($bad.Failure()-and@($bad.Entries|Where-Object{$_.Exception-is[ArgumentException]-and$_.Message.Contains('AddStyle')}).Count-gt0) 'Expected style failure reached';Need ($d.get_Count()-eq1-and[object]::ReferenceEquals($d['Keep'],$marker)-and-not$d.ContainsKey('new')) 'Rollback retains original root/ref'}
+Check 'ExplicitSignalPathFacade' {
+ $d=Generic
+ $required=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',$false,[SignalGraph.SignalLevel]::Unspecified,$null)
+ Need ($required.PathOutcome.ResolutionStatus.ToString()-ceq'Defaulted'-and$required.Result-is[bool]-and-not$required.Result-and$required.Entries.Count-eq1-and$required.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Critical explicit sentinel default'
+ $owner=[SignalGraph.Signal]::Start('optional-control')
+ $optional=[SignalGraph.SignalPath]::Resolve($d,'Config.PreventReclone',$false,[SignalGraph.SignalLevel]::Information,$null)
+ $owner.MergeSignal($optional)|Out-Null
+ Need (-not$optional.Result-and-not$owner.Failure()-and$owner.Entries.Count-eq1-and[object]::ReferenceEquals($optional.Entries[0],$owner.Entries[0])) 'Established optional-false owner continuation'
+ $set=[SignalGraph.SignalPath]::Set($d,'Config.Flag',$false,$false,$true,$null)
+ Need ($set.PathOutcome.MutationStatus.ToString()-ceq'Added'-and$set.PathOutcome.Changed) 'Set creates parents'
+ $conflict=[SignalGraph.SignalPath]::Set($d,'Config.Flag',1,$true,$true,$null)
+ Need ($conflict.PathOutcome.MutationStatus.ToString()-ceq'Conflict'-and-not$conflict.PathOutcome.Changed) 'Insert only conflict'
+ $overlay=Generic;$overlay.Add('Other',7)
+ Need ([SignalGraph.SignalPath]::Append($d,'Config',$overlay,$null).PathOutcome.MutationStatus.ToString()-ceq'Appended') 'Append binding'
+ Need ([SignalGraph.SignalPath]::Move($d,'Config.Other','Moved',$null).PathOutcome.MutationStatus.ToString()-ceq'Moved') 'Move binding'
+ Need ([SignalGraph.SignalPath]::Remove($d,'Moved',[SignalGraph.SignalLevel]::Unspecified,$null).PathOutcome.MutationStatus.ToString()-ceq'Removed') 'Remove binding'
+ $missing=[SignalGraph.SignalPath]::Remove($d,'Absent.Child',[SignalGraph.SignalLevel]::Unspecified,$null)
+ Need ($missing.PathOutcome.MutationStatus.ToString()-ceq'UnchangedMissing'-and-not$missing.PathOutcome.Changed-and$missing.Entries.Count-eq1-and$missing.Entries[0].Level-eq[SignalGraph.SignalLevel]::Critical) 'Missing remove binding and policy'
+}
 Check 'ReplacementFamilyIdentity' {$a=[SignalGraph.Signal].Assembly;Need ((Get-FileHash -LiteralPath $a.Location).Hash-ceq$ExpectedHash-and$a.GetName().Version.ToString()-ceq'3.0.0.0') 'Actual replacement/family';Need (@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-ceq'SignalGraph'}).Count-eq1) 'Single SignalGraph family'}
 $assemblies=@([AppDomain]::CurrentDomain.GetAssemblies()|Where-Object{$_.GetName().Name-in@('SignalGraph','Newtonsoft.Json','Microsoft.Extensions.Logging.Abstractions')}|ForEach-Object{@{Identity=$_.FullName;Path=$_.Location;Sha256=$(if($_.Location){(Get-FileHash -LiteralPath $_.Location).Hash}else{$null});ALC=[Runtime.Loader.AssemblyLoadContext]::GetLoadContext($_).Name}})
 $bad=@($checks|Where-Object{-not$_.Pass}).Count

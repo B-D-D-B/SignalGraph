@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "pack",
+    "Src/CSharp/SignalGraph.csproj",
+    "-c",
+    "Release",
+    "-p:GeneratePackageOnBuild=false",
+    "-p:PackageVersion=3.0.1-signalreturn.20261212.1",
+    "-o",
+    "artifacts/SG-SIGNALRETURN-20261212/producer/final-packages"
+  ],
+  "command": "dotnet",
+  "precondition": "Unique candidate root and package paths absent before creation",
+  "version": "3.0.1-signalreturn.20261212.1"
+}

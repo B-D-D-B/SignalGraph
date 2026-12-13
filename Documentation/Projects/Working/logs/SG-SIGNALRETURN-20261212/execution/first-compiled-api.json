@@ -1,0 +1,21 @@
+{
+  "command": "dotnet build Src/CSharp/SignalGraph.csproj -c Release -p:GeneratePackageOnBuild=false",
+  "exit": 0,
+  "warnings": 0,
+  "errors": 0,
+  "dll": "D:\\GitHub\\SiliconDreamArtists\\SignalGraph\\Src\\CSharp\\bin\\Release\\netstandard2.0\\SignalGraph.dll",
+  "sha256": "A9A4E2B8DC56EA2DD9FE7A282A69F0CE4D42BDF6B412AFDF62FF2CAED8486189",
+  "signatures": [
+    "SignalGraph.Signal Resolve(System.Object, System.String, System.Object, SignalGraph.SignalLevel, System.String[])",
+    "SignalGraph.Signal Set(System.Object, System.String, System.Object, Boolean, Boolean, System.String[])",
+    "SignalGraph.Signal Remove(System.Object, System.String, SignalGraph.SignalLevel, System.String[])",
+    "SignalGraph.Signal Append(System.Object, System.String, System.Object, System.String[])",
+    "SignalGraph.Signal Move(System.Object, System.String, System.String, System.String[])"
+  ],
+  "pathOutcomeType": "SignalGraph.PathOutcomeData",
+  "pathOutcomeCanWrite": false,
+  "publicPathDefault": false,
+  "publicPathResolution": false,
+  "publicPathMutation": false,
+  "publicCarrier": false
+}

@@ -1,0 +1,9 @@
+[
+  "build",
+  "Src/CSharp/SignalGraph.csproj",
+  "-c",
+  "Release",
+  "--artifacts-path",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/build",
+  "-p:PackageOutputPath=D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/packages"
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.nupkg",
+    "expected": "422860F0BF5666548D70FD47AE22B0D1EAEC7A4F2156CF765A8415D835A23D07",
+    "actual": "422860F0BF5666548D70FD47AE22B0D1EAEC7A4F2156CF765A8415D835A23D07",
+    "pass": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-signallevel.20261209.1.snupkg",
+    "expected": "EE5D4336B688F2D79BD32D3B1E73344266BE98AB5605CBBF0B2CC311FCE3F490",
+    "actual": "EE5D4336B688F2D79BD32D3B1E73344266BE98AB5605CBBF0B2CC311FCE3F490",
+    "pass": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll",
+    "expected": "C2920D1AE0CBD134A458102516289EC69B6DF5EA228316DC0A463CB648324740",
+    "actual": "C2920D1AE0CBD134A458102516289EC69B6DF5EA228316DC0A463CB648324740",
+    "pass": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/extracted-symbols/lib/netstandard2.0/SignalGraph.pdb",
+    "expected": "7402861A7E263A06A466E8946EF6EECF337829729C228A2C5822F23AE356B074",
+    "actual": "7402861A7E263A06A466E8946EF6EECF337829729C228A2C5822F23AE356B074",
+    "pass": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SovereignTrust.SignalGraph.3.0.1-signalpath.20261209.3.nupkg",
+    "expected": "53FE9F6C3BE158223445698AA625272F6BB0DFA9B88B4700D5E84FDDB76A6683",
+    "actual": "53FE9F6C3BE158223445698AA625272F6BB0DFA9B88B4700D5E84FDDB76A6683",
+    "pass": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-PATH-API-20261209/candidate/SignalGraph.3.0.1-signalpath.20261209.3.dll",
+    "expected": "194EA24A9A85A03AB3902B6226489F0869549C77165FCA5F8051DF7FF4550096",
+    "actual": "194EA24A9A85A03AB3902B6226489F0869549C77165FCA5F8051DF7FF4550096",
+    "pass": true
+  }
+]

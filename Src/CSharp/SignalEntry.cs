@@ -6,11 +6,11 @@ namespace SignalGraph
 {
     public class SignalEntry : ISignalEntry
     {
-        private string level = "Information";
-        public string Level
+        private SignalLevel level = SignalLevel.Information;
+        public SignalLevel Level
         {
             get => level;
-            set => level = Severity.Validate(value);
+            set => level = Severity.Concrete(value);
         }
         public string Message { get; set; }
         private List<string> tags = new List<string>();
@@ -20,7 +20,7 @@ namespace SignalGraph
             get => tags;
             set => tags = value ?? new List<string>();
         }
-        public object Meta { get; set; } = Paths.NewDictionary();
+        public object Meta { get; set; } = ValueData.NewDictionary();
 
         [JsonIgnore]
         public Signal Signal { get; set; }
@@ -36,15 +36,15 @@ namespace SignalGraph
 
         public SignalEntry() { }
 
-        public SignalEntry(Signal signal, string level, string message)
+        public SignalEntry(Signal signal, SignalLevel level, string message)
             : this(signal, level, message, null, null, null) { }
 
-        public SignalEntry(Signal signal, string level, string message, string[] tags)
+        public SignalEntry(Signal signal, SignalLevel level, string message, string[] tags)
             : this(signal, level, message, tags, null, null) { }
 
         public SignalEntry(
             Signal signal,
-            string level,
+            SignalLevel level,
             string message,
             string[] tags,
             Exception exception
@@ -53,7 +53,7 @@ namespace SignalGraph
 
         public SignalEntry(
             Signal signal,
-            string level,
+            SignalLevel level,
             string message,
             string[] tags,
             Exception exception,
@@ -85,7 +85,7 @@ namespace SignalGraph
 
         public object AddProperty(string key, object value)
         {
-            Paths.WriteMember(Meta, key, value);
+            PathMembers.Set(source: Meta, key: key, value: value);
             return value;
         }
 

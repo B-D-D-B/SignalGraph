@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+  <metadata>
+    <id>SovereignTrust.SignalGraph</id>
+    <version>3.0.1-signalreturn.20261212.1</version>
+    <description>Universal Signal format for decentralized, verifiable intent execution. Part of the SovereignTrust protocol suite.</description>
+    <copyright>Copyright (c) Silicon Dream Artists. Current copyright holder: BDDB LLC.</copyright>
+    <tags>signal sovereigntrust messaging protocol decentralized trust</tags>
+    <packageTypes>
+      <packageType name="SymbolsPackage" />
+    </packageTypes>
+    <repository type="git" url="https://github.com/B-D-D-B/SignalGraph" commit="4fca16e46980981a85879d0e1e4ad0b151e6758f" />
+    <dependencies>
+      <group targetFramework=".NETStandard2.0">
+        <dependency id="Microsoft.Extensions.Logging.Abstractions" version="9.0.4" exclude="Build,Analyzers" />
+        <dependency id="Newtonsoft.Json" version="13.0.3" exclude="Build,Analyzers" />
+      </group>
+    </dependencies>
+  </metadata>
+</package>

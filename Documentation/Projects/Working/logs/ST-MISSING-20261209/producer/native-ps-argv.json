@@ -1,0 +1,11 @@
+[
+  "-NoProfile",
+  "-File",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1",
+  "-AssemblyPath",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll",
+  "-ExpectedHash",
+  "EDEDA67611AD610520610E7779D24B6A73A93151E4F1D31C9FB3E1CD471DEC57",
+  "-OutputRoot",
+  "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/native-ps"
+]

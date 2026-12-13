@@ -1,0 +1,6 @@
+warning: LF will be replaced by CRLF in MIGRATION_3.0.md.
+The file will have its original line endings in your working directory
+warning: LF will be replaced by CRLF in README.md.
+The file will have its original line endings in your working directory
+warning: LF will be replaced by CRLF in Src/CSharp/Readme.md.
+The file will have its original line endings in your working directory

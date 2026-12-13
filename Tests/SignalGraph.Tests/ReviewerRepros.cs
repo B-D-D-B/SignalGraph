@@ -40,7 +40,7 @@ public class ReviewerRepros
     [Fact]
     public void ReverseRollback()
     {
-        var data = Paths.NewDictionary();
+        var data = ValueData.NewDictionary();
         var signal = Signal.Start("x");
         signal.ReversePointer = data;
         data["cycle"] = signal;
@@ -83,8 +83,8 @@ public class ReviewerRepros
     [Fact]
     public void MoveQuotedAncestor()
     {
-        var root = Paths.NewDictionary();
-        var child = Paths.NewDictionary();
+        var root = ValueData.NewDictionary();
+        var child = ValueData.NewDictionary();
         child["keep"] = 1;
         root["a"] = child;
         var operation = Mutations.MovePathInDictionary(root, "a", "'a'.inside");
@@ -100,7 +100,7 @@ public class ReviewerRepros
         var signal = Signal.Start("x");
         signal.Result = new Payload { N = 1, Nested = new Child() };
         var round = Signal.FromJson(signal.ToGraphJson());
-        var read = Paths.ResolvePathFromDictionary(round, "@.Nested.Text");
+        var read = SignalPath.Resolve(source: round, path: "@.Nested.Text", missingSeverity: SignalLevel.Critical);
         Assert.False(read.Failure());
         Assert.Equal("ok", read.Result);
     }
@@ -113,11 +113,11 @@ public class ReviewerRepros
             "{\"Child\":{\"Text\":\"ok\"},\"Values\":[7,false,null,\"text\"]}"
         );
         var round = Signal.FromJson(signal.ToGraphJson());
-        Assert.Equal("ok", Paths.ResolvePathFromDictionary(round, "@.Child.Text").Result);
-        Assert.Equal(7L, Paths.ResolvePathFromDictionary(round, "@.Values.0").Result);
-        Assert.Equal(false, Paths.ResolvePathFromDictionary(round, "@.Values.1").Result);
-        Assert.Equal("text", Paths.ResolvePathFromDictionary(round, "@.Values.3").Result);
-        Assert.Null(Paths.ResolvePathFromDictionary(round, "@.Values.2", null).Result);
+        Assert.Equal("ok", SignalPath.Resolve(source: round, path: "@.Child.Text", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(7L, SignalPath.Resolve(source: round, path: "@.Values.0", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal(false, SignalPath.Resolve(source: round, path: "@.Values.1", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Equal("text", SignalPath.Resolve(source: round, path: "@.Values.3", missingSeverity: SignalLevel.Critical).Result);
+        Assert.Null(SignalPath.Resolve(source: round, path: "@.Values.2", defaultValue: null, missingSeverity: SignalLevel.Critical).Result);
     }
 
     [Fact]

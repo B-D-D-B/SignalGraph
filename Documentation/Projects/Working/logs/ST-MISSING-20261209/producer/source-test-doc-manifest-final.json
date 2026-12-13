@@ -1,0 +1,314 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-Package.ps1",
+    "algorithm": "SHA256",
+    "hash": "B590D0C8CBF810299F963D1CB7CD5319E0FC26B3F0F77D4C9C05E6F9B578CDD2",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/tools/Test-Package.ps1",
+    "preimageHash": "B590D0C8CBF810299F963D1CB7CD5319E0FC26B3F0F77D4C9C05E6F9B578CDD2",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-NativePowerShell.ps1",
+    "algorithm": "SHA256",
+    "hash": "FE79EE928E01678B41E5E5E261E6FC57F65D02A389579FD844A88A9F3D109C35",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/tools/Test-NativePowerShell.ps1",
+    "preimageHash": "FE79EE928E01678B41E5E5E261E6FC57F65D02A389579FD844A88A9F3D109C35",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1",
+    "algorithm": "SHA256",
+    "hash": "25F6D811372B3F531EB5C160FC8F6EA7F4F5B476E6A99F20560BE507AA41F9CC",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/tools/Test-IDictionaryNativePowerShell.ps1",
+    "preimageHash": "C5D31D59943C0C1A6A5CB97814B0D07DB7ED09314646556A46E738798B32C0D3",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Probe-PowerShell.ps1",
+    "algorithm": "SHA256",
+    "hash": "CAE1BCFE5287DABAA0F925BF81B8DAC10645EF4723617B4B9431EBF85F8E13AF",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/tools/Probe-PowerShell.ps1",
+    "preimageHash": "CAE1BCFE5287DABAA0F925BF81B8DAC10645EF4723617B4B9431EBF85F8E13AF",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/New-PowerShellFixture.ps1",
+    "algorithm": "SHA256",
+    "hash": "2C58942026D19035CE47BCA45855CB530087605266638494C6AC95649DC5EA05",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/tools/New-PowerShellFixture.ps1",
+    "preimageHash": "2C58942026D19035CE47BCA45855CB530087605266638494C6AC95649DC5EA05",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ValueData.cs",
+    "algorithm": "SHA256",
+    "hash": "DE1DD764E21275991999512A125277BCA86FA575B0D39577CB8376924E89E7A9",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/ValueData.cs",
+    "preimageHash": "DE1DD764E21275991999512A125277BCA86FA575B0D39577CB8376924E89E7A9",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal{T}.cs",
+    "algorithm": "SHA256",
+    "hash": "A6E3D93104D7AD22E3C0BA11FEA874A4DAD68F888402E391DD42FB5CA4980893",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Signal{T}.cs",
+    "preimageHash": "A6E3D93104D7AD22E3C0BA11FEA874A4DAD68F888402E391DD42FB5CA4980893",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs",
+    "algorithm": "SHA256",
+    "hash": "069BF3F78518A925968E3192FC5870B58BC76055B799096C475EB847224C4033",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalPath.cs",
+    "preimageHash": "93BB909615128B298897936BDF37FDB7D1949AB5E93FA99F74CDC4E0FBD16CEE",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalJson.cs",
+    "algorithm": "SHA256",
+    "hash": "2724F7E3CE455397E54BD90BA501C365B12687985B1ADA82C9E00479B5221FC0",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalJson.cs",
+    "preimageHash": "2724F7E3CE455397E54BD90BA501C365B12687985B1ADA82C9E00479B5221FC0",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.slnx",
+    "algorithm": "SHA256",
+    "hash": "854CACCA9A97A9B31C0E2035D05D5CED7D102C863B294E7CEEB04318F0AAC76D",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalGraph.slnx",
+    "preimageHash": "854CACCA9A97A9B31C0E2035D05D5CED7D102C863B294E7CEEB04318F0AAC76D",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj",
+    "algorithm": "SHA256",
+    "hash": "823C958D9972FF73EDF35CE8468CB48D83A61E3CC62DCDAF6F70C8A13F49EF48",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalGraph.csproj",
+    "preimageHash": "EF06EE94DBAF33F3A2674646FB58F7B027D52435059B5D34D56B78C43221A208",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalEntry.cs",
+    "algorithm": "SHA256",
+    "hash": "CF612E0734248DA098F5060BDCC0AE68658F296C3777354DE602345760F3B1B8",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/SignalEntry.cs",
+    "preimageHash": "CF612E0734248DA098F5060BDCC0AE68658F296C3777354DE602345760F3B1B8",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.State.cs",
+    "algorithm": "SHA256",
+    "hash": "563DA126AF36AF9CDB9E0C4868E54F7602C12BE8B776DAADA2363827CC7B41BB",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Signal.State.cs",
+    "preimageHash": "563DA126AF36AF9CDB9E0C4868E54F7602C12BE8B776DAADA2363827CC7B41BB",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.cs",
+    "algorithm": "SHA256",
+    "hash": "F7109FCC09385D15570AD488CAAC44C90E86CF3786BCD9BF3C57C7E897CA9628",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Signal.cs",
+    "preimageHash": "F7109FCC09385D15570AD488CAAC44C90E86CF3786BCD9BF3C57C7E897CA9628",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md",
+    "algorithm": "SHA256",
+    "hash": "C7528985164A77031B0CFB1BD391EA47E617FAC2C062B34D08F447D10A65221D",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Readme.md",
+    "preimageHash": "9D429458EDCB0E0AD6D74E0A8725F6E641107E6B3BABE90F673EB733F554F2F2",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Paths.cs",
+    "algorithm": "SHA256",
+    "hash": "0DA02910139B1BB606826431F0800C24E8FFB3E20B612F8F8BB408FAB0A33B68",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Paths.cs",
+    "preimageHash": "0DA02910139B1BB606826431F0800C24E8FFB3E20B612F8F8BB408FAB0A33B68",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs",
+    "algorithm": "SHA256",
+    "hash": "7BF5EC841DF32D5CADFD9A583B848942D634B1610AF97F41F9B2A9E237934C0F",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Mutations.cs",
+    "preimageHash": "3A8239648C83CCF4D41BDE8026E49F9F2DF9DFEC73D27725BAA4F90E98A27470",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ISignal{T}.cs",
+    "algorithm": "SHA256",
+    "hash": "DCA0DAED6FF6D0BA9F00C37BE8BF1229A29FBF93E96A7F39392BF6F688809A9E",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/ISignal{T}.cs",
+    "preimageHash": "DCA0DAED6FF6D0BA9F00C37BE8BF1229A29FBF93E96A7F39392BF6F688809A9E",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ISignalEntry.cs",
+    "algorithm": "SHA256",
+    "hash": "E683E8E51701946F70D49BDF2836C66710BC8DF90B14A9D7AD93D4FE22454E59",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/ISignalEntry.cs",
+    "preimageHash": "E683E8E51701946F70D49BDF2836C66710BC8DF90B14A9D7AD93D4FE22454E59",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ISignal.cs",
+    "algorithm": "SHA256",
+    "hash": "7964EB1A5B99F4C37F89B8EB73C92D3B34383A30E9BC88E3287A1C1E7B4F361F",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/ISignal.cs",
+    "preimageHash": "7964EB1A5B99F4C37F89B8EB73C92D3B34383A30E9BC88E3287A1C1E7B4F361F",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs",
+    "algorithm": "SHA256",
+    "hash": "18A4C673F1DBE82A76A60444170FE6D06D6808F5F469AB7F1CB62125298807C5",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/GraphUtilities.cs",
+    "preimageHash": "1E8E59EC35F4C3293CFFD082FE9AA9710ABDD17F3423F3C5FFA641A67CBF72FB",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphJson.cs",
+    "algorithm": "SHA256",
+    "hash": "1BE63DCE02AB1D042135095C163E13CD28A5E75033FA3A06116D4CD9637B8318",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/GraphJson.cs",
+    "preimageHash": "1BE63DCE02AB1D042135095C163E13CD28A5E75033FA3A06116D4CD9637B8318",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Graph.cs",
+    "algorithm": "SHA256",
+    "hash": "A5C2D3F5BF3B4831A0282DCC40603405B2374A92EFAAE6DD22A5B208E243BB2F",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Src/CSharp/Graph.cs",
+    "preimageHash": "A5C2D3F5BF3B4831A0282DCC40603405B2374A92EFAAE6DD22A5B208E243BB2F",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalLevelTests.cs",
+    "algorithm": "SHA256",
+    "hash": "A722866855AD0480F008C5E87B03F6DA8CF37505EE308038E693A32A89B967D2",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/SignalLevelTests.cs",
+    "preimageHash": "D954324DA86D98ABCF20BE94024143CAA29F62FF8E41019636FAB61220DE6630",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalGraph.Tests.csproj",
+    "algorithm": "SHA256",
+    "hash": "D746EFAD022834982AFAE36EBD163FB216E03969AE36C5A4710E807694D2B05C",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/SignalGraph.Tests.csproj",
+    "preimageHash": "D746EFAD022834982AFAE36EBD163FB216E03969AE36C5A4710E807694D2B05C",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerRepros.cs",
+    "algorithm": "SHA256",
+    "hash": "A4CDE9A49641D67E28A492A169974A59FD1907FD756070BD2D9632CA4B32A022",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/ReviewerRepros.cs",
+    "preimageHash": "A4CDE9A49641D67E28A492A169974A59FD1907FD756070BD2D9632CA4B32A022",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs",
+    "algorithm": "SHA256",
+    "hash": "CCD2D38DF24972D4072CDD0082AB4FC8F676A8BE71153672214A42CBB87A4E42",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs",
+    "preimageHash": "CCD2D38DF24972D4072CDD0082AB4FC8F676A8BE71153672214A42CBB87A4E42",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/QuotedWritePathTests.cs",
+    "algorithm": "SHA256",
+    "hash": "34F6B56D1AF52F6EFB281A516C85964B8684EB8FBD5AA0BB0C53D5E7A7D0CF9F",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/QuotedWritePathTests.cs",
+    "preimageHash": "34F6B56D1AF52F6EFB281A516C85964B8684EB8FBD5AA0BB0C53D5E7A7D0CF9F",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValuePathTests.cs",
+    "algorithm": "SHA256",
+    "hash": "E550D588896553061776574C3C95DD8F815298A257C9246BB653DA1F4B1E547F",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/NativeValuePathTests.cs",
+    "preimageHash": "E525B897CBE4CAF22B8D9F2C574EA4C101580EABE3BA7025631E73B99A0C046A",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValueDataTests.cs",
+    "algorithm": "SHA256",
+    "hash": "A3F8BE6E831DF241FC35F4189AFF0AE80F517102ED7DDFA08B50975CCE876B8C",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/NativeValueDataTests.cs",
+    "preimageHash": "A3F8BE6E831DF241FC35F4189AFF0AE80F517102ED7DDFA08B50975CCE876B8C",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/IDictionaryMutationTests.cs",
+    "algorithm": "SHA256",
+    "hash": "E338058FBA27F30987957541A97206005B655D1CC4AF8A90CCD346BEC7E4C75D",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/IDictionaryMutationTests.cs",
+    "preimageHash": "E338058FBA27F30987957541A97206005B655D1CC4AF8A90CCD346BEC7E4C75D",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/FollowupReviewTests.cs",
+    "algorithm": "SHA256",
+    "hash": "78B608F8A060CC63EEFFA08F49CF600DBE86921F7B35FB3F5CFD355893232B06",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/FollowupReviewTests.cs",
+    "preimageHash": "78B608F8A060CC63EEFFA08F49CF600DBE86921F7B35FB3F5CFD355893232B06",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/EdgeTests.cs",
+    "algorithm": "SHA256",
+    "hash": "69C43E3BB126F889CD95E15BAB820CC683F5E1C2B5EFFD1DCE45CB9B94E376DD",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/EdgeTests.cs",
+    "preimageHash": "69C43E3BB126F889CD95E15BAB820CC683F5E1C2B5EFFD1DCE45CB9B94E376DD",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ContractTests.cs",
+    "algorithm": "SHA256",
+    "hash": "648C5902EF0FE4D8F39C5A81CEB91F0C2ADE7FEDE58D09C65450BA29298A8745",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/ContractTests.cs",
+    "preimageHash": "648C5902EF0FE4D8F39C5A81CEB91F0C2ADE7FEDE58D09C65450BA29298A8745",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalTests.cs",
+    "algorithm": "SHA256",
+    "hash": "2B673E1AA8552A12C0DD84F652EDE682FD9BD15E62254CB9F7FD7FCE1B3A9115",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/CanonicalTests.cs",
+    "preimageHash": "2B673E1AA8552A12C0DD84F652EDE682FD9BD15E62254CB9F7FD7FCE1B3A9115",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalReviewTests.cs",
+    "algorithm": "SHA256",
+    "hash": "79372C133A90A2075E93E47AF111F863FCC29537FCA56A97CB0ABAA67D794EDA",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/Tests/SignalGraph.Tests/CanonicalReviewTests.cs",
+    "preimageHash": "79372C133A90A2075E93E47AF111F863FCC29537FCA56A97CB0ABAA67D794EDA",
+    "changed": false
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/README.md",
+    "algorithm": "SHA256",
+    "hash": "48BAED3EC736AC0C6DE14A1012CBFA8507AF91A311D17851F9E1B84E2EF527C6",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/README.md",
+    "preimageHash": "5D7BB7FE47EBD2036F779A5FF83A628C51639C4E48D90E25B890B1323F3FF0CC",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md",
+    "algorithm": "SHA256",
+    "hash": "2723A7504B14A6820033E4DBD68637B4DC9C09B1CFF13307FDB204D3FB101818",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/MIGRATION_3.0.md",
+    "preimageHash": "DFC81C2AAC9291E5ED5EB3CD934830F4C5F0CC64891C1EFE3435564BA337EE6C",
+    "changed": true
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/CONVERSION_MAPPING.md",
+    "algorithm": "SHA256",
+    "hash": "4CC5D18DC66222EBB16F7BF7D182208EC6F3F6D6C1DB121C44A5D4AAD9D525CE",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/ST-MISSING-20261209/producer/preimages/CONVERSION_MAPPING.md",
+    "preimageHash": "38DBDDF9F8796E2922EB0D64CC646F4AEDF381AC80A9C08E187803F340CA51D7",
+    "changed": true
+  }
+]

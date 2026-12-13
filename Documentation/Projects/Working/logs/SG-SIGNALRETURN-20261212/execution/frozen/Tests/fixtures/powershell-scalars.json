@@ -1,0 +1,11 @@
+{
+  "evidence": "probed-parity",
+  "source": "PowerShell exported SignalGraph module; Start-Signal parity-probe",
+  "cases": [
+    { "path": "Name", "result": "parity-probe" },
+    { "path": "@.Zero", "result": 0 },
+    { "path": "@.False", "result": false },
+    { "path": "@.Empty", "result": "" }
+  ],
+  "documentedRepairs": ["Missing and present-null without an explicitly supplied default fail; explicit null defaults succeed."]
+}

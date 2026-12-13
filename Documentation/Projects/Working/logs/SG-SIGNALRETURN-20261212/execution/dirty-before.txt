@@ -1,0 +1,32 @@
+ M CONVERSION_MAPPING.md
+ M MIGRATION_3.0.md
+ M README.md
+ M Src/CSharp/GraphJson.cs
+ M Src/CSharp/GraphUtilities.cs
+ M Src/CSharp/ISignal.cs
+ M Src/CSharp/ISignalEntry.cs
+ M Src/CSharp/Mutations.cs
+ M Src/CSharp/Paths.cs
+ M Src/CSharp/Readme.md
+ M Src/CSharp/Signal.State.cs
+ M Src/CSharp/Signal.cs
+ M Src/CSharp/SignalEntry.cs
+ M Src/CSharp/SignalGraph.csproj
+ M Src/CSharp/SignalJson.cs
+ M Src/CSharp/ValueData.cs
+ M Tests/SignalGraph.Tests/CanonicalTests.cs
+ M Tests/SignalGraph.Tests/ContractTests.cs
+ M Tests/SignalGraph.Tests/EdgeTests.cs
+ M Tests/SignalGraph.Tests/FollowupReviewTests.cs
+ M Tests/SignalGraph.Tests/NativeValueDataTests.cs
+ M Tests/SignalGraph.Tests/NativeValuePathTests.cs
+ M Tests/SignalGraph.Tests/QuotedWritePathTests.cs
+ M Tests/SignalGraph.Tests/ReviewerDepthRepro.cs
+ M Tests/SignalGraph.Tests/ReviewerRepros.cs
+ M Tests/tools/Test-IDictionaryNativePowerShell.ps1
+ M Tests/tools/Test-NativePowerShell.ps1
+ M Tests/tools/Test-Package.ps1
+?? Documentation/
+?? Src/CSharp/SignalPath.cs
+?? Tests/SignalGraph.Tests/SignalLevelTests.cs
+?? artifacts/

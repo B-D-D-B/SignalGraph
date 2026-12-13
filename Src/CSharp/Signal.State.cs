@@ -31,7 +31,7 @@ namespace SignalGraph
         }
 
         [DataMember]
-        public object Meta { get; set; } = Paths.NewDictionary();
+        public object Meta { get; set; } = ValueData.NewDictionary();
 
         [DataMember]
         public object Result
@@ -69,12 +69,12 @@ namespace SignalGraph
 
         public object AddProperty(string key, object value)
         {
-            Paths.WriteMember(Meta, key, value);
+            PathMembers.Set(source: Meta, key: key, value: value);
             return value;
         }
 
         public object GetProperty(string key) =>
-            Paths.TryMember(Meta, key, out var value) ? value : null;
+            PathMembers.TryGet(source: Meta, key: key, value: out var value) ? value : null;
 
         public string MetaContent => JsonConvert.SerializeObject(Meta);
         public string EmojiTag => "⭐" + Emoji.For(Level) + Emoji.Adornment(this);
@@ -221,7 +221,8 @@ namespace SignalGraph
                 if (s != null && s != this)
                     foreach (var e in s.Entries.ToArray())
                         if (
-                            (includeFilter == null || e.ContainsTag(includeFilter))
+                            !Entries.Any(existing => ReferenceEquals(existing, e))
+                            && (includeFilter == null || e.ContainsTag(includeFilter))
                             && (excludeFilter == null || !e.ContainsTag(excludeFilter))
                         )
                         {
@@ -277,10 +278,10 @@ namespace SignalGraph
             }
         }
 
-        public static string For(string level) =>
-            level == "Critical" ? "❌"
-            : level == "Warning" ? "⚠️"
-            : level == "Information" ? "✅"
+        public static string For(SignalLevel level) =>
+            Severity.Concrete(level) == SignalLevel.Critical ? "❌"
+            : level == SignalLevel.Warning ? "⚠️"
+            : level == SignalLevel.Information ? "✅"
             : "";
 
         public static bool ResolveStartsWithEmoji(string text) =>

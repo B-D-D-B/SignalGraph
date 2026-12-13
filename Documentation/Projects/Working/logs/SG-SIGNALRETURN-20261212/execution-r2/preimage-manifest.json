@@ -1,0 +1,32 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs",
+    "sha256": "19D9D2DB985526528669859E4267D81CF426B4DD7055AC5F4BC4709DF4E9E142",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/GraphUtilities.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs",
+    "sha256": "FDC849E53829626C9DF708F7A36A7ADAE9E0B0039B57181929FE7AAE0D3C29B0",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Tests/SignalGraph.Tests/CanonicalSignalReturnTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj",
+    "sha256": "A15368ABED0933E5862A23D5CA24B02DC75F550FFB9827E6949D5678A4A96EA7",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/SignalGraph.csproj"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/README.md",
+    "sha256": "971FB2B5FC0E1D3FFE9FBBFAEFF618FC5E9C252698CFF73D9C53AF4FC0F3021A",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/README.md"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md",
+    "sha256": "B0BCB4C543DB731D04697DAB8DF1DE4F3EB57EA1DE97CAA4F36892FE1F5E181D",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/Src/CSharp/Readme.md"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md",
+    "sha256": "F9DAA20B2C44534B5CA48D67FC87229C1988B1825C54C2800C8AF0D32D7A4037",
+    "preimage": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/preimages/MIGRATION_3.0.md"
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/bin/Release/netstandard2.0/SignalGraph.dll",
+    "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/bin/Release/net8.0/SignalGraph.dll",
+    "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-SIGNALRETURN-20261212/producer-r2/extracted/lib/netstandard2.0/SignalGraph.dll",
+    "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution-r2/package-consumer/bin/Release/net8.0/SignalGraph.dll",
+    "sha256": "431DD64CDEDB73ECEC2778FD871590443154AE15B12FA9FAD10C8746A7316946"
+  }
+]

@@ -1,0 +1,4 @@
+Remove source Scalar=7 path=Scalar.Child => Status=AccessFailure; Changed=False; Entries=1
+Remove source Scalar=7 path=Scalar.Child.Leaf => Status=UnchangedMissing; Changed=False; Entries=0
+Remove source Scalar=scalar path=Scalar.Child => Status=AccessFailure; Changed=False; Entries=1
+Remove source Scalar=scalar path=Scalar.Child.Leaf => Status=UnchangedMissing; Changed=False; Entries=0

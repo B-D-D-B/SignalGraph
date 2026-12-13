@@ -1,0 +1,22 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.nupkg",
+    "algorithm": "SHA256",
+    "hash": "B3E5182BA43DFD98A80CFD1BD2148875A70675B310DA200A8378E7BB48936722"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/final-packages/SovereignTrust.SignalGraph.3.0.1-missingpolicy.20261209.1.snupkg",
+    "algorithm": "SHA256",
+    "hash": "E1DB582E20AD82782E528AB8E1937768EF62CFDCE4E6D1540079C8E4200F25FC"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/extracted/lib/netstandard2.0/SignalGraph.dll",
+    "algorithm": "SHA256",
+    "hash": "EDEDA67611AD610520610E7779D24B6A73A93151E4F1D31C9FB3E1CD471DEC57"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/ST-MISSING-20261209/producer/extracted-symbols/lib/netstandard2.0/SignalGraph.pdb",
+    "algorithm": "SHA256",
+    "hash": "45AA2FEA162F9A41570E2CF1C958062D239142D58A388BC2C679F28DB0BF7576"
+  }
+]

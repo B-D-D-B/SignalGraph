@@ -1,0 +1,17 @@
+diff --git a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-command-correction/Readme-preimage.md b/Src/CSharp/Readme.md
+index 19e91f6..ca5d46a 100644
+--- a/Documentation/Projects/Working/logs/SG-LEVEL-20261209/producer/F01-command-correction/Readme-preimage.md
++++ b/Src/CSharp/Readme.md
+@@ -8,10 +8,10 @@ capability does not certify messages, names, tags or graphs as secret-free.
+ 
+ SignalGraph carries execution results, structured entries and graph references in a .NET Standard 2.0 library. The public API follows the current PowerShell Signal/SignalEntry conventions. It has no PowerShell runtime dependency. Version 3 intentionally removes the old C# compatibility API.
+ 
+-Run from the repository root for this local candidate:
++Run from the directory containing the consuming .csproj for this local candidate:
+ 
+ ```shell
+-dotnet add package SovereignTrust.SignalGraph --version 3.0.1-signallevel.20261209.1 --source artifacts/SG-LEVEL-20261209/producer/final-packages
++dotnet add package SovereignTrust.SignalGraph --version 3.0.1-signallevel.20261209.1 --source "D:/GitHub/SiliconDreamArtists/SignalGraph/artifacts/SG-LEVEL-20261209/producer/final-packages"
+ ```
+ 
+ ```csharp

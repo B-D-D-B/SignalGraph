@@ -64,7 +64,7 @@ public class EdgeTests
 
     static OrderedDictionary D(params object?[] pairs)
     {
-        var d = Paths.NewDictionary();
+        var d = ValueData.NewDictionary();
         for (int i = 0; i < pairs.Length; i += 2)
             d[(string)pairs[i]!] = pairs[i + 1];
         return d;
@@ -178,12 +178,12 @@ public class EdgeTests
     {
         var d = D();
         Assert.True(Mutations.AddPathToDictionary(d, "'a.b,c'.'@'", 8).Success());
-        Assert.Equal(8, Paths.ResolvePathFromDictionary(d, "'a.b,c'.'@'").Result);
+        Assert.Equal(8, SignalPath.Resolve(source: d, path: "'a.b,c'.'@'", missingSeverity: SignalLevel.Critical).Result);
         var s = S();
         foreach (var slot in new[] { "%", "!", "~" })
         {
             Assert.True(Mutations.AddPathToDictionary(s, slot, d).Success());
-            Assert.Same(d, Paths.ResolvePathFromDictionary(s, slot).Result);
+            Assert.Same(d, SignalPath.Resolve(source: s, path: slot, missingSeverity: SignalLevel.Critical).Result);
         }
         var readOnly = new System.Collections.ObjectModel.ReadOnlyDictionary<string, object>(
             new Dictionary<string, object> { ["x"] = 1 }
@@ -214,17 +214,17 @@ public class EdgeTests
     {
         var d = D();
         Assert.True(Mutations.AddPathToDictionary(d, path, 1).Success());
-        Assert.Equal(1, Paths.ResolvePathFromDictionary(d, path).Result);
+        Assert.Equal(1, SignalPath.Resolve(source: d, path: path, missingSeverity: SignalLevel.Critical).Result);
     }
 
     [Fact]
     public void XmlMiniLanguageAndAttributes()
     {
         var d = D("xml", "<r><v Name='trace'><x>1</x></v><v Name='other'><x>2</x></v></r>");
-        var value = Paths.ResolvePathFromDictionary(d, "xml^r.v[Name=trace].x");
+        var value = SignalPath.Resolve(source: d, path: "xml^r.v[Name=trace].x", missingSeverity: SignalLevel.Critical);
         Assert.True(value.Success());
         Assert.Equal("1", value.Result);
-        var node = Paths.ResolvePathFromDictionary(d, "xml^/r/v[1]");
+        var node = SignalPath.Resolve(source: d, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical);
         Assert.Equal("trace", ((IDictionary)node.Result)["@Name"]);
     }
 
@@ -236,7 +236,7 @@ public class EdgeTests
         source.LogRecovery("fixed");
         var target = S();
         target.MergeSignal(source);
-        Assert.Equal("Warning", target.Level);
+        Assert.Equal(SignalLevel.Warning, target.Level);
         Assert.All(source.Entries, e => Assert.Same(source, e.Signal));
     }
 
@@ -277,7 +277,7 @@ public class EdgeTests
                 JToken.DeepEquals(
                     item["result"],
                     JToken.FromObject(
-                        Paths.ResolvePathFromDictionary(signal, (string)item["path"]!).Result
+                        SignalPath.Resolve(source: signal, path: (string)item["path"]!, missingSeverity: SignalLevel.Critical).Result
                     )
                 )
             );

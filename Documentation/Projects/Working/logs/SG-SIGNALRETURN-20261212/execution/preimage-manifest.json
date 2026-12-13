@@ -1,0 +1,177 @@
+[
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Graph.cs",
+    "sha256": "A5C2D3F5BF3B4831A0282DCC40603405B2374A92EFAAE6DD22A5B208E243BB2F",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Graph.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphJson.cs",
+    "sha256": "1BE63DCE02AB1D042135095C163E13CD28A5E75033FA3A06116D4CD9637B8318",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/GraphJson.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/GraphUtilities.cs",
+    "sha256": "18A4C673F1DBE82A76A60444170FE6D06D6808F5F469AB7F1CB62125298807C5",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/GraphUtilities.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ISignal.cs",
+    "sha256": "7964EB1A5B99F4C37F89B8EB73C92D3B34383A30E9BC88E3287A1C1E7B4F361F",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/ISignal.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ISignal{T}.cs",
+    "sha256": "DCA0DAED6FF6D0BA9F00C37BE8BF1229A29FBF93E96A7F39392BF6F688809A9E",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/ISignal{T}.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ISignalEntry.cs",
+    "sha256": "E683E8E51701946F70D49BDF2836C66710BC8DF90B14A9D7AD93D4FE22454E59",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/ISignalEntry.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Mutations.cs",
+    "sha256": "4D0F39B66969A4F01CA789116D4E1262D06D519AC21CA5D8980CEFD3109DE22D",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Mutations.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Paths.cs",
+    "sha256": "0DA02910139B1BB606826431F0800C24E8FFB3E20B612F8F8BB408FAB0A33B68",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Paths.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Readme.md",
+    "sha256": "C7528985164A77031B0CFB1BD391EA47E617FAC2C062B34D08F447D10A65221D",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Readme.md"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.cs",
+    "sha256": "D1F67CDE0EF4653F0220A1CF911550902DD150E88BFE53D4E4BED846B5D5F53A",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Signal.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal.State.cs",
+    "sha256": "563DA126AF36AF9CDB9E0C4868E54F7602C12BE8B776DAADA2363827CC7B41BB",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Signal.State.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/Signal{T}.cs",
+    "sha256": "A6E3D93104D7AD22E3C0BA11FEA874A4DAD68F888402E391DD42FB5CA4980893",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/Signal{T}.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalEntry.cs",
+    "sha256": "CF612E0734248DA098F5060BDCC0AE68658F296C3777354DE602345760F3B1B8",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalEntry.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.csproj",
+    "sha256": "823C958D9972FF73EDF35CE8468CB48D83A61E3CC62DCDAF6F70C8A13F49EF48",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalGraph.csproj"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalGraph.slnx",
+    "sha256": "854CACCA9A97A9B31C0E2035D05D5CED7D102C863B294E7CEEB04318F0AAC76D",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalGraph.slnx"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalJson.cs",
+    "sha256": "2724F7E3CE455397E54BD90BA501C365B12687985B1ADA82C9E00479B5221FC0",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalJson.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/SignalPath.cs",
+    "sha256": "42DA804FFADF78B8CDE556C14D873AE33B75BCF54D9DBF2BEF07AC61B7ED2708",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/SignalPath.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Src/CSharp/ValueData.cs",
+    "sha256": "DE1DD764E21275991999512A125277BCA86FA575B0D39577CB8376924E89E7A9",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Src/CSharp/ValueData.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalReviewTests.cs",
+    "sha256": "79372C133A90A2075E93E47AF111F863FCC29537FCA56A97CB0ABAA67D794EDA",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/CanonicalReviewTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/CanonicalTests.cs",
+    "sha256": "2B673E1AA8552A12C0DD84F652EDE682FD9BD15E62254CB9F7FD7FCE1B3A9115",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/CanonicalTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ContractTests.cs",
+    "sha256": "648C5902EF0FE4D8F39C5A81CEB91F0C2ADE7FEDE58D09C65450BA29298A8745",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ContractTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/EdgeTests.cs",
+    "sha256": "69C43E3BB126F889CD95E15BAB820CC683F5E1C2B5EFFD1DCE45CB9B94E376DD",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/EdgeTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/FollowupReviewTests.cs",
+    "sha256": "78B608F8A060CC63EEFFA08F49CF600DBE86921F7B35FB3F5CFD355893232B06",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/FollowupReviewTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/IDictionaryMutationTests.cs",
+    "sha256": "E338058FBA27F30987957541A97206005B655D1CC4AF8A90CCD346BEC7E4C75D",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/IDictionaryMutationTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValueDataTests.cs",
+    "sha256": "A3F8BE6E831DF241FC35F4189AFF0AE80F517102ED7DDFA08B50975CCE876B8C",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/NativeValueDataTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/NativeValuePathTests.cs",
+    "sha256": "E550D588896553061776574C3C95DD8F815298A257C9246BB653DA1F4B1E547F",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/NativeValuePathTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/QuotedWritePathTests.cs",
+    "sha256": "34F6B56D1AF52F6EFB281A516C85964B8684EB8FBD5AA0BB0C53D5E7A7D0CF9F",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/QuotedWritePathTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs",
+    "sha256": "CCD2D38DF24972D4072CDD0082AB4FC8F676A8BE71153672214A42CBB87A4E42",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ReviewerDepthRepro.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/ReviewerRepros.cs",
+    "sha256": "A4CDE9A49641D67E28A492A169974A59FD1907FD756070BD2D9632CA4B32A022",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/ReviewerRepros.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalLevelTests.cs",
+    "sha256": "A722866855AD0480F008C5E87B03F6DA8CF37505EE308038E693A32A89B967D2",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/SignalLevelTests.cs"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/README.md",
+    "sha256": "48BAED3EC736AC0C6DE14A1012CBFA8507AF91A311D17851F9E1B84E2EF527C6",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/README.md"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/MIGRATION_3.0.md",
+    "sha256": "2723A7504B14A6820033E4DBD68637B4DC9C09B1CFF13307FDB204D3FB101818",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/MIGRATION_3.0.md"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-Package.ps1",
+    "sha256": "B590D0C8CBF810299F963D1CB7CD5319E0FC26B3F0F77D4C9C05E6F9B578CDD2",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/tools/Test-Package.ps1"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/tools/Test-IDictionaryNativePowerShell.ps1",
+    "sha256": "25F6D811372B3F531EB5C160FC8F6EA7F4F5B476E6A99F20560BE507AA41F9CC",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/tools/Test-IDictionaryNativePowerShell.ps1"
+  },
+  {
+    "path": "D:/GitHub/SiliconDreamArtists/SignalGraph/Tests/SignalGraph.Tests/SignalGraph.Tests.csproj",
+    "sha256": "D746EFAD022834982AFAE36EBD163FB216E03969AE36C5A4710E807694D2B05C",
+    "preimage": "Documentation/Projects/Working/logs/SG-SIGNALRETURN-20261212/execution/preimages/Tests/SignalGraph.Tests/SignalGraph.Tests.csproj"
+  }
+]

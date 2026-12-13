@@ -5,33 +5,80 @@ using Microsoft.Extensions.Logging;
 
 namespace SignalGraph
 {
+    // Optional structured emission preserves origin without changing retained entry ownership.
+    public interface ISignalEntryLogger : ILogger
+    {
+        void LogEntry(Signal signal, SignalEntry entry);
+    }
+
+    public enum SignalLevel
+    {
+        Unspecified = 0,
+        Information = 1,
+        Warning = 2,
+        Critical = 3
+    }
+
     public static class Severity
     {
-        public static string Validate(string level)
+        public static SignalLevel Validate(SignalLevel level)
         {
-            foreach (var name in new[] { "Unspecified", "Information", "Warning", "Critical" })
-                if (string.Equals(name, level, StringComparison.OrdinalIgnoreCase))
-                    return name;
-            throw new ArgumentException(
-                "Severity must be Unspecified, Information, Warning or Critical.",
-                nameof(level)
-            );
+            switch (level)
+            {
+                case SignalLevel.Unspecified:
+                case SignalLevel.Information:
+                case SignalLevel.Warning:
+                case SignalLevel.Critical: return level;
+                default: throw new ArgumentException("Undefined signal level.", nameof(level));
+            }
         }
 
-        internal static int Rank(string level) =>
-            Array.IndexOf(
-                new[] { "Unspecified", "Information", "Warning", "Critical" },
-                Validate(level)
-            );
+        internal static SignalLevel Concrete(SignalLevel level)
+        {
+            Validate(level);
+
+            return level;
+        }
+
+        public static SignalLevel ParseWireName(string level)
+        {
+            if (string.Equals(level, "Unspecified", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Unspecified;
+            if (string.Equals(level, "Information", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Information;
+            if (string.Equals(level, "Warning", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Warning;
+            if (string.Equals(level, "Critical", StringComparison.OrdinalIgnoreCase)) return SignalLevel.Critical;
+            throw new ArgumentException("Severity must be Unspecified, Information, Warning or Critical.", nameof(level));
+        }
+
+        public static string ToWireName(SignalLevel level)
+        {
+            switch (Concrete(level))
+            {
+                case SignalLevel.Unspecified: return "Unspecified";
+                case SignalLevel.Information: return "Information";
+                case SignalLevel.Warning: return "Warning";
+                case SignalLevel.Critical: return "Critical";
+                default: throw new ArgumentException("Undefined signal level.", nameof(level));
+            }
+        }
+        internal static int Rank(SignalLevel level)
+        {
+            switch (Concrete(level))
+            {
+                case SignalLevel.Unspecified: return 0;
+                case SignalLevel.Information: return 1;
+                case SignalLevel.Warning: return 2;
+                default: return 3;
+            }
+        }
     }
 
     public partial class Signal : ISignal, ILogger
     {
-        private string level = "Information";
-        public string Level
+        private SignalLevel level = SignalLevel.Information;
+        public SignalLevel Level
         {
             get => level;
-            set => level = Severity.Validate(value);
+            set => level = Severity.Concrete(value);
         }
         private List<SignalEntry> entries = new List<SignalEntry>();
 
@@ -48,15 +95,15 @@ namespace SignalGraph
         public static Signal Start(string name, object reversePointer) =>
             new Signal { Name = name, ReversePointer = reversePointer };
 
-        public bool Failure() => Level == "Critical";
+        public bool Failure() => Level == SignalLevel.Critical;
 
         public bool Success() => !Failure();
 
-        public void UpdateLevel(string newLevel) => UpdateLevel(newLevel, null);
+        public void UpdateLevel(SignalLevel newLevel) => UpdateLevel(newLevel, null);
 
-        public void UpdateLevel(string newLevel, string[] tags)
+        public void UpdateLevel(SignalLevel newLevel, string[] tags)
         {
-            newLevel = Severity.Validate(newLevel);
+            newLevel = Severity.Concrete(newLevel);
             var set = new HashSet<string>(
                 tags ?? Array.Empty<string>(),
                 StringComparer.OrdinalIgnoreCase
@@ -64,28 +111,36 @@ namespace SignalGraph
             if (set.Contains("Recovery") || set.Contains("Mute"))
             {
                 if (Failure())
-                    Level = "Warning";
+                    Level = SignalLevel.Warning;
             }
             else if (!set.Contains("Diagram") && Severity.Rank(newLevel) > Severity.Rank(Level))
                 Level = newLevel;
         }
 
-        public Signal LogMessage(string level, string message) =>
+        public Signal LogMessage(SignalLevel level, string message) =>
             LogMessage(level, message, null, null);
 
-        public Signal LogMessage(string level, string message, string[] tags) =>
+        public Signal LogMessage(SignalLevel level, string message, string[] tags) =>
             LogMessage(level, message, tags, null);
 
-        public Signal LogMessage(string level, string message, string[] tags, Exception exception)
+        public Signal LogMessage(SignalLevel level, string message, string[] tags, Exception exception)
         {
-            level = Severity.Validate(level);
+            if (level == SignalLevel.Critical)
+            {
+
+            }
+            level = Severity.Concrete(level);
             var entry = new SignalEntry(this, level, message, tags, exception, null);
             Entries.Add(entry);
             UpdateLevel(level, tags);
-            if (Logger != null && !ReferenceEquals(Logger, this))
+            if (Logger is ISignalEntryLogger structured)
+            {
+                try { structured.LogEntry(this, entry); } catch { }
+            }
+            else if (Logger != null && !ReferenceEquals(Logger, this))
                 Logger.Log(
-                    level == "Critical" ? LogLevel.Critical
-                        : level == "Warning" ? LogLevel.Warning
+                    level == SignalLevel.Critical ? LogLevel.Critical
+                        : level == SignalLevel.Warning ? LogLevel.Warning
                         : LogLevel.Information,
                     new EventId(),
                     entry.Message,
@@ -98,12 +153,12 @@ namespace SignalGraph
         public Signal LogInformation(string message) => LogInformation(message, null);
 
         public Signal LogInformation(string message, string[] tags) =>
-            LogMessage("Information", message, tags);
+            LogMessage(SignalLevel.Information, message, tags);
 
         public Signal LogWarning(string message) => LogWarning(message, null);
 
         public Signal LogWarning(string message, string[] tags) =>
-            LogMessage("Warning", message, tags);
+            LogMessage(SignalLevel.Warning, message, tags);
 
         public Signal LogCritical(string message) => LogCritical(message, null, null);
 
@@ -111,7 +166,7 @@ namespace SignalGraph
             LogCritical(message, tags, null);
 
         public Signal LogCritical(string message, string[] tags, Exception exception) =>
-            LogMessage("Critical", message, tags, exception);
+            LogMessage(SignalLevel.Critical, message, tags, exception);
 
         public Signal LogVerbose(string message) => LogInformation(message, new[] { "Verbose" });
 
@@ -150,12 +205,16 @@ namespace SignalGraph
             Func<TState, Exception, string> formatter
         )
         {
+            if (logLevel == LogLevel.Critical)
+            {
+
+            }
             if (logLevel == LogLevel.None)
                 return;
             LogMessage(
-                logLevel >= LogLevel.Error ? "Critical"
-                    : logLevel == LogLevel.Warning ? "Warning"
-                    : "Information",
+                logLevel >= LogLevel.Error ? SignalLevel.Critical
+                    : logLevel == LogLevel.Warning ? SignalLevel.Warning
+                    : SignalLevel.Information,
                 formatter(state, exception),
                 logLevel <= LogLevel.Debug ? new[] { "Verbose" } : null,
                 exception

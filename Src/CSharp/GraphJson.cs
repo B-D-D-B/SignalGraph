@@ -30,7 +30,7 @@ namespace SignalGraph
                     return scalar.DeepClone();
                 if (value is JObject jsonObject)
                 {
-                    var properties = Paths.NewDictionary();
+                    var properties = ValueData.NewDictionary();
                     foreach (var property in jsonObject.Properties())
                         properties[property.Name] = property.Value;
                     return encode(properties, depth);
@@ -55,7 +55,7 @@ namespace SignalGraph
                         node["signalId"] = s.Id;
                         node["created"] = s.CreatedDate;
                         node["modified"] = s.ModifiedDate;
-                        node["level"] = s.Level;
+                        node["level"] = Severity.ToWireName(s.Level);
                         node["tags"] = JArray.FromObject(s.Tags);
                         node["meta"] = encode(s.Meta, depth + 1);
                         node["result"] = encode(s.Result, depth + 1);
@@ -193,7 +193,7 @@ namespace SignalGraph
                         return items.Select(t => decode(t, depth + 1)).ToList();
                     if (kind == "dictionary")
                     {
-                        var dictionary = Paths.NewDictionary();
+                        var dictionary = ValueData.NewDictionary();
                         foreach (var pair in items)
                         {
                             if (

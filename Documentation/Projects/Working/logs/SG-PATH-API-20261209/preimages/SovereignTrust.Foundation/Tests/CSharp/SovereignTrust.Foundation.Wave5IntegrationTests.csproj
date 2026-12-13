@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><EnableDefaultCompileItems>false</EnableDefaultCompileItems><GeneratePackageOnBuild>false</GeneratePackageOnBuild></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="SovereignTrust.Foundation"><HintPath>$(Wave5Candidate)/SovereignTrust.Foundation.dll</HintPath></Reference>
+    <Reference Include="SignalGraph"><HintPath>$(Wave5Candidate)/SignalGraph.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(Wave5Candidate)/Newtonsoft.Json.dll</HintPath></Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(Wave5Candidate)/Microsoft.Extensions.Logging.Abstractions.dll</HintPath></Reference>
+    <Compile Include="Wave5.Threading.cs" />
+  </ItemGroup>
+</Project>

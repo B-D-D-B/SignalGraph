@@ -1,0 +1,27 @@
+<Project>
+  <Target Name="IncludeNativeConsumer" BeforeTargets="_GetCopyToOutputDirectoryItemsFromThisProject;GetCopyToPublishDirectoryItems"
+          DependsOnTargets="ResolveProjectReferences" Condition="'$(SDAFusionDeveloperBuild)' != 'true'">
+    <PropertyGroup>
+      <NativeConsumerDirectory>@(NativeConsumerOutput->'%(RootDir)%(Directory)')</NativeConsumerDirectory>
+      <NativePackageStage>$(IntermediateOutputPath)native-package</NativePackageStage>
+    </PropertyGroup>
+    <Error Condition="'$(NativeConsumerDirectory)' == ''" Text="Native consumer output is unavailable." />
+    <Error Condition="'$(NativePackageRoot)' == '' Or '$(NativePackageTransferManifest)' == ''"
+           Text="An exact released NativePackageRoot and NativePackageTransferManifest are required." />
+    <Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -File &quot;$(MSBuildThisFileDirectory)../../../Tools/Stage-NativePackage.ps1&quot; -PackageRoot &quot;$(NativePackageRoot)&quot; -TransferManifest &quot;$(NativePackageTransferManifest)&quot; -Destination &quot;$([System.IO.Path]::GetFullPath('$(NativePackageStage)'))&quot;" />
+    <ItemGroup>
+      <_NativePackageFile Include="$(NativePackageStage)/**/*" />
+      <ContentWithTargetPath Include="@(_NativePackageFile)"
+               TargetPath="native/%(_NativePackageFile.RecursiveDir)%(_NativePackageFile.Filename)%(_NativePackageFile.Extension)"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <ContentWithTargetPath Include="$(NativeConsumerDirectory)SovereignTrust.Conductor.Native.dll"
+               TargetPath="native/SovereignTrust.Conductor.Native.dll"
+               CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <Target Name="IncludeSDAFusionDeveloperNativeConsumer" BeforeTargets="_GetCopyToOutputDirectoryItemsFromThisProject;GetCopyToPublishDirectoryItems" DependsOnTargets="ResolveProjectReferences" Condition="'$(SDAFusionDeveloperBuild)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup><NativeConsumerDirectory>@(NativeConsumerOutput->'%(RootDir)%(Directory)')</NativeConsumerDirectory><SDAFusionDeveloperStage>$(IntermediateOutputPath)native-package/</SDAFusionDeveloperStage></PropertyGroup>
+    <Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -File &quot;$(SDAFusionHarnessRoot)Build-DeveloperPackage.ps1&quot; -Mode Stage -DeveloperRoot &quot;$(SDAFusionDeveloperRoot)&quot; -NativeOutput &quot;$(NativeConsumerDirectory).&quot; -Destination &quot;$([System.IO.Path]::GetFullPath('$(SDAFusionDeveloperStage)')).&quot;" />
+    <ItemGroup><_SDAFusionNativeFile Include="$(SDAFusionDeveloperStage)**/*" /><ContentWithTargetPath Include="@(_SDAFusionNativeFile)" TargetPath="native/%(_SDAFusionNativeFile.RecursiveDir)%(_SDAFusionNativeFile.Filename)%(_SDAFusionNativeFile.Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" /></ItemGroup>
+  </Target>
+</Project>

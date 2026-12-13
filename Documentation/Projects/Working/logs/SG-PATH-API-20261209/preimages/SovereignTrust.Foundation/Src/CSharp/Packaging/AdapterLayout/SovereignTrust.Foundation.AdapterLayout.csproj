@@ -1,0 +1,81 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><FoundationRepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../'))</FoundationRepositoryRoot><FoundationSourceRoot>$(FoundationRepositoryRoot)/Src/CSharp/Foundation</FoundationSourceRoot><AdapterRepositoryRoot>$([System.IO.Path]::GetFullPath('$(FoundationRepositoryRoot)/../SovereignTrust.Adapters'))</AdapterRepositoryRoot><IsPackable>false</IsPackable><Deterministic>true</Deterministic>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <AssemblyName>SovereignTrust.Foundation</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(FoundationSourceRoot)/AssemblyInfo.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/MappedAdapters.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/ConductionCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/FabCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/FormatCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/HydrationCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/MapCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/MemoryCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/MergeCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/PlanCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/SignalCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/TokenCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/TransformCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Storage/Storage_EmbeddedFileSystem.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Conduction.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Dynamic.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Environment.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Formatter.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Generator.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Memory.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Navigator.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_Storage.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Token/Token_System.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Conduction/Conductor.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Conduction/Conductor.Runtime.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Conduction/Conduit.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Token/TokenExpansion.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Token/TokenFunctions.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Token/TokenFunctions.Dynamic.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Conduction/EnvironmentInitializer.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Wrappers/Adapters/AdapterDispatcher.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Wrappers/Adapters/FabRegistry.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Wrappers/Adapters/IAdapterInvoker.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Execution/ExecutionAttemptOutcome.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Execution/ExecutionContext.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Execution/ExecutionHttpSender.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Execution/ExecutionPolicy.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Execution/ExecutionSummary.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Execution/ServiceAdmissionRegistry.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/ExecutionCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/ProcessCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/RestCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Graph/SignalSnapshotCodec.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Threading/PhaseTaskRegistry.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Threading/PhaseTask.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Threading/PhaseTaskStatus.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Threading/PhaseStopStatus.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Threading/PhaseCompletionEnvelope.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Threading/PhaseWorkerPool.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/PlanCondenser.Async.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/ConduitCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Classes/Adapters/Condenser/GraphCondenser.cs" />
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/ResourceRouteResolver.cs" />
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions"><HintPath>$(MSBuildThisFileDirectory)deps/Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(AdapterRepositoryRoot)/Dependencies/AdapterLayout/Foundation.Native/Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(AdapterRepositoryRoot)/Dependencies/AdapterLayout/Foundation.Native/Newtonsoft.Json.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="SignalGraph"><HintPath>$(FoundationRepositoryRoot)/Src/CSharp/Dependencies/SignalGraph/3.0.1-nativevalues.1/SignalGraph.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Compile Include="$(FoundationSourceRoot)/Utilities/Adapters/Condenser/Execution/ExecutionRestResourceBinding.cs" />
+  </ItemGroup>
+</Project>

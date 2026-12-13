@@ -1,0 +1,57 @@
+{
+  "Tags": [
+    "Source"
+  ],
+  "CreatedDate": "2026-11-15T00:38:21.4109088-08:00",
+  "ModifiedDate": "2026-11-15T00:38:21.411095-08:00",
+  "Pointer": null,
+  "ReversePointer": null,
+  "Jacket": null,
+  "Result": {
+    "Zero": 0,
+    "False": false,
+    "Empty": "",
+    "Child": {
+      "Value": "source"
+    },
+    "Items": [
+      1,
+      2
+    ]
+  },
+  "Control": null,
+  "Name": "source-dto",
+  "Id": "784c7ad2-a9ea-4961-aa0e-a040028f56ec",
+  "Level": "Information",
+  "LevelId": 4,
+  "Meta": {
+    "Tags": [
+      "Source"
+    ],
+    "Purpose": "fixture"
+  },
+  "Entries": [
+    {
+      "Level": "Information",
+      "Tags": [
+        "Trace"
+      ],
+      "Message": " hello\\nworld",
+      "Exception": null,
+      "CreatedDate": "2026-11-15T00:38:21.4547074-08:00",
+      "ModifiedDate": "2026-11-15T00:38:21.4549259-08:00",
+      "LastModifiedDate": "0001-01-01T00:00:00",
+      "CreatedBy": null,
+      "LastModifiedBy": null,
+      "IsReadOnly": false,
+      "Signal": null,
+      "Meta": {
+        "Tags": [
+          "Trace"
+        ],
+        "Type": "SignalEntry",
+        "EmojiTag": "✨✅"
+      }
+    }
+  ]
+}

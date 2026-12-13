@@ -1,0 +1,288 @@
+Tests/SignalGraph.Tests\CanonicalTests.cs:16:        var empty = new SignalEntry(
+Tests/SignalGraph.Tests\CanonicalTests.cs:18:            SignalLevel.Information,
+Tests/SignalGraph.Tests\CanonicalTests.cs:45:    public void InvalidEntrySeverityRollsBackEarlierAppendWrites()
+Tests/SignalGraph.Tests\CanonicalTests.cs:55:        Assert.Equal(SignalLevel.Information, owner.Entries[0].Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:81:        Assert.Equal(SignalLevel.Information, signal.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:140:            Assert.Equal(SignalLevel.Information, signal.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:150:        var entry = new SignalEntry(
+Tests/SignalGraph.Tests\CanonicalTests.cs:152:            SignalLevel.Warning,
+Tests/SignalGraph.Tests\CanonicalTests.cs:158:        Assert.Equal(SignalLevel.Warning, entry.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:159:        Assert.Equal(2, entry.LevelValue);
+Tests/SignalGraph.Tests\CanonicalTests.cs:177:        var comparer = new SignalEntryComparer();
+Tests/SignalGraph.Tests\CanonicalTests.cs:178:        var same = new SignalEntry
+Tests/SignalGraph.Tests\CanonicalTests.cs:182:            Level = entry.Level,
+Tests/SignalGraph.Tests\CanonicalTests.cs:197:    public void InvalidWireSeverityNeverMutatesState(string? invalid)
+Tests/SignalGraph.Tests\CanonicalTests.cs:199:        Assert.Throws<ArgumentException>(() => Severity.ParseWireName(invalid!));
+Tests/SignalGraph.Tests\CanonicalTests.cs:204:        Assert.Equal(SignalLevel.Information, signal.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:211:        signal.Level = SignalLevel.Warning;
+Tests/SignalGraph.Tests\CanonicalTests.cs:212:        Assert.Equal(SignalLevel.Warning, signal.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:213:        Assert.Same(signal, signal.LogMessage(SignalLevel.Critical, "failure", null, new Exception("x")));
+Tests/SignalGraph.Tests\CanonicalTests.cs:218:        Assert.Equal(SignalLevel.Warning, signal.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:253:        Assert.Equal(SignalLevel.Information, signal.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:272:        Assert.Equal(SignalLevel.Information, signal.Level);
+Tests/SignalGraph.Tests\CanonicalTests.cs:274:        Assert.Equal(0L, SignalPath.Resolve(source: signal, path: "@.Zero", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\CanonicalTests.cs:275:        Assert.Equal(false, SignalPath.Resolve(source: signal, path: "@.False", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\CanonicalTests.cs:276:        Assert.Equal("", SignalPath.Resolve(source: signal, path: "@.Empty", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\CanonicalTests.cs:277:        Assert.Equal("source", SignalPath.Resolve(source: signal, path: "@.Child.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\CanonicalTests.cs:335:        Assert.Equal(SignalLevel.Warning, round.Grid["same"].Level);
+Tests/SignalGraph.Tests\CanonicalReviewTests.cs:26:        var entry = new SignalEntry { Tags = null! };
+Tests/SignalGraph.Tests\FollowupReviewTests.cs:95:        signal.Level = SignalLevel.Warning;
+Tests/SignalGraph.Tests\ContractTests.cs:116:        Assert.Equal(SignalLevel.Warning, s.Level);
+Tests/SignalGraph.Tests\ContractTests.cs:119:        Assert.Equal(SignalLevel.Warning, s.Level);
+Tests/SignalGraph.Tests\ContractTests.cs:120:        s.LogMessage(SignalLevel.Critical, "diagram", new[] { "Diagram" });
+Tests/SignalGraph.Tests\ContractTests.cs:121:        Assert.Equal(SignalLevel.Warning, s.Level);
+Tests/SignalGraph.Tests\ContractTests.cs:131:        Assert.Equal(1, entry.LevelValue);
+Tests/SignalGraph.Tests\ContractTests.cs:149:        Assert.Equal(SignalLevel.Warning, target.Level);
+Tests/SignalGraph.Tests\ContractTests.cs:168:        Assert.Equal(SignalLevel.Warning, graph.RegisterResultAsSignal("ALPHA", 2).Level);
+Tests/SignalGraph.Tests\ContractTests.cs:174:        Assert.Equal(SignalLevel.Warning, graph.UnRegisterSignal("missing").Level);
+Tests/SignalGraph.Tests\ContractTests.cs:262:        Assert.Equal(9, SignalPath.Resolve(source: d, path: "'a.b,c^d'.'@'", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:263:        Assert.Equal(7, SignalPath.Resolve(source: d, path: "$", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:264:        Assert.Null(SignalPath.Resolve(source: d, path: "null,missing,zero", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:265:        Assert.Equal(false, SignalPath.Resolve(source: d, path: "false", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:266:        Assert.Equal("", SignalPath.Resolve(source: d, path: "empty", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:267:        Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: d, path: "null", missingSeverity: SignalLevel.Critical).Status);
+Tests/SignalGraph.Tests\ContractTests.cs:268:        Assert.True(SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:270:        var warning = SignalPath.Resolve(source: d, path: "missing", missingSeverity: SignalLevel.Warning, signalTags: new[] { "test" }).Signal;
+Tests/SignalGraph.Tests\ContractTests.cs:271:        Assert.Equal(SignalLevel.Warning, warning.Level);
+Tests/SignalGraph.Tests\ContractTests.cs:279:        Assert.Same(s, SignalPath.Resolve(source: s, path: "$", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:280:        Assert.Same(g.Signal, SignalPath.Resolve(source: g, path: "$", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:281:        Assert.Same(d, SignalPath.Resolve(source: s, path: "%", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:282:        Assert.Same(d, SignalPath.Resolve(source: s, path: "~", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:283:        Assert.Same(d, SignalPath.Resolve(source: s, path: "!", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:284:        Assert.Equal(5, SignalPath.Resolve(source: s, path: "*.#.x.@", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:285:        Assert.IsType<Signal>(SignalPath.Resolve(source: s, path: "*.#.x", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:286:        Assert.True(SignalPath.Resolve(source: d, path: "'bad", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:287:        Assert.True(SignalPath.Resolve(source: d, path: "a..b", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:288:        Assert.True(SignalPath.Resolve(source: d, path: ":", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:289:        Assert.True(SignalPath.Resolve(source: d, path: "x[bad]", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:290:        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:291:        Assert.Null(SignalPath.Resolve(source: d, path: "missing", defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:292:        Assert.Equal(0, SignalPath.Resolve(source: d, path: "zero", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:307:        Assert.Equal(1, SignalPath.Resolve(source: d, path: "rows.0.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:308:        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows[1].Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:309:        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Beta.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:310:        Assert.Equal(2, SignalPath.Resolve(source: d, path: "rows.Name=beta.Value", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:313:                SignalPath.Resolve(source: d, path: "rows[Name='alpha'][Value!='2']", missingSeverity: SignalLevel.Critical).Signal.Result
+Tests/SignalGraph.Tests\ContractTests.cs:320:                    SignalPath.Resolve(source: d, path: "rows[Name~=i'al*']", missingSeverity: SignalLevel.Critical).Signal.Result
+Tests/SignalGraph.Tests\ContractTests.cs:325:            SignalPath.Resolve(source: d, path: "rows[Name~='al*']", missingSeverity: SignalLevel.Critical).Status);
+Tests/SignalGraph.Tests\ContractTests.cs:330:        Assert.True(SignalPath.Resolve(source: d, path: "rows.-1", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:331:        Assert.True(SignalPath.Resolve(source: d, path: "rows[99]", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:335:            Assert.IsType<List<object>>(SignalPath.Resolve(source: xml, path: "xml^/r/v", missingSeverity: SignalLevel.Critical).Signal.Result)
+Tests/SignalGraph.Tests\ContractTests.cs:337:        Assert.Equal("a", SignalPath.Resolve(source: xml, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:338:        Assert.True(SignalPath.Resolve(source: xml, path: "xml^/r/missing", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:339:        Assert.Null(SignalPath.Resolve(source: xml, path: "xml^/r/missing", defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:341:            SignalPath.Resolve(source: D("xml", "<!DOCTYPE r SYSTEM 'file:///bad'><r/>"), path: "xml^/r", missingSeverity: SignalLevel.Critical).Signal
+Tests/SignalGraph.Tests\ContractTests.cs:351:        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:353:        Assert.Equal(4, SignalPath.Resolve(source: d, path: "a.c", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:355:        Assert.Equal(3, SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:375:        Assert.True(SignalPath.Resolve(source: d, path: "a.b", missingSeverity: SignalLevel.Critical).Signal.Failure());
+Tests/SignalGraph.Tests\ContractTests.cs:384:        Assert.Equal(7, SignalPath.Resolve(source: s, path: "*.#.auto.@.x", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ContractTests.cs:402:        Assert.Equal(SignalLevel.Warning, built.Level);
+Tests/SignalGraph.Tests\EdgeTests.cs:181:        Assert.Equal(8, SignalPath.Resolve(source: d, path: "'a.b,c'.'@'", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\EdgeTests.cs:186:            Assert.Same(d, SignalPath.Resolve(source: s, path: slot, missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\EdgeTests.cs:217:        Assert.Equal(1, SignalPath.Resolve(source: d, path: path, missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\EdgeTests.cs:224:        var value = SignalPath.Resolve(source: d, path: "xml^r.v[Name=trace].x", missingSeverity: SignalLevel.Critical).Signal;
+Tests/SignalGraph.Tests\EdgeTests.cs:227:        var node = SignalPath.Resolve(source: d, path: "xml^/r/v[1]", missingSeverity: SignalLevel.Critical).Signal;
+Tests/SignalGraph.Tests\EdgeTests.cs:232:    public void MergedRecoveryEntriesLowerSeverityWithoutChangingOwners()
+Tests/SignalGraph.Tests\EdgeTests.cs:239:        Assert.Equal(SignalLevel.Warning, target.Level);
+Tests/SignalGraph.Tests\EdgeTests.cs:280:                        SignalPath.Resolve(source: signal, path: (string)item["path"]!, missingSeverity: SignalLevel.Critical).Signal.Result
+Tests/SignalGraph.Tests\ReviewerRepros.cs:103:        var read = SignalPath.Resolve(source: round, path: "@.Nested.Text", missingSeverity: SignalLevel.Critical).Signal;
+Tests/SignalGraph.Tests\ReviewerRepros.cs:116:        Assert.Equal("ok", SignalPath.Resolve(source: round, path: "@.Child.Text", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ReviewerRepros.cs:117:        Assert.Equal(7L, SignalPath.Resolve(source: round, path: "@.Values.0", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ReviewerRepros.cs:118:        Assert.Equal(false, SignalPath.Resolve(source: round, path: "@.Values.1", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ReviewerRepros.cs:119:        Assert.Equal("text", SignalPath.Resolve(source: round, path: "@.Values.3", missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\ReviewerRepros.cs:120:        Assert.Null(SignalPath.Resolve(source: round, path: "@.Values.2", defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal.Result);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:42:                defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Critical);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:49:            var ordinary = SignalPath.Resolve(source: root, path: "Missing,'Flag'", missingSeverity: SignalLevel.Critical);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:51:            var stopped = SignalPath.Resolve(source: root, path: "'Flag',Rows[Id='x']", missingSeverity: SignalLevel.Critical);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:54:                defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.Warning);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:57:            Assert.Equal(SignalLevel.Warning, Assert.Single(missing.Signal.Entries).Level); Assert.Single(logger.Events);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:143:        Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:210:        Assert.Equal(SignalLevel.Critical, Assert.Single(result.Signal.Entries).Level);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:217:        var lookup = SignalPath.Resolve(source: host, path: "Broken,Value", defaultValue: PathDefault.Supplied("default"), missingSeverity: SignalLevel.Warning);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:223:        Assert.Throws<ArgumentException>(() => SignalPath.Resolve(source: host, path: "Value", missingSeverity: (SignalLevel)99));
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:224:        Assert.Throws<ArgumentException>(() => SignalPath.Remove(source: host, path: "Value", missingSeverity: (SignalLevel)99));
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:242:            var quiet = SignalPath.Resolve(source: next, path: "Config.PreventReclone", defaultValue: PathDefault.Supplied(false), missingSeverity: SignalLevel.NotSpecified);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:245:            Assert.Equal(0, SignalPath.Resolve(source: ValueData.Dictionary("Zero", 0), path: "Missing,Zero", missingSeverity: SignalLevel.Critical).GetValueOrThrow());
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:247:            foreach (var level in new[] { SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning, SignalLevel.Critical })
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:252:                var result = SignalPath.Resolve(source: next, path: "Missing,AlsoMissing", defaultValue: supplied ? PathDefault.Supplied(0) : default, missingSeverity: level, signalTags: new[] { "path-test" });
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:254:                Assert.Equal(level, entry.Level); Assert.True(entry.ContainsTag("path-test"));
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:256:                if (level == SignalLevel.Critical) Assert.Throws<PathOperationException>(() => result.GetValue(owner: owner));
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:266:            var criticalMuted = SignalPath.Resolve(source: next, path: "Absent", missingSeverity: SignalLevel.Critical, signalTags: new[] { "Mute" });
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:370:                Assert.Equal(SignalLevel.Critical, entry.Level);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:409:        var warning = SignalPath.Remove(source: root, path: "Absent", missingSeverity: SignalLevel.Warning);
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:428:        root["Entry"] = new SignalEntry(Signal.Start("entry-owner"), SignalLevel.Information, "entry");
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:432:        var moveRollback = SignalPath.Move(source: root, sourcePath: "New", destinationPath: "Entry.Level");
+Tests/SignalGraph.Tests\NativeValuePathTests.cs:434:        Assert.Same(config, root["New"]); Assert.Equal(SignalLevel.Information, entry.Level);
+Tests/SignalGraph.Tests\ReviewerDepthRepro.cs:78:        var result = SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical).Signal;
+Src/CSharp\Mutations.cs:460:            bool noReplace, bool createParents, string destinationPath, SignalLevel missingSeverity, string[] tags)
+Src/CSharp\Mutations.cs:462:            Severity.Validate(missingSeverity);
+Src/CSharp\Mutations.cs:476:                op.LogMessage(SignalLevel.Critical, "Invalid path '" + path + "': " + error.Message, tags, error);
+Src/CSharp\Mutations.cs:502:                        if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
+Src/CSharp\Mutations.cs:513:                        if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
+Src/CSharp\Mutations.cs:521:                    if (action == "Remove") return MissingMutation(op, path, missingSeverity, tags);
+Src/CSharp\Mutations.cs:530:                    if (!exists) return MissingMutation(op, path, missingSeverity, tags);
+Src/CSharp\Mutations.cs:542:                    op.LogMessage(SignalLevel.Critical, "Path conflict: " + path, tags);
+Src/CSharp\Mutations.cs:554:                op.LogMessage(SignalLevel.Critical, "Path mutation failed '" + path + "': " + error.Message, tags, error);
+Src/CSharp\Mutations.cs:559:        static PathMutation MissingMutation(Signal op, string path, SignalLevel severity, string[] tags)
+Src/CSharp\Mutations.cs:561:            if (severity != SignalLevel.NotSpecified) op.LogMessage(severity, "Missing path: " + path, tags);
+Tests/SignalGraph.Tests\QuotedWritePathTests.cs:31:            var read = SignalPath.Resolve(source: root, path: path, defaultValue: PathDefault.Supplied(null), missingSeverity: SignalLevel.Critical).Signal;
+Src/CSharp\GraphUtilities.cs:120:            return SignalPath.Resolve(source: root, path: path, missingSeverity: SignalLevel.Critical).GetValueOrThrow();
+Src/CSharp\GraphUtilities.cs:250:                        missingSeverity: SignalLevel.Critical).GetValueOrThrow();
+Src/CSharp\ISignalEntry.cs:8:        SignalLevel Level { get; set; }
+Src/CSharp\ISignalEntry.cs:24:        int LevelValue { get; }
+Tests/SignalGraph.Tests\SignalLevelTests.cs:10:public class SignalLevelTests
+Tests/SignalGraph.Tests\SignalLevelTests.cs:38:        Assert.Equal(new[] { "NotSpecified", "Unspecified", "Information", "Warning", "Critical" }, Enum.GetNames<SignalLevel>());
+Tests/SignalGraph.Tests\SignalLevelTests.cs:39:        Assert.Equal(new[] { 0, 1, 2, 3, 4 }, Enum.GetValues<SignalLevel>().Select(v => (int)v));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:40:        ISignal signal = new Signal(); ISignalEntry entry = new SignalEntry();
+Tests/SignalGraph.Tests\SignalLevelTests.cs:41:        Assert.Equal(SignalLevel.Information, signal.Level); Assert.Equal(SignalLevel.Information, entry.Level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:42:        Assert.Equal(typeof(SignalLevel), typeof(ISignal).GetProperty("Level")!.PropertyType);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:43:        Assert.Equal(typeof(SignalLevel), typeof(ISignalEntry).GetProperty("Level")!.PropertyType);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:44:        Assert.Equal(SignalLevel.NotSpecified, typeof(SignalPath).GetMethod("Resolve")!.GetParameters().Single(p => p.Name == "missingSeverity").DefaultValue);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:45:        foreach (var level in Enum.GetValues<SignalLevel>().Skip(1))
+Tests/SignalGraph.Tests\SignalLevelTests.cs:47:            var value = new SignalEntry(new Signal(), level, "entry");
+Tests/SignalGraph.Tests\SignalLevelTests.cs:48:            Assert.Equal((int)level - 1, value.LevelValue);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:49:            Assert.Equal(level, Severity.Validate(level));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:51:        Assert.Equal(SignalLevel.NotSpecified, Severity.Validate(SignalLevel.NotSpecified));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:62:        var level = (SignalLevel)raw;
+Tests/SignalGraph.Tests\SignalLevelTests.cs:66:            var signal = Signal.Start("guard"); var entry = new SignalEntry();
+Tests/SignalGraph.Tests\SignalLevelTests.cs:67:            Assert.Throws<ArgumentException>(() => signal.Level = level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:68:            Assert.Throws<ArgumentException>(() => entry.Level = level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:69:            Assert.Throws<ArgumentException>(() => new SignalEntry(signal, level, "entry"));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:70:            Assert.Throws<ArgumentException>(() => new SignalEntry(signal, level, "entry", new[] { "tag" }));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:71:            Assert.Throws<ArgumentException>(() => new SignalEntry(signal, level, "entry", null, new Exception()));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:72:            Assert.Throws<ArgumentException>(() => new SignalEntry(signal, level, "entry", null, null, new object()));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:73:            Assert.Throws<ArgumentException>(() => signal.UpdateLevel(level));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:74:            Assert.Throws<ArgumentException>(() => signal.UpdateLevel(level, new[] { "Recovery" }));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:75:            Assert.Throws<ArgumentException>(() => signal.LogMessage(level, "bad"));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:76:            Assert.Throws<ArgumentException>(() => signal.LogMessage(level, "bad", null));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:77:            Assert.Throws<ArgumentException>(() => signal.LogMessage(level, "bad", null, new Exception()));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:79:            Assert.Throws<ArgumentException>(() => Severity.ToWireName(level));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:80:            Assert.Equal(SignalLevel.Information, signal.Level); Assert.Equal(SignalLevel.Information, entry.Level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:98:                Assert.Throws<ArgumentException>(() => SignalPath.Resolve(source: host, path: path, missingSeverity: (SignalLevel)raw));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:99:                Assert.Throws<ArgumentException>(() => SignalPath.Remove(source: host, path: path, missingSeverity: (SignalLevel)raw));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:101:            Assert.Throws<ArgumentException>(() => Severity.Validate((SignalLevel)raw));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:108:    [InlineData(SignalLevel.Unspecified, "Unspecified", 0)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:109:    [InlineData(SignalLevel.Information, "Information", 1)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:110:    [InlineData(SignalLevel.Warning, "Warning", 2)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:111:    [InlineData(SignalLevel.Critical, "Critical", 3)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:112:    public void WireNamesAndBothSignalEntryBoundariesRemainTextual(SignalLevel level, string name, int rank)
+Tests/SignalGraph.Tests\SignalLevelTests.cs:114:        Assert.Equal(name, Severity.ToWireName(level));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:115:        Assert.Equal(level, Severity.ParseWireName(name.ToLowerInvariant()));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:117:        signal.Entries.Add(new SignalEntry(signal, level, "entry"));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:120:        var round = Signal.FromJson(dto.ToString()); Assert.Equal(level, round.Level); Assert.Equal(rank, round.Entries[0].LevelValue);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:122:        Assert.Equal(level, Signal.FromJson(dto.ToString()).Entries[0].Level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:127:        Assert.Equal(level, graphRound.Level); Assert.Equal(level, graphRound.Entries[0].Level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:129:        Assert.Equal(level, Signal.FromJson(graph.ToString()).Entries[0].Level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:138:        Assert.Throws<ArgumentException>(() => Severity.ParseWireName((invalid as string)!));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:162:                var result = SignalPath.Resolve(source: source, path: "Missing", defaultValue: supplied ? PathDefault.Supplied(false) : default, missingSeverity: SignalLevel.NotSpecified);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:166:            Assert.Equal(PathResolutionStatus.Found, SignalPath.Resolve(source: source, path: "Null", missingSeverity: SignalLevel.NotSpecified).Status);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:167:            Assert.Equal(PathMutationStatus.UnchangedMissing, SignalPath.Remove(source: source, path: "Missing", missingSeverity: SignalLevel.NotSpecified).Status);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:169:            foreach (var level in Enum.GetValues<SignalLevel>().Skip(1))
+Tests/SignalGraph.Tests\SignalLevelTests.cs:171:                sink.Events.Clear(); var missing = SignalPath.Remove(source: source, path: "Missing", missingSeverity: level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:172:                Assert.Equal(level, Assert.Single(missing.Signal.Entries).Level);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:173:                Assert.Equal(level == SignalLevel.Critical ? LogLevel.Critical : level == SignalLevel.Warning ? LogLevel.Warning : LogLevel.Information, Assert.Single(sink.Events));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:175:            sink.Events.Clear(); var malformed = SignalPath.Remove(source: source, path: "'bad", missingSeverity: SignalLevel.NotSpecified);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:176:            Assert.Equal(SignalLevel.Critical, Assert.Single(malformed.Signal.Entries).Level); Assert.Single(sink.Events);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:177:            sink.Events.Clear(); var signal = Signal.Start("unspecified").LogMessage(SignalLevel.Unspecified, "entry");
+Tests/SignalGraph.Tests\SignalLevelTests.cs:178:            Assert.Equal(SignalLevel.Unspecified, Assert.Single(signal.Entries).Level); Assert.Equal(LogLevel.Information, Assert.Single(sink.Events));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:180:            signal.LogMessage(SignalLevel.Unspecified, "structured"); var emitted = Assert.Single(structured.Entries);
+Tests/SignalGraph.Tests\SignalLevelTests.cs:186:    [InlineData(LogLevel.Trace, SignalLevel.Information, true)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:187:    [InlineData(LogLevel.Debug, SignalLevel.Information, true)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:188:    [InlineData(LogLevel.Information, SignalLevel.Information, false)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:189:    [InlineData(LogLevel.Warning, SignalLevel.Warning, false)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:190:    [InlineData(LogLevel.Error, SignalLevel.Critical, false)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:191:    [InlineData(LogLevel.Critical, SignalLevel.Critical, false)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:192:    [InlineData(LogLevel.None, SignalLevel.Information, false)]
+Tests/SignalGraph.Tests\SignalLevelTests.cs:193:    public void MicrosoftTransportSignatureAndMappingRemainUnchanged(LogLevel transport, SignalLevel concrete, bool verbose)
+Tests/SignalGraph.Tests\SignalLevelTests.cs:203:            Assert.Equal(concrete, entry.Level); Assert.Equal(verbose, entry.ContainsTag("Verbose"));
+Tests/SignalGraph.Tests\SignalLevelTests.cs:204:            Assert.Equal(concrete == SignalLevel.Critical ? LogLevel.Critical : concrete == SignalLevel.Warning ? LogLevel.Warning : LogLevel.Information, Assert.Single(sink.Events));
+Src/CSharp\SignalJson.cs:89:                        ["Level"] = Severity.ToWireName(s.Level),
+Src/CSharp\SignalJson.cs:125:                ["Level"] = Severity.ToWireName(e.Level),
+Src/CSharp\SignalJson.cs:230:        internal static SignalLevel ReadLevel(JToken token)
+Src/CSharp\SignalJson.cs:233:                throw new JsonSerializationException("Severity must be a supported textual name.");
+Src/CSharp\SignalJson.cs:236:                return Severity.ParseWireName((string)token);
+Src/CSharp\SignalJson.cs:253:            var entry = new SignalEntry
+Src/CSharp\Signal.State.cs:229:                            UpdateLevel(e.Level, e.Tags?.ToArray());
+Src/CSharp\Signal.State.cs:280:        public static string For(SignalLevel level) =>
+Src/CSharp\Signal.State.cs:281:            Severity.Concrete(level) == SignalLevel.Critical ? "❌"
+Src/CSharp\Signal.State.cs:282:            : level == SignalLevel.Warning ? "⚠️"
+Src/CSharp\Signal.State.cs:283:            : level == SignalLevel.Information ? "✅"
+Src/CSharp\SignalPath.cs:74:            Status == PathResolutionStatus.AccessFailure || Signal.Entries.Any(entry => entry.Level == SignalLevel.Critical);
+Src/CSharp\SignalPath.cs:100:            Status == PathMutationStatus.InvalidPath || Status == PathMutationStatus.AccessFailure || Signal.Entries.Any(entry => entry.Level == SignalLevel.Critical);
+Src/CSharp\SignalPath.cs:121:            PathDefault defaultValue = default(PathDefault), SignalLevel missingSeverity = SignalLevel.NotSpecified,
+Src/CSharp\SignalPath.cs:124:            Severity.Validate(missingSeverity);
+Src/CSharp\SignalPath.cs:130:                signal.LogMessage(SignalLevel.Critical, "Invalid path '" + path + "': " + error.Message, signalTags, error);
+Src/CSharp\SignalPath.cs:143:                    signal.LogMessage(SignalLevel.Critical, "Path access failed '" + candidate.Path + "': " + error.Message, signalTags, error);
+Src/CSharp\SignalPath.cs:151:            if (missingSeverity != SignalLevel.NotSpecified)
+Src/CSharp\SignalPath.cs:152:                signal.LogMessage(missingSeverity, "No supplied path resolved: " + path, signalTags);
+Src/CSharp\SignalPath.cs:159:            Mutations.Apply(source, path, value, "Set", noReplace, createParents, null, SignalLevel.NotSpecified, signalTags);
+Src/CSharp\SignalPath.cs:162:            SignalLevel missingSeverity = SignalLevel.NotSpecified, string[] signalTags = null) =>
+Src/CSharp\SignalPath.cs:163:            Mutations.Apply(source, path, null, "Remove", false, false, null, missingSeverity, signalTags);
+Src/CSharp\SignalPath.cs:167:            Mutations.Apply(source, path, value, "Append", false, false, null, SignalLevel.NotSpecified, signalTags);
+Src/CSharp\SignalPath.cs:171:            Mutations.Apply(source, sourcePath, null, "Move", false, true, destinationPath, SignalLevel.NotSpecified, signalTags);
+Src/CSharp\SignalEntry.cs:9:        private SignalLevel level = SignalLevel.Information;
+Src/CSharp\SignalEntry.cs:10:        public SignalLevel Level
+Src/CSharp\SignalEntry.cs:13:            set => level = Severity.Concrete(value);
+Src/CSharp\SignalEntry.cs:39:        public SignalEntry(Signal signal, SignalLevel level, string message)
+Src/CSharp\SignalEntry.cs:42:        public SignalEntry(Signal signal, SignalLevel level, string message, string[] tags)
+Src/CSharp\SignalEntry.cs:47:            SignalLevel level,
+Src/CSharp\SignalEntry.cs:56:            SignalLevel level,
+Src/CSharp\SignalEntry.cs:102:        public int LevelValue => Severity.Rank(Level);
+Src/CSharp\SignalEntry.cs:117:                && x.Level == y.Level;
+Src/CSharp\SignalEntry.cs:124:                    ^ value.Level.GetHashCode();
+Src/CSharp\ISignal.cs:10:        SignalLevel Level { get; set; }
+Src/CSharp\ISignal.cs:57:        void UpdateLevel(SignalLevel level);
+Src/CSharp\ISignal.cs:58:        void UpdateLevel(SignalLevel level, string[] tags);
+Src/CSharp\ISignal.cs:59:        Signal LogMessage(SignalLevel level, string message);
+Src/CSharp\ISignal.cs:60:        Signal LogMessage(SignalLevel level, string message, string[] tags);
+Src/CSharp\ISignal.cs:61:        Signal LogMessage(SignalLevel level, string message, string[] tags, Exception exception);
+Src/CSharp\GraphJson.cs:58:                        node["level"] = Severity.ToWireName(s.Level);
+Src/CSharp\GraphJson.cs:276:                    s.Level = SignalJson.ReadLevel(node["level"]);
+Src/CSharp\Signal.cs:14:    public enum SignalLevel
+Src/CSharp\Signal.cs:23:    public static class Severity
+Src/CSharp\Signal.cs:25:        public static SignalLevel Validate(SignalLevel level)
+Src/CSharp\Signal.cs:29:                case SignalLevel.NotSpecified:
+Src/CSharp\Signal.cs:30:                case SignalLevel.Unspecified:
+Src/CSharp\Signal.cs:31:                case SignalLevel.Information:
+Src/CSharp\Signal.cs:32:                case SignalLevel.Warning:
+Src/CSharp\Signal.cs:33:                case SignalLevel.Critical: return level;
+Src/CSharp\Signal.cs:38:        internal static SignalLevel Concrete(SignalLevel level)
+Src/CSharp\Signal.cs:41:            if (level == SignalLevel.NotSpecified)
+Src/CSharp\Signal.cs:46:        public static SignalLevel ParseWireName(string level)
+Src/CSharp\Signal.cs:48:            foreach (var value in new[] { SignalLevel.Unspecified, SignalLevel.Information, SignalLevel.Warning, SignalLevel.Critical })
+Src/CSharp\Signal.cs:51:            throw new ArgumentException("Severity must be Unspecified, Information, Warning or Critical.", nameof(level));
+Src/CSharp\Signal.cs:54:        public static string ToWireName(SignalLevel level)
+Src/CSharp\Signal.cs:58:                case SignalLevel.Unspecified: return "Unspecified";
+Src/CSharp\Signal.cs:59:                case SignalLevel.Information: return "Information";
+Src/CSharp\Signal.cs:60:                case SignalLevel.Warning: return "Warning";
+Src/CSharp\Signal.cs:65:        internal static int Rank(SignalLevel level)
+Src/CSharp\Signal.cs:69:                case SignalLevel.Unspecified: return 0;
+Src/CSharp\Signal.cs:70:                case SignalLevel.Information: return 1;
+Src/CSharp\Signal.cs:71:                case SignalLevel.Warning: return 2;
+Src/CSharp\Signal.cs:79:        private SignalLevel level = SignalLevel.Information;
+Src/CSharp\Signal.cs:80:        public SignalLevel Level
+Src/CSharp\Signal.cs:83:            set => level = Severity.Concrete(value);
+Src/CSharp\Signal.cs:100:        public bool Failure() => Level == SignalLevel.Critical;
+Src/CSharp\Signal.cs:104:        public void UpdateLevel(SignalLevel newLevel) => UpdateLevel(newLevel, null);
+Src/CSharp\Signal.cs:106:        public void UpdateLevel(SignalLevel newLevel, string[] tags)
+Src/CSharp\Signal.cs:108:            newLevel = Severity.Concrete(newLevel);
+Src/CSharp\Signal.cs:116:                    Level = SignalLevel.Warning;
+Src/CSharp\Signal.cs:118:            else if (!set.Contains("Diagram") && Severity.Rank(newLevel) > Severity.Rank(Level))
+Src/CSharp\Signal.cs:122:        public Signal LogMessage(SignalLevel level, string message) =>
+Src/CSharp\Signal.cs:123:            LogMessage(level, message, null, null);
+Src/CSharp\Signal.cs:125:        public Signal LogMessage(SignalLevel level, string message, string[] tags) =>
+Src/CSharp\Signal.cs:126:            LogMessage(level, message, tags, null);
+Src/CSharp\Signal.cs:128:        public Signal LogMessage(SignalLevel level, string message, string[] tags, Exception exception)
+Src/CSharp\Signal.cs:130:            level = Severity.Concrete(level);
+Src/CSharp\Signal.cs:131:            var entry = new SignalEntry(this, level, message, tags, exception, null);
+Src/CSharp\Signal.cs:133:            UpdateLevel(level, tags);
+Src/CSharp\Signal.cs:140:                    level == SignalLevel.Critical ? LogLevel.Critical
+Src/CSharp\Signal.cs:141:                        : level == SignalLevel.Warning ? LogLevel.Warning
+Src/CSharp\Signal.cs:154:            LogMessage(SignalLevel.Information, message, tags);
+Src/CSharp\Signal.cs:159:            LogMessage(SignalLevel.Warning, message, tags);
+Src/CSharp\Signal.cs:167:            LogMessage(SignalLevel.Critical, message, tags, exception);
+Src/CSharp\Signal.cs:208:            LogMessage(
+Src/CSharp\Signal.cs:209:                logLevel >= LogLevel.Error ? SignalLevel.Critical
+Src/CSharp\Signal.cs:210:                    : logLevel == LogLevel.Warning ? SignalLevel.Warning
+Src/CSharp\Signal.cs:211:                    : SignalLevel.Information,

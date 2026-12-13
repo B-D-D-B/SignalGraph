@@ -7,7 +7,7 @@ namespace SignalGraph
     {
         string Name { get; set; }
         string Id { get; set; }
-        string Level { get; set; }
+        SignalLevel Level { get; set; }
         object Result { get; set; }
         object Meta { get; set; }
         object Jacket { get; set; }
@@ -54,11 +54,11 @@ namespace SignalGraph
         void SetMeta(object value);
         string EmojiTag { get; }
         string MetaContent { get; }
-        void UpdateLevel(string level);
-        void UpdateLevel(string level, string[] tags);
-        Signal LogMessage(string level, string message);
-        Signal LogMessage(string level, string message, string[] tags);
-        Signal LogMessage(string level, string message, string[] tags, Exception exception);
+        void UpdateLevel(SignalLevel level);
+        void UpdateLevel(SignalLevel level, string[] tags);
+        Signal LogMessage(SignalLevel level, string message);
+        Signal LogMessage(SignalLevel level, string message, string[] tags);
+        Signal LogMessage(SignalLevel level, string message, string[] tags, Exception exception);
         Signal LogInformation(string message);
         Signal LogInformation(string message, string[] tags);
         Signal LogWarning(string message);

@@ -1,0 +1,37 @@
+{
+  "Function": "SG-LEVEL-PRODUCER-01",
+  "Finding": "SG-LEVEL-PRODUCER-F01",
+  "Scope": "Single command/context docs-only correction; cumulative F01 docs result",
+  "PreviousManifest": "../F01-correction/correction-manifest.json",
+  "Files": [
+    {
+      "Path": "Readme-preimage.md",
+      "Sha256": "8657A4A4F88590C12EE90434545B344EC05D64099DD0E712F2FEAB2EFD8555BA"
+    },
+    {
+      "Path": "Readme-frozen.md",
+      "Sha256": "9D429458EDCB0E0AD6D74E0A8725F6E641107E6B3BABE90F673EB733F554F2F2"
+    },
+    {
+      "Path": "command-correction.diff",
+      "Sha256": "1F570392F5DB4D6BE1C48EFBACF33E1A5291E3DC3C2B90598CC7E74B3FA0C2A5"
+    },
+    {
+      "Path": "cumulative-docs-manifest.json",
+      "Sha256": "E57BEFC59ED842A3595E39FB6323E8854EC64E5FB7EB545229DD3DF14E5F557E"
+    },
+    {
+      "Path": "static-checks.json",
+      "Sha256": "EF0ECF4FC9A5A38DC1CBF672281A5FDFAF361BB8AE1356AC8005704E4739EA6E"
+    },
+    {
+      "Path": "diff-check.txt",
+      "Sha256": "8E4C0B7EEA71D108F08AE6616ADE1E3EC568E4CA6FDDC5C73752A4221E79CC51"
+    },
+    {
+      "Path": "diff-check.exit",
+      "Sha256": "13BF7B3039C63BF5A50491FA3CFD8EB4E699D1BA1436315AEF9CBE5711530354"
+    }
+  ],
+  "Gate": "Independent affected R1-R8 pending"
+}

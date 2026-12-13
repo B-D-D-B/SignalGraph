@@ -1,0 +1,15 @@
+{
+  "Requirement": "SG-LEVEL-PRODUCER-F01: select exact enum artifact, distinguish historical .3 and explicitly supersede immutable embedded Readme instruction",
+  "Docs": [
+    "README.md",
+    "Src/CSharp/Readme.md",
+    "MIGRATION_3.0.md"
+  ],
+  "DeliveryGuidance": true,
+  "QuotedAndEnumPolicyUnchanged": true,
+  "UnchangedSoftwareAndArtifacts": 36,
+  "Builds": 0,
+  "Tests": 0,
+  "Packs": 0,
+  "ReusedEvidence": "../test-final.log (204/0/204), ../package-smoke.log (3/0/3), ../native-ps/result.json (7/0/7), relevant reviewed software inputs unchanged"
+}
